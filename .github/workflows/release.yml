@@ -1,0 +1,56 @@
+# Build the ISO and put it on a release: start it by hand from the Actions tab.
+# An existing release or draft with the same tag is filled in, not duplicated.
+name: Release ISO
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag
+        default: v1.0
+        required: true
+      title:
+        description: Title
+        default: AR OS 1.0 Beta
+        required: true
+      publish:
+        description: Make it public when finished (otherwise it stays a draft that only you can see)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: release-iso
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      PUBLISH: ${{ inputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room for the build
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          df -h /
+      - name: Build the ISO
+        run: sudo ./build.sh
+      - name: Check the ISO
+        run: |
+          cd out
+          sha256sum -c ar-os-1.0-amd64.iso.sha256
+          size=$(stat -c %s ar-os-1.0-amd64.iso)
+          echo "$size bytes"
+          # GitHub accepts files below 2 GiB. One that is far too small is not a complete system.
+          [ "$size" -lt 2147483648 ] && [ "$size" -gt 1500000000 ]
+      - name: Put it on the release
+        run: |
+          sum=$(cut -d' ' -f1 out/ar-os-1.0-amd64.iso.sha256)
+          sed "s/@SHA256@/$sum/" .github/release-notes.md > notes.md
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md
+          fi
+          gh release upload "$TAG" out/ar-os-1.0-amd64.iso out/ar-os-1.0-amd64.iso.sha256 --clobber
+          gh release edit "$TAG" --title "$TITLE" --notes-file notes.md
+          if [ "$PUBLISH" = true ]; then gh release edit "$TAG" --draft=false --latest; fi
