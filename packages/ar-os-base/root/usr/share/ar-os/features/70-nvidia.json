@@ -1,0 +1,14 @@
+{
+  "id": "nvidia",
+  "name": "NVIDIA proprietary driver",
+  "summary": "Best gaming performance on NVIDIA cards.",
+  "details": "With Secure Boot on, a blue screen asks you to approve the driver at the next start.",
+  "icon": "ar-gpu",
+  "free": false,
+  "default": false,
+  "download_mb": 460,
+  "condition": "nvidia",
+  "components": ["contrib", "non-free"],
+  "architectures": ["i386"],
+  "packages": ["linux-headers-amd64", "nvidia-driver", "firmware-misc-nonfree", "nvidia-driver-libs:i386"]
+}

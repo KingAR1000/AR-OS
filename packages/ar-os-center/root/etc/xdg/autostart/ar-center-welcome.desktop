@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AR OS Welcome
+Exec=ar-center --welcome
+Icon=ar-center
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

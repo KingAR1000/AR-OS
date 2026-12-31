@@ -1,0 +1,10 @@
+[Unit]
+Description=Retry pending AR OS extras once the desktop is ready
+ConditionPathExists=/var/lib/ar-os/pending-features
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=15min
+
+[Install]
+WantedBy=timers.target

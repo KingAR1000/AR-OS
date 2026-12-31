@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+f=/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json
+if [ "$1" = remove ] || [ "$1" = abort-install ]; then
+  if [ "$(dpkg-divert --listpackage $f)" = ar-os-desktop ]; then
+    dpkg-divert --package ar-os-desktop --no-rename --divert $f.kde --remove $f >/dev/null
+    [ ! -e $f.kde ] || mv $f.kde $f
+  fi
+fi
+#DEBHELPER#

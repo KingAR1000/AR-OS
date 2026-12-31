@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <!-- KDE treats the usual type of .exe files as a program of its own and first asks "Execute or cancel?".
+       With a type of its own the file opens in ar-run-windows-app, which asks one clearer question. -->
+  <mime-type type="application/x-ar-os-windows-app">
+    <comment>Windows program</comment>
+    <generic-icon name="application-x-executable"/>
+    <magic priority="90">
+      <match type="string" value="MZ" offset="0"/>
+    </magic>
+    <glob pattern="*.exe" weight="60"/>
+  </mime-type>
+</mime-info>

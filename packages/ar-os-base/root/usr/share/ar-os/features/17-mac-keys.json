@@ -1,0 +1,17 @@
+{
+  "id": "mac-keys",
+  "name": "Mac keyboard shortcuts",
+  "summary": "Copy, paste and undo with Super + C, V and Z in every app, like Command on a Mac.",
+  "details": "The usual Ctrl shortcuts keep working. Super + V then pastes instead of opening the clipboard history.",
+  "icon": "preferences-desktop-keyboard-shortcut",
+  "free": true,
+  "default": false,
+  "download_mb": 1,
+  "packages": [
+    "keyd"
+  ],
+  "actions": [
+    "mac-keys"
+  ],
+  "needs_action": true
+}

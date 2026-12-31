@@ -1,0 +1,53 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Final touches inside the image.
+set -e
+
+# Boot loader packages for the installer: it installs the one the PC needs, offline.
+mkdir -p /usr/share/ar-os/boot-debs
+cd /usr/share/ar-os/boot-debs
+apt-get download grub-pc grub-efi-amd64
+
+# Free-software Flathub, in case the package could not add it during unpacking.
+flatpak remote-add --system --if-not-exists --subset=floss flathub /usr/share/ar-os/flathub.flatpakrepo || true
+
+# Services that would only slow down the start.
+systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
+systemctl mask systemd-networkd-wait-online.service 2>/dev/null || true
+# These start on demand or have nothing to do on a desktop PC. Printing wakes up through its socket.
+rm -f /etc/systemd/system/multi-user.target.wants/cups.service /etc/systemd/system/printer.target.wants/cups.service
+systemctl disable openvpn.service smartmontools.service man-db.timer xfs_scrub_all.timer 2>/dev/null || true
+
+# Package sources of the finished system. live-build writes sources.list again; config/rootfs/excludes leaves it out.
+areas="main"
+[ -d /usr/share/doc/firmware-linux ] && areas="main non-free-firmware"
+cat >/etc/apt/sources.list.d/debian.sources <<S
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: $areas
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+
+Types: deb
+URIs: http://deb.debian.org/debian-security
+Suites: trixie-security
+Components: $areas
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+S
+# live-build turns /etc/os-release into a file of its own that says "Debian".
+ln -sf ../usr/lib/os-release /etc/os-release
+
+# The language, time zone and keyboard of the live system are prepared here instead of at every start
+# (iso/auto/config leaves the slow steps out), which shortens the slowest part of starting from USB.
+sed -i 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+locale-gen >/dev/null
+echo Etc/UTC >/etc/timezone
+ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
+
+fc-cache -f
+ldconfig
+# Tell systemd that nothing changed since, or the first start repeats this work.
+touch /etc/.updated /var/.updated
+
+# Build-time speed-up only: the finished system writes packages safely to disk.
+rm -f /etc/dpkg/dpkg.cfg.d/ar-build

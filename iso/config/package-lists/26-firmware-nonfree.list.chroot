@@ -1,0 +1,16 @@
+# Non-free firmware, exactly as on Debian's own official images: without it many
+# Wi-Fi cards, GPUs and laptops do not work. `./build.sh --libre` deletes this list, and 27-*.
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-ti-connectivity
+firmware-zd1211
+firmware-cirrus
+bluez-firmware

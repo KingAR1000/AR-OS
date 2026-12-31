@@ -1,0 +1,288 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install or remove AR OS extras (Windows apps, gaming, drivers, ...).
+
+The installer, AR Center and the command line all use this one tool, and the
+definitions in /usr/share/ar-os/features are the only place extras are described.
+"""
+import argparse
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+DEFS = Path(os.environ.get("AR_FEATURE_DIR", "/usr/share/ar-os/features")) if os.geteuid() else Path("/usr/share/ar-os/features")
+STATE = Path("/var/lib/ar-os")
+PENDING = STATE / "pending-features"
+INSTALLED = STATE / "features"
+SOURCES = Path("/etc/apt/sources.list.d")
+FLATHUB = "/usr/share/ar-os/flathub.flatpakrepo"
+ARCH = "amd64"
+ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
+
+
+def load():
+    out = {}
+    for path in sorted(DEFS.glob("*.json")):
+        d = json.loads(path.read_text())
+        out[d["id"]] = d
+    return out
+
+
+def has_nvidia(root="/sys/bus/pci/devices"):
+    for dev in Path(root).glob("*"):
+        try:
+            if ((dev / "vendor").read_text().strip() == "0x10de"
+                    and (dev / "class").read_text().startswith("0x03")):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+CONDITIONS = {"nvidia": has_nvidia}
+
+
+def available(d):
+    cond = d.get("condition")
+    return cond is None or CONDITIONS[cond]()
+
+
+def is_installed(fid):
+    return (INSTALLED / fid).exists()
+
+
+class Reporter:
+    def __init__(self, as_json):
+        self.as_json = as_json
+
+    def emit(self, kind, **kw):
+        if self.as_json:
+            print(json.dumps({"type": kind, **kw}), flush=True)
+        elif kind == "progress":
+            print(f"\r\033[K{kw['percent']:5.1f}%  {kw['text'][:90]}", end="", flush=True)
+        else:
+            print(f"\n{kw.get('text', kind)}", flush=True)
+
+
+def apt(args, rep, base, span):
+    """Run apt-get and translate its status stream into progress events."""
+    r, w = os.pipe()
+    env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8",
+           "DEBIAN_FRONTEND": "noninteractive", "HOME": "/root"}
+    for k in ("http_proxy", "https_proxy", "no_proxy"):
+        if k in os.environ:
+            env[k] = os.environ[k]
+    log = open("/var/log/ar-feature.log", "ab")
+    p = subprocess.Popen(
+        ["apt-get", "-y", "-q", "-o", f"APT::Status-Fd={w}", "-o", "DPkg::Lock::Timeout=600",
+         "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold",
+         "-o", "Acquire::Retries=3", *args],
+        pass_fds=(w,), stdout=log, stderr=subprocess.STDOUT, env=env)
+    os.close(w)
+    with os.fdopen(r, errors="replace") as stream:
+        for line in stream:
+            kind, _, rest = line.rstrip("\n").partition(":")
+            bits = rest.split(":")
+            if kind in ("dlstatus", "pmstatus") and len(bits) >= 3:
+                try:
+                    pct = float(bits[1])
+                except ValueError:
+                    continue
+                # Downloading is the first 60 % of the bar, installing the rest.
+                part = pct * .6 if kind == "dlstatus" else 60 + pct * .4
+                rep.emit("progress", percent=round(base + span * part / 100, 1), text=":".join(bits[2:]).strip())
+    log.close()
+    if p.wait():
+        raise RuntimeError("The package manager reported a problem. Details: /var/log/ar-feature.log")
+
+
+def keyring():
+    """Use the keyring path the system's own sources use: apt rejects two different ones."""
+    for path in sorted(SOURCES.glob("*.sources")):
+        text = path.read_text()
+        m = re.search(r"^Signed-By:\s*(/usr/share/keyrings/debian-archive-keyring\.\w+)\s*$", text, re.M)
+        if m and not path.name.startswith("ar-os-"):
+            return m[1]
+    return "/usr/share/keyrings/debian-archive-keyring.pgp"
+
+
+def write_source(name, suites, components, uri="http://deb.debian.org/debian"):
+    text = (f"# Added by AR OS because you installed an extra that needs it.\n"
+            f"Types: deb\nURIs: {uri}\nSuites: {suites}\nComponents: {components}\nSigned-By: {keyring()}\n")
+    path = SOURCES / f"ar-os-{name}.sources"
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+        path.chmod(0o644)
+
+
+def prepare_sources(d):
+    comps = d.get("components", [])
+    if not set(comps) <= {"contrib", "non-free"}:
+        raise RuntimeError("Unknown component")
+    for comp in comps:
+        write_source(comp, "trixie trixie-updates", comp)
+        write_source(f"{comp}-security", "trixie-security", comp, "http://deb.debian.org/debian-security")
+    if d.get("release"):
+        write_source("backports", d["release"], "main non-free-firmware")
+    for arch in d.get("architectures", []):
+        subprocess.run(["dpkg", "--add-architecture", arch], check=True)
+
+
+def act_proton(rep):
+    rep.emit("status", text="Downloading Proton")
+    subprocess.run(["/usr/bin/ar-proton", "install"], check=True)
+
+
+def flathub(all_apps):
+    """Free software only by default; the full catalogue is an explicit choice."""
+    # Flatpak cannot clear a subset in place, so the remote is added again.
+    # --force keeps every installed app.
+    subset = [] if all_apps else ["--subset=floss"]
+    subprocess.run(["flatpak", "remote-delete", "--system", "--force", "flathub"], stderr=subprocess.DEVNULL)
+    subprocess.run(["flatpak", "remote-add", "--system", *subset, "flathub", FLATHUB], check=True)
+
+
+KEYD = Path("/etc/keyd/default.conf")
+
+
+def act_mac_keys(rep):
+    ours = Path("/usr/share/ar-os/keyd.conf").read_text()
+    if KEYD.exists() and KEYD.read_text().split("\n")[0] != ours.split("\n")[0]:
+        raise RuntimeError(f"{KEYD} already has settings of your own, so it was left alone")
+    KEYD.parent.mkdir(exist_ok=True)
+    KEYD.write_text(ours)
+    subprocess.run(["systemctl", "enable", "keyd.service"], check=False, stderr=subprocess.DEVNULL)
+    subprocess.run(["systemctl", "restart", "keyd.service"], check=False, stderr=subprocess.DEVNULL)
+
+
+def undo_mac_keys():
+    if KEYD.exists() and "Added by AR OS" in KEYD.read_text():
+        KEYD.unlink()
+
+
+ACTIONS = {"mac-keys": act_mac_keys, "proton-ge": act_proton, "flathub-all": lambda rep: flathub(True)}
+UNDO = {"mac-keys": undo_mac_keys, "flathub-all": lambda: flathub(False)}
+
+
+def install(ids, rep):
+    defs = load()
+    failed = []
+    for n, fid in enumerate(ids):
+        d, base, span = defs[fid], 100 * n / len(ids), 100 / len(ids)
+        rep.emit("feature", id=fid, text=f"Installing {d['name']}")
+        try:
+            prepare_sources(d)
+            if d["packages"]:
+                apt(["update"], rep, base, span * .05)
+                rel = ["-t", d["release"]] if d.get("release") else []
+                extra = sorted(set(d.get("packages_if_installed", [])) & installed_packages())
+                apt(["install", *rel, "--", *d["packages"], *extra], rep, base + span * .05, span * .9)
+            for a in d.get("actions", []):
+                try:
+                    ACTIONS[a](rep)
+                except (subprocess.CalledProcessError, OSError, RuntimeError) as e:
+                    if d["packages"] and not d.get("needs_action"):   # the main part works; reported as failed, so the add-on is tried again
+                        failed.append(fid)
+                        rep.emit("warning", text=f"{d['name']}: optional step '{a}' failed ({e})")
+                    else:
+                        raise
+            INSTALLED.mkdir(parents=True, exist_ok=True)
+            (INSTALLED / fid).touch()
+            rep.emit("done", id=fid, text=f"{d['name']} is ready")
+        except (RuntimeError, OSError, subprocess.CalledProcessError) as e:
+            failed.append(fid)
+            rep.emit("error", id=fid, text=f"{d['name']}: {e}")
+    rep.emit("finished", ok=not failed, failed=failed, text="Finished" if not failed else "Finished with problems")
+    return failed
+
+
+def installed_packages():
+    out = subprocess.run(["dpkg-query", "-W", "-f", "${binary:Package} ${db:Status-Abbrev}\n"], capture_output=True, text=True).stdout
+    return {x.split()[0].removesuffix(f":{ARCH}") for x in out.splitlines() if " ii" in x}
+
+
+def remove(ids, rep):
+    defs = load()
+    keep = {p for f in defs if f not in ids and is_installed(f) for p in defs[f]["packages"]}
+    for fid in ids:
+        d = defs[fid]
+        rep.emit("feature", id=fid, text=f"Removing {d['name']}")
+        if d.get("release"):
+            raise RuntimeError("Newer hardware support cannot be removed safely. Pick the older kernel in the boot menu instead.")
+        have = installed_packages()
+        gone = [p for p in d["packages"] if p not in keep and p in have]
+        if gone:
+            apt(["remove", "--autoremove", "--", *gone], rep, 0, 100)
+        for a in d.get("actions", []):
+            if a in UNDO:
+                UNDO[a]()
+        (INSTALLED / fid).unlink(missing_ok=True)
+    rep.emit("finished", ok=True, failed=[], text="Finished")
+
+
+def queue(ids):
+    STATE.mkdir(parents=True, exist_ok=True)
+    now = PENDING.read_text().split() if PENDING.exists() else []
+    PENDING.write_text("\n".join(dict.fromkeys(now + ids)) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="ar-feature", description=__doc__.split("\n")[0])
+    ap.add_argument("--json", action="store_true", help="machine-readable output")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list", help="show all extras")
+    for name, text in (("install", "install extras"), ("remove", "remove extras"),
+                       ("queue", "install extras at the next start with internet")):
+        sub.add_parser(name, help=text).add_argument("ids", nargs="+", metavar="EXTRA")
+    sub.add_parser("run-pending", help="install queued extras")
+    a = ap.parse_args()
+    defs = load()
+
+    if a.cmd == "list":
+        rows = [{**d, "installed": is_installed(i), "available": available(d)} for i, d in defs.items()]
+        if a.json:
+            print(json.dumps(rows))
+        else:
+            for d in rows:
+                mark = "installed" if d["installed"] else ("" if d["available"] else "not for this PC")
+                print(f"{d['id']:<18}{'free' if d['free'] else 'proprietary':<13}{mark:<17}{d['summary']}")
+        return 0
+
+    for i in getattr(a, "ids", []):
+        if not ID_RE.match(i) or i not in defs:
+            ap.error(f"unknown extra: {i}")
+    if os.geteuid():
+        os.execvp("pkexec", ["pkexec", "/usr/bin/ar-feature", *sys.argv[1:]])
+
+    os.umask(0o022)
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE / "lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)    # one change at a time
+    rep = Reporter(a.json)
+    if a.cmd == "queue":
+        queue(a.ids)
+        return 0
+    if a.cmd == "install":
+        return 1 if install(a.ids, rep) else 0
+    if a.cmd == "remove":
+        try:
+            remove(a.ids, rep)
+            return 0
+        except (RuntimeError, OSError, subprocess.CalledProcessError) as e:
+            rep.emit("finished", ok=False, failed=a.ids, text=str(e))
+            return 1
+    ids = [i for i in (PENDING.read_text().split() if PENDING.exists() else []) if i in defs]
+    failed = install(ids, rep) if ids else []
+    if failed:
+        PENDING.write_text("\n".join(failed) + "\n")
+        return 1
+    PENDING.unlink(missing_ok=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

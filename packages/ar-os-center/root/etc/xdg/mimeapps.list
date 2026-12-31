@@ -1,0 +1,25 @@
+[Default Applications]
+application/x-ar-os-windows-app=ar-windows-apps.desktop;
+application/x-ms-dos-executable=ar-windows-apps.desktop;
+application/x-dosexec=ar-windows-apps.desktop;
+application/x-msdownload=ar-windows-apps.desktop;
+application/x-msi=ar-windows-apps.desktop;
+application/vnd.microsoft.portable-executable=ar-windows-apps.desktop;
+application/vnd.debian.binary-package=ar-install-app.desktop;
+application/zip=org.kde.ark.desktop;
+application/vnd.flatpak.ref=org.kde.discover.desktop;
+inode/directory=org.kde.dolphin.desktop;
+application/pdf=org.kde.okular.desktop;
+text/html=firefox-esr.desktop;
+x-scheme-handler/http=firefox-esr.desktop;
+x-scheme-handler/https=firefox-esr.desktop;
+image/jpeg=org.kde.gwenview.desktop;
+image/png=org.kde.gwenview.desktop;
+image/webp=org.kde.gwenview.desktop;
+image/gif=org.kde.gwenview.desktop;
+video/mp4=org.kde.haruna.desktop;
+video/x-matroska=org.kde.haruna.desktop;
+video/webm=org.kde.haruna.desktop;
+audio/mpeg=org.kde.elisa.desktop;
+audio/flac=org.kde.elisa.desktop;
+text/plain=org.kde.kate.desktop;

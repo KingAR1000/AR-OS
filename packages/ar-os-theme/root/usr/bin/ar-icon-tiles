@@ -1,0 +1,174 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Put the logo of every installed app on the shared AR OS tile.
+
+The logos are the apps' own, taken from what is installed on this computer, unchanged.
+Runs by itself after apps are installed or removed (dpkg trigger, ar-icon-tiles.path).
+"""
+import argparse
+import configparser
+import io
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+THEME = Path("/usr/share/icons/AR")
+DATA = (Path("/usr/share"), Path("/usr/local/share"), Path("/var/lib/flatpak/exports/share"))
+SIZES = (32, 48, 64, 128, 256)
+EXTRA = {"steam"}                                              # shown in AR Center before the app is installed
+S = 512                                                        # working size
+
+
+def mask(size, r):
+    big, pts = Image.new("L", (size, size), 0), []
+    for i in range(720):
+        a = 2 * math.pi * i / 720
+        c, s = math.cos(a), math.sin(a)
+        pts.append((size / 2 + r * math.copysign(abs(c) ** .4, c), size / 2 + r * math.copysign(abs(s) ** .4, s)))
+    ImageDraw.Draw(big).polygon(pts, 255)
+    return big
+
+
+SHAPE = mask(S * 2, S * 2 * 54 / 128).resize((S, S), Image.LANCZOS)
+
+
+def load(path):
+    """Read a logo as a square RGBA picture without its empty border."""
+    if path.stat().st_size > 8 << 20:
+        raise ValueError("too large")
+    if path.suffix in (".svg", ".svgz"):
+        run = subprocess.run(["rsvg-convert", "-w", str(S), "-h", str(S), "-a", str(path)], capture_output=True, check=True, timeout=20)
+        im = Image.open(io.BytesIO(run.stdout), formats=["PNG"]).convert("RGBA")
+    else:
+        im = Image.open(path, formats=["PNG"])
+        if max(im.size) > 2048:
+            raise ValueError("too large")
+        im = im.convert("RGBA")
+    box = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    if not box:
+        raise ValueError("empty")
+    return im.crop(box)
+
+
+def is_card(im):
+    """Whether the logo already is a rounded square that can fill the whole tile."""
+    w, h = im.size
+    if not .94 < w / h < 1.06:
+        return False
+    small = im.getchannel("A").resize((64, 64), Image.BOX)
+    solid = sum(small.histogram()[230:]) / 4096
+    edges = all(small.getpixel(p) > 200 for p in ((32, 1), (32, 62), (1, 32), (62, 32), (8, 8), (55, 8), (8, 55), (55, 55)))
+    return solid > .93 and edges
+
+
+def compose(logo):
+    card = is_card(logo)
+    span = round(S * (108 / 128 if card else 82 / 128))
+    k = span / max(logo.size)
+    logo = logo.resize((max(1, round(logo.width * k)), max(1, round(logo.height * k))), Image.LANCZOS)
+    place = Image.new("RGBA", (S, S))
+    place.paste(logo, ((S - logo.width) // 2, (S - logo.height) // 2))
+    ramp = Image.linear_gradient("L").resize((S, S))
+    if card:                                                   # fill the corners with the card's own edge colour
+        px = logo.resize((16, 16), Image.BOX).convert("RGB")
+        base = Image.composite(Image.new("RGB", (S, S), px.getpixel((8, 14))), Image.new("RGB", (S, S), px.getpixel((8, 1))), ramp).convert("RGBA")
+    else:
+        base = Image.composite(Image.new("RGB", (S, S), "#E9EBEE"), Image.new("RGB", (S, S), "#FFFFFF"), ramp).convert("RGBA")
+        soft = Image.new("RGBA", (S, S))
+        soft.putalpha(ImageChops.offset(place.getchannel("A"), 0, 8).filter(ImageFilter.GaussianBlur(9)).point(lambda v: v * .22))
+        base.alpha_composite(soft)
+    base.alpha_composite(place)
+    inner = ImageChops.subtract(SHAPE, SHAPE.filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: max(0, v * 2 - 255)))
+    base = Image.composite(Image.blend(base, Image.new("RGBA", (S, S), "black"), .14), base, inner)
+    out = Image.new("RGBA", (S, S))
+    for blur, dy, a in ((12, 11, .20), (3, 4, .18)):
+        shade = Image.new("RGBA", (S, S))
+        shade.putalpha(ImageChops.offset(SHAPE, 0, dy).filter(ImageFilter.GaussianBlur(blur)).point(lambda v, a=a: v * a))
+        out.alpha_composite(shade)
+    base.putalpha(SHAPE)
+    out.alpha_composite(base)
+    return out
+
+
+def names():
+    """Icon names of all apps that appear in the menu."""
+    found = set(EXTRA)
+    for d in DATA:
+        for f in sorted((d / "applications").glob("**/*.desktop")):
+            p = configparser.RawConfigParser(strict=False, interpolation=None)
+            try:
+                p.read_string(f.read_text(errors="replace"))
+                e = p["Desktop Entry"]
+            except (OSError, configparser.Error, KeyError):
+                continue
+            icon = e.get("icon", "").strip()
+            if e.get("nodisplay", "").lower() == "true" or not icon or "/" in icon:
+                continue
+            found.add(icon)
+    return found
+
+
+def source(icon):
+    best = None
+    for d in DATA:
+        for ext in ("svg", "svgz", "png"):
+            for f in (d / "icons/hicolor").glob(f"*/apps/{icon}.{ext}"):
+                size = f.parent.parent.name.split("x")[0]
+                rank = 10_000 if size == "scalable" else int(size) if size.isdigit() else 0
+                if rank >= 48 and (best is None or rank > best[0]):
+                    best = rank, f
+        for ext in ("svg", "png"):
+            f = d / "pixmaps" / f"{icon}.{ext}"
+            if best is None and f.is_file():
+                best = 1, f
+    if best is None and icon in EXTRA:
+        f = DATA[0] / "icons/breeze/apps/48" / f"{icon}.svg"
+        best = (1, f) if f.is_file() else None
+    return best and best[1]
+
+
+def main():
+    a = argparse.ArgumentParser(description="Put app logos on the AR OS tile")
+    a.add_argument("--theme", type=Path, default=THEME)
+    a.add_argument("--all", action="store_true", help="redo tiles that are up to date")
+    o = a.parse_args()
+    root = o.theme / "tiles"
+    want, made = set(), 0
+    for icon in sorted(names()):
+        if (o.theme / "apps" / f"{icon}.svg").exists():
+            continue                                           # AR OS draws this one
+        src = source(icon)
+        if not src:
+            continue
+        want.add(f"{icon}.png")
+        last = root / str(SIZES[-1]) / f"{icon}.png"
+        if not o.all and last.exists() and last.stat().st_mtime >= src.stat().st_mtime:
+            continue
+        try:
+            im = compose(load(src))
+        except (OSError, ValueError, subprocess.SubprocessError, Image.DecompressionBombError) as e:
+            print(f"{icon}: keeps its own shape ({e})", file=sys.stderr)
+            continue
+        for z in SIZES:
+            (root / str(z)).mkdir(parents=True, exist_ok=True)
+            tmp = root / str(z) / f".{icon}.tmp"
+            im.resize((z, z), Image.LANCZOS).save(tmp, "PNG")
+            os.replace(tmp, root / str(z) / f"{icon}.png")
+        made += 1
+    gone = [f for f in root.glob("*/*.png") if f.name not in want]
+    for f in gone:
+        f.unlink()
+    if made or gone:                                           # tells desktops to reload the theme
+        os.utime(o.theme)
+        for t in (o.theme, o.theme.with_name("AR-Dark")):
+            if t.is_dir():
+                os.utime(t)
+    print(f"{made} new, {len(want)} in all")
+
+
+if __name__ == "__main__":
+    main()

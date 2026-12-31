@@ -1,0 +1,10 @@
+{
+  "id": "developer",
+  "name": "Developer tools",
+  "summary": "Git, compilers, Python, Node.js and Podman containers.",
+  "icon": "ar-dev",
+  "free": true,
+  "default": false,
+  "download_mb": 200,
+  "packages": ["build-essential", "git", "gdb", "cmake", "python3-venv", "python3-pip", "pipx", "nodejs", "npm", "podman", "distrobox", "shellcheck", "ripgrep", "jq"]
+}

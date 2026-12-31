@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+# Keep Debian's own identity file next to ours; base-files keeps updating that copy.
+f=/usr/lib/os-release
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+  if [ "$(dpkg-divert --listpackage $f)" != ar-os-base ]; then
+    cp -p $f $f.debian
+    dpkg-divert --package ar-os-base --no-rename --divert $f.debian --add $f >/dev/null
+  fi
+fi
+#DEBHELPER#

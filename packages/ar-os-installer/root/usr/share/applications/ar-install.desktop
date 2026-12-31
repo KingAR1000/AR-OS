@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install AR OS
+GenericName=Installer
+Comment=Put AR OS on this computer
+Exec=ar-install
+Icon=ar-install
+Categories=Qt;System;
+Keywords=setup;installer;calamares;
+StartupNotify=true
+StartupWMClass=io.calamares.calamares

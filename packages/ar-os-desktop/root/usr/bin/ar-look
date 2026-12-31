@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Switch the desktop between light and dark, or between the AR and Classic layouts.
+set -eu
+usage() { echo "usage: ar-look light|dark | layout ar|classic | current" >&2; exit 2; }
+buttons() { # keep the window buttons where each layout's users expect them
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$1"
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$2"
+  kwriteconfig6 --file gtk-3.0/settings.ini --group Settings --key gtk-decoration-layout "$3"
+  kwriteconfig6 --file gtk-4.0/settings.ini --group Settings --key gtk-decoration-layout "$3"
+  dbus-send --session --type=signal /KWin org.kde.KWin.reloadConfig || true
+}
+layout() { kreadconfig6 --file ar-osrc --group Desktop --key Layout --default ar; }
+case "${1:-}" in
+  light|dark)
+    plasma-apply-lookandfeel --apply "org.aros.$1" >/dev/null
+    # Applying a theme resets the button order, so restore the layout's own.
+    if [ "$(layout)" = classic ]; then buttons '' IAX ':minimize,maximize,close'; else buttons XIA '' 'close,minimize,maximize:'; fi
+    # Light drawing keeps the old background of the bars until the desktop shell starts again.
+    # This comes last, because it also ends an ar-look that the shell itself started.
+    if grep -qs '^LIGHT=1' /run/ar-os/tier; then systemctl --user --no-block try-restart plasma-plasmashell.service || true; fi ;;
+  layout)
+    case "${2:-}" in ar|classic) ;; *) usage ;; esac
+    script=$(printf 'panels().forEach(function (p) { p.remove(); });\n'; cat "/usr/share/ar-os/layouts/layout-$2.js")
+    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:"$script" >/dev/null
+    kwriteconfig6 --file ar-osrc --group Desktop --key Layout "$2"
+    if [ "$2" = classic ]; then buttons '' IAX ':minimize,maximize,close'; else buttons XIA '' 'close,minimize,maximize:'; fi ;;
+  current)
+    case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in *Dark*) echo dark ;; *) echo light ;; esac
+    layout ;;
+  *) usage ;;
+esac

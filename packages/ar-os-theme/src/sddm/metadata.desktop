@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=AR OS
+Description=AR OS login screen
+Author=AR (https://kingar1000.xyz)
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://os.kingar1000.xyz
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=ar-os
+Theme-API=2.0
+QtVersion=6

@@ -1,0 +1,12 @@
+// Updates from Debian (security and stable) and of AR OS itself install in the background.
+// To do it by hand instead, set the first two to "0" in a file of your own, such as 99local.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+Unattended-Upgrade::Origins-Pattern:: "origin=AR OS,codename=argon";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "false";
+// On battery or a metered connection updates wait.
+Unattended-Upgrade::OnlyOnACPower "true";
+Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";

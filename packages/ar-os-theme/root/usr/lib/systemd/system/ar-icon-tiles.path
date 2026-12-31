@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for newly installed Flatpak apps
+
+[Path]
+PathChanged=/var/lib/flatpak/exports/share/applications
+
+[Install]
+WantedBy=multi-user.target

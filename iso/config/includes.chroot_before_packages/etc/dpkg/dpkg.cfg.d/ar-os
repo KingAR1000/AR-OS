@@ -1,0 +1,4 @@
+# Large pictures that AR OS never shows: KDE's own wallpaper and four colours of the mouse pointer.
+path-exclude=/usr/share/wallpapers/Next/*
+path-exclude=/usr/share/icons/Bibata-Original-*
+path-exclude=/usr/share/icons/Bibata-Modern-Amber/*

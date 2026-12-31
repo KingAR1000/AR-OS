@@ -1,0 +1,8 @@
+# The AR OS server may only deliver AR OS's own packages. It can never replace one from Debian.
+Package: *
+Pin: release o=AR OS
+Pin-Priority: -1
+
+Package: ar-os-*
+Pin: release o=AR OS
+Pin-Priority: 500

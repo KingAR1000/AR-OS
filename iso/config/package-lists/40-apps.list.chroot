@@ -1,0 +1,44 @@
+# --- Everyday applications --------------------------------------------------
+firefox-esr
+webext-ublock-origin-firefox
+konsole
+kate
+kcalc
+gwenview
+okular
+elisa
+haruna
+kde-spectacle
+ark
+skanpage
+kamoso
+partitionmanager
+kcharselect
+filelight
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-kf6
+libreoffice-style-breeze
+# --- Codecs (all from Debian main) ------------------------------------------
+ffmpeg
+gstreamer1.0-libav
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-pipewire
+# --- Printing & scanning ----------------------------------------------------
+cups
+cups-filters
+system-config-printer
+printer-driver-all
+hplip
+sane-airscan
+ipp-usb
+# --- Software sources -------------------------------------------------------
+flatpak
+# --- Installer --------------------------------------------------------------
+calamares
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qtquick-layouts

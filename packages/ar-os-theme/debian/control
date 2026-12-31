@@ -1,0 +1,15 @@
+Source: ar-os-theme
+Section: kde
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), fonts-inter, fonts-jetbrains-mono, grub-common, librsvg2-bin, python3, python3-pil, shared-mime-info
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-theme
+Architecture: all
+Depends: ${misc:Depends}, bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
+Description: AR OS visual design
+ Icons, wallpapers, window frames, colour schemes, the Plasma shell theme, and
+ the boot menu, start-up and login screens of AR OS.

@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+* { font-family: "Inter"; }
+#mainApp { font-size: 13px; }
+QPushButton { min-height: 24px; padding: 4px 16px; }
+#view-button-back, #view-button-next, #view-button-cancel { icon-size: 0px; min-width: 64px; }

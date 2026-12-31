@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install App
+Comment=Install a downloaded .deb file
+Exec=ar-install-app %f
+Icon=plasmadiscover
+NoDisplay=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-debian-package;
+Categories=System;
+StartupNotify=true

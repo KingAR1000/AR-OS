@@ -1,0 +1,17 @@
+[Unit]
+Description=Update the apps from Flathub
+ConditionPathExists=!/run/live/medium
+ConditionACPower=true
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Wait for another day on a connection that is paid by use, or without one.
+ExecCondition=/bin/sh -c 'nm-online -q -t 60 && ! nmcli -t -f GENERAL.METERED device show | grep -q ":yes"'
+# The same switch as for all other updates.
+ExecCondition=/bin/sh -c 'eval "$(apt-config shell on APT::Periodic::Unattended-Upgrade)"; [ "$${on:-0}" != 0 ]'
+ExecStart=/usr/bin/flatpak update --system --noninteractive --assumeyes
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2h

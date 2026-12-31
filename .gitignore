@@ -1,0 +1,9 @@
+out/
+__pycache__/
+*.iso
+*.deb
+*.buildinfo
+*.changes
+vm/
+.wrangler/
+node_modules/

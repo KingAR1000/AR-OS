@@ -1,0 +1,6 @@
+excludes
+etc/apt/sources.list
+var/lib/apt/lists/*Contents*
+var/lib/apt/lists/*_source_Sources
+var/lib/apt/lists/security.debian.org_*
+var/cache/apt/*.bin

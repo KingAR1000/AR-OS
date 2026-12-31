@@ -1,0 +1,7 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_auto_install:
+	mkdir -p debian/ar-os-desktop
+	cp -a root/. debian/ar-os-desktop/

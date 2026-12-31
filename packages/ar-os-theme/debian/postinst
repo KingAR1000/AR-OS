@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+case "$1" in
+  configure)
+    if command -v plymouth-set-default-theme >/dev/null; then
+      [ -n "$2" ] || plymouth-set-default-theme ar-os
+    fi
+    if command -v update-initramfs >/dev/null; then update-initramfs -u; fi
+    ar-icon-tiles --all || true
+    ;;
+  triggered)
+    ar-icon-tiles || true
+    ;;
+esac
+#DEBHELPER#

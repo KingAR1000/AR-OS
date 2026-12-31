@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Windows App
+Comment=Open a Windows program with Wine or Proton
+Exec=ar-run-windows-app %f
+Icon=ar-windows-apps
+NoDisplay=true
+MimeType=application/x-ar-os-windows-app;application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/vnd.microsoft.portable-executable;application/x-dosexec;
+Categories=System;
+StartupNotify=true
+Actions=ask;
+
+[Desktop Action ask]
+Name=Choose how to open this Windows app…
+Exec=ar-run-windows-app --ask %f

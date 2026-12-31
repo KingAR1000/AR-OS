@@ -1,0 +1,12 @@
+{
+  "id": "all-of-flathub",
+  "name": "Proprietary apps in Software",
+  "summary": "Show apps like Spotify, Discord and Zoom as well.",
+  "details": "When off, Software lists free software only.",
+  "icon": "plasmadiscover",
+  "free": false,
+  "default": false,
+  "download_mb": 0,
+  "packages": [],
+  "actions": ["flathub-all"]
+}

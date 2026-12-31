@@ -1,0 +1,5 @@
+---
+type: "job"
+name: "ar-extras"
+interface: "python"
+script: "main.py"

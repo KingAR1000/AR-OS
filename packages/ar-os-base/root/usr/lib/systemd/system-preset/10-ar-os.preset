@@ -1,0 +1,8 @@
+enable ar-tune.service
+enable ar-pending-features.timer
+enable ar-app-updates.timer
+enable ufw.service
+enable earlyoom.service
+enable fstrim.timer
+disable NetworkManager-wait-online.service
+disable ssh.service

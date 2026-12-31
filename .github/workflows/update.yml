@@ -1,0 +1,25 @@
+# Send an update to every AR OS computer: start it by hand from the Actions tab.
+# It needs the secret AR_APT_KEY, and it adds the signed packages to the website.
+name: Publish update
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: publish-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q shellcheck python3-pil librsvg2-bin shared-mime-info apt-utils
+      - run: tests/run.sh
+      - run: sudo ./build.sh --debs
+      - name: Sign and publish
+        env:
+          AR_APT_KEY: ${{ secrets.AR_APT_KEY }}
+        run: |
+          tools/publish-update.sh out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/public/apt
+          git commit -m "Publish update [skip ci]"
+          git push

@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The last step when AR OS runs from a USB stick: ask for the stick to be removed, so that the
+# computer starts what was installed. Everything else has stopped by now and disks are unmounted.
+set -u
+jobs=$(systemctl list-jobs --plain --no-legend 2>/dev/null)
+case $jobs in *poweroff.target*) key=o then="turn off" ;; *reboot.target*) key=b then="restart" ;; *) exit 0 ;; esac
+text="Remove the USB stick, then press Enter to $then."
+dev=$(findmnt -no SOURCE /run/live/medium 2>/dev/null)
+case $dev in
+  /dev/sr*) text="Remove the AR OS disc, then press Enter to $then."
+    timeout 8 eject -m "$dev" >/dev/null 2>&1 ;;
+esac
+
+# The programs live on the stick. Read what is needed from here on, so that it stays in memory.
+cat /bin/sh /usr/bin/plymouth /usr/bin/sleep /usr/lib/systemd/systemd-shutdown /usr/lib/*/libc.so.6 /usr/lib/*/libply*.so.* >/dev/null 2>&1
+sync
+if plymouth --ping 2>/dev/null; then
+  plymouth display-message --text="ask:$text"
+  plymouth watch-keystroke --keys="$(printf '\r\n.')" >/dev/null
+else
+  printf '\033c\n\n  %s\n' "$text" >/dev/console
+  read -r _ </dev/console
+fi
+# Straight to the firmware: from now on nothing may be read from the stick.
+echo "$key" >/proc/sysrq-trigger
+sleep 20

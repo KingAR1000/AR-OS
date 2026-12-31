@@ -1,0 +1,10 @@
+{
+  "id": "mail",
+  "name": "Email and calendar",
+  "summary": "Thunderbird, for Gmail, Outlook, iCloud and others.",
+  "icon": "ar-mail",
+  "free": true,
+  "default": false,
+  "download_mb": 150,
+  "packages": ["thunderbird"]
+}

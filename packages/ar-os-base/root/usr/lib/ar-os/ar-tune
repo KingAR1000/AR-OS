@@ -1,0 +1,55 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Classify this computer and tune the kernel for it. Runs once at boot in a few ms.
+#   eco       older or small machines: least memory use, no blur
+#   balanced  typical PCs
+#   max       powerful desktops: every visual effect on
+# Light drawing (LIGHT=1) replaces 3D drawing by a simple painter. It is for computers imitated
+# in software without a 3D graphics card. The start option ar.light=1 or ar.light=0 decides otherwise.
+# Force a tier with TIER=eco|balanced|max in /etc/ar-os/tune.conf.
+set -eu
+TIER=auto
+# shellcheck disable=SC1091
+[ -r /etc/ar-os/tune.conf ] && . /etc/ar-os/tune.conf
+MEMINFO=${AR_MEMINFO:-/proc/meminfo}
+ram_mb=$(awk '/^MemTotal:/ {print int($2/1024)}' "$MEMINFO")
+cores=${AR_CORES:-$(nproc)}
+virt=${AR_VIRT-$(systemd-detect-virt 2>/dev/null || true)}
+out=${AR_RUNDIR:-/run/ar-os}
+
+case "$TIER" in
+  eco|balanced|max) tier=$TIER ;;
+  *)
+    # "qemu" is a processor imitated in software, which is very slow. Fast virtual machines say "kvm".
+    if [ "$virt" = qemu ] || [ "$ram_mb" -lt 4600 ] || [ "$cores" -le 2 ]; then tier=eco
+    elif [ "$ram_mb" -ge 15000 ] && [ "$cores" -ge 8 ]; then tier=max
+    else tier=balanced; fi ;;
+esac
+
+gpu3d() { # does the virtual graphics card pass 3D drawing on to the real one?
+  for d in "${AR_VIRTIO:-/sys/bus/virtio/devices}"/*; do
+    [ "$(cat "$d/device" 2>/dev/null)" = 0x0010 ] || continue
+    case "$(cat "$d/features")" in 1*) return 0 ;; esac
+  done
+  return 1
+}
+light=0
+if [ "$virt" = qemu ] && ! gpu3d; then light=1; fi
+case " $(cat "${AR_CMDLINE:-/proc/cmdline}") " in
+  *" ar.light=0 "*) light=0 ;;
+  *" ar.light=1 "*|*" ar.light "*) light=1; tier=eco ;;
+esac
+
+mkdir -p "$out"
+printf 'TIER=%s\nRAM_MB=%s\nCORES=%s\nLIGHT=%s\n' "$tier" "$ram_mb" "$cores" "$light" >"$out/tier"
+chmod 0644 "$out/tier"
+[ -n "${AR_DRY_RUN:-}" ] && { echo "$tier"; exit 0; }
+
+set_vm() { echo "$2" >"/proc/sys/vm/$1" 2>/dev/null || true; }
+case "$tier" in
+  eco) set_vm swappiness 160; set_vm vfs_cache_pressure 80
+       # Keep what was used in the last second in memory: a full PC stays usable instead of freezing.
+       echo 1000 >/sys/kernel/mm/lru_gen/min_ttl_ms 2>/dev/null || true
+       set_vm dirty_bytes 67108864; set_vm dirty_background_bytes 16777216 ;;
+  max) set_vm swappiness 60; set_vm vfs_cache_pressure 50 ;;
+esac

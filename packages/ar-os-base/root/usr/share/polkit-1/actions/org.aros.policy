@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>AR OS</vendor>
+  <vendor_url>https://os.kingar1000.xyz</vendor_url>
+  <action id="org.aros.feature">
+    <description>Install or remove AR OS extras</description>
+    <message>Enter your password to change which extras are installed</message>
+    <icon_name>ar-os-logo</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ar-feature</annotate>
+  </action>
+  <action id="org.aros.install-deb">
+    <description>Install a downloaded app</description>
+    <message>Enter your password to install this app</message>
+    <icon_name>plasmadiscover</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ar-install-deb</annotate>
+  </action>
+  <action id="org.aros.firewall-phone">
+    <description>Allow or block phone connections</description>
+    <message>Enter your password to change the firewall</message>
+    <icon_name>ar-os-logo</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ar-firewall-phone</annotate>
+  </action>
+  <action id="org.aros.tier">
+    <description>Change the performance profile</description>
+    <message>Enter your password to change the performance profile</message>
+    <icon_name>ar-os-logo</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ar-tier</annotate>
+  </action>
+</policyconfig>

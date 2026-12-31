@@ -1,0 +1,14 @@
+[General]
+FreeFloating=true
+historyBehavior=ImmediateCompletion
+
+[Plugins]
+browserhistoryEnabled=false
+browsertabsEnabled=false
+# Apps to download would come before the ones that are installed, and their catalogue takes a lot of memory.
+krunner_appstreamEnabled=false
+krunner_webshortcutsEnabled=false
+helprunnerEnabled=false
+
+[Plugins][Favorites]
+plugins=krunner_services,krunner_systemsettings,calculator,baloosearch

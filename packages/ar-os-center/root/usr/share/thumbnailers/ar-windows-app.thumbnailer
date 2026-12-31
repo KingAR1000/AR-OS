@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=ar-exe-icon
+Exec=ar-exe-icon %i %o %s
+MimeType=application/x-ar-os-windows-app;

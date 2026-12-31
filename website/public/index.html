@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AR OS: a free operating system for your PC</title>
+<meta name="description" content="AR OS is a free, open-source operating system based on Debian 13. Familiar if you come from Windows or a Mac, with no accounts, ads or tracking.">
+<link rel="canonical" href="https://os.kingar1000.xyz/">
+<meta name="author" content="AR">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://os.kingar1000.xyz/">
+<meta property="og:title" content="AR OS">
+<meta property="og:description" content="A free operating system for your PC, based on Debian 13.">
+<meta property="og:image" content="https://os.kingar1000.xyz/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/logo-180.png">
+<link rel="preload" href="/fonts/inter-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#privacy">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><canvas id="wall"></canvas></div>
+
+<header class="menubar">
+  <a class="brand" href="#top"><img src="/img/logo.svg" width="20" height="20" alt=""> AR OS</a>
+  <nav aria-label="Links"><a href="https://github.com/KingAR1000/AR-OS">Source</a><a href="https://kingar1000.xyz">Made by AR</a></nav>
+  <time id="clock"></time>
+</header>
+
+<nav class="dock" aria-label="Sections">
+  <a href="#top" data-for="top"><img src="/img/icons/ar-launchpad.webp" width="56" height="56" alt=""><span>Start</span></a>
+  <a href="#privacy" data-for="privacy"><img src="/img/icons/ar-shield.webp" width="56" height="56" alt=""><span>Privacy</span></a>
+  <a href="#layout" data-for="layout"><img src="/img/icons/ar-look.webp" width="56" height="56" alt=""><span>Layout</span></a>
+  <a href="#windows-apps" data-for="windows-apps"><img src="/img/icons/ar-windows-apps.webp" width="56" height="56" alt=""><span>Windows apps</span></a>
+  <a href="#speed" data-for="speed"><img src="/img/icons/utilities-system-monitor.webp" width="56" height="56" alt=""><span>Speed</span></a>
+  <a href="#install" data-for="install"><img src="/img/icons/ar-install.webp" width="56" height="56" alt=""><span>Install</span></a>
+  <a href="#questions" data-for="questions"><img src="/img/icons/ar-tips.webp" width="56" height="56" alt=""><span>Questions</span></a>
+  <i></i>
+  <a href="#download" data-for="download"><img src="/img/icons/plasmadiscover.webp" width="56" height="56" alt=""><span>Download</span></a>
+</nav>
+
+<main>
+  <section class="stage" id="top" data-theme="wall">
+    <div class="pin">
+      <div class="hero">
+        <h1>AR OS</h1>
+        <p>A free operating system for your PC, built on Debian 13.</p>
+        <a class="button" href="#download">Download</a>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="win files" data-title="Home — Dolphin" data-img="files" data-w="880" data-h="520"></div>
+        <div class="win welcome" data-title="AR Center" data-img="welcome" data-w="920" data-h="520"></div>
+      </div>
+      <div class="caption" id="cap1"><h2>You already know how to use it.</h2><p>Files, menus and windows are where you expect them.</p></div>
+      <div class="caption" id="cap2"><h2>Light and dark, everywhere at once.</h2><p>One click changes the wallpaper and every window.</p></div>
+    </div>
+  </section>
+
+  <section class="sheet light" id="privacy" data-theme="day">
+    <div class="wrap">
+      <h2 class="sr">What AR OS leaves out</h2>
+      <ul class="no">
+        <li><b>No account.</b><span>Pick a name and a password. They stay on your computer.</span></li>
+        <li><b>No ads.</b><span>Nothing in the menu is there because somebody paid for it.</span></li>
+        <li><b>No tracking.</b><span>AR OS collects no usage data. Firefox comes with uBlock Origin installed and its telemetry off.</span></li>
+        <li><b>No price.</b><span>Free to use, study, share and change under the GNU GPL.</span></li>
+      </ul>
+    </div>
+
+    <div class="wrap" id="layout">
+      <div class="head"><h2>Dock or taskbar?</h2><p>Coming from a Mac, keep the dock, the menu bar, Search and Control Center. Coming from Windows, take the taskbar and start menu. Drag to compare.</p></div>
+      <div class="compare">
+        <img src="/img/desk-bar.webp" width="1600" height="1000" loading="lazy" alt="AR OS with a taskbar and start menu along the bottom, and window buttons on the right.">
+        <img class="over" src="/img/desk-dock.webp" width="1600" height="1000" loading="lazy" alt="AR OS with a menu bar at the top, a dock at the bottom, and window buttons on the left.">
+        <input type="range" min="0" max="100" value="50" aria-label="Compare the dock and the taskbar">
+        <b class="grip" aria-hidden="true"></b>
+      </div>
+    </div>
+  </section>
+
+  <section class="open" id="windows-apps" data-theme="wall">
+    <div class="wrap duo">
+      <div>
+        <h2>Your .exe files still open.</h2>
+        <p>Tick one box while installing, and AR OS sets up Wine for apps and Proton for games. You can add Steam too. Leave it unticked and none of it is installed.</p>
+        <p class="small">Not every program works, and games with strict anti-cheat often refuse. <a href="https://www.protondb.com">ProtonDB</a> shows how well each game runs.</p>
+      </div>
+      <div class="desk">
+        <button class="file" type="button" aria-expanded="false" aria-controls="exe"><img src="/img/icons/ar-windows-apps.webp" width="96" height="96" alt=""><span>setup.exe</span></button>
+        <p class="hint">Open it to see how it looks</p>
+        <form class="dialog" id="exe" hidden>
+          <div class="tb"><button type="button" class="close" aria-label="Close"></button><i></i><i></i><span>Open Windows app</span></div>
+          <div class="in">
+            <img src="/img/icons/ar-windows-apps.webp" width="64" height="64" alt="">
+            <div><h3>setup.exe</h3><p>Downloaded from the internet. A Windows program can read your personal files, so open it only if you trust where it came from.</p></div>
+            <label><input type="radio" name="how" value="Wine" checked> <b>As an app</b><small>Best for installers, office and everyday tools. Uses Wine.</small></label>
+            <label><input type="radio" name="how" value="Proton"> <b>As a game</b><small>Best for 3D games. Uses Proton. The first start takes a minute.</small></label>
+            <p class="done" role="status"></p>
+            <div class="row"><button type="button" class="plain close">Cancel</button><button class="go">Open</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet dark" data-theme="night">
+    <div class="icons" aria-hidden="true"><div></div><div></div><div></div></div>
+    <div class="wrap head"><h2>Every icon drawn for AR OS.</h2><p>One shape, one light, one family. Other apps keep their own logo and sit on the same tile, so nothing looks out of place.</p></div>
+
+    <div class="wrap" id="speed">
+      <div class="head"><h2>Made for the computer you already own.</h2><p>AR OS measures your hardware each time it starts and picks what suits it.</p></div>
+      <dl class="big">
+        <div><dt>Light</dt><dd><b>2 GB</b>is enough memory to begin. Older machines skip blur and get shorter animations.</dd></div>
+        <div><dt>Balanced</dt><dd><b>8 GB</b>is comfortable. Every effect is on.</dd></div>
+        <div><dt>Full effects</dt><dd><b>8 cores</b>and 15 GB or more. The rest of your memory keeps files ready.</dd></div>
+      </dl>
+      <p class="spec">Any 64-bit Intel or AMD computer with 18 GB of disk space. Not for ARM Chromebooks or Macs with Apple silicon.</p>
+    </div>
+
+    <div class="wrap" id="install">
+      <div class="head"><h2>Three steps, and you can look first.</h2></div>
+      <ol>
+        <li><h3>Make a USB stick</h3><p>Write the download to a stick of 4 GB or more with <a href="https://etcher.balena.io">balenaEtcher</a>. This erases the stick.</p></li>
+        <li><h3>Start from it</h3><p>Pick the stick in your computer’s boot menu, usually F12, F10 or Esc. AR OS runs from the stick, so you can try it without changing anything.</p></li>
+        <li><h3>Install</h3><p>Open “Install AR OS” and answer a few questions. Back up your files first, because installing can erase the disk.</p></li>
+      </ol>
+      <ul class="safe">
+        <li>Firewall on from the start</li><li>Updates install by themselves</li><li>Full-disk encryption if you want it</li><li>Snapshots to undo a bad update</li>
+      </ul>
+    </div>
+
+    <div class="wrap qa" id="questions">
+      <h2>Questions</h2>
+      <div>
+        <details><summary>Is every part of it open source?</summary><p>Nearly. The standard download includes device firmware that is not open source, as Debian’s own does, because most Wi-Fi cards need it. You can build a version without it. Closed-source extras such as Steam are labelled, and only installed if you choose them.</p></details>
+        <details><summary>Can I keep Windows next to it?</summary><p>The installer can use free space beside another system. Back up first, make room from within Windows, and turn off BitLocker or keep its recovery key at hand.</p></details>
+        <details><summary>What apps come with it?</summary><p>Firefox, LibreOffice, a video player, photos, music and everyday tools. Tens of thousands more are free in the Software app, from Debian and Flathub.</p></details>
+        <details><summary>Is it ready for my main computer?</summary><p>AR OS 1.0 is brand new. Try it from the USB stick first, and keep a backup of anything you care about. If something breaks, <a href="https://github.com/KingAR1000/AR-OS/issues">report it</a>.</p></details>
+        <details><summary>Is it related to AROS?</summary><p>No. The AROS Research Operating System is a separate and much older project, compatible with AmigaOS.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="open finale" id="download" data-theme="wall">
+    <img src="/img/logo.svg" width="168" height="168" alt="">
+    <h2>AR OS 1.0</h2>
+    <p id="release">The first public version is in final testing. It will appear here when it is ready.</p>
+    <p class="actions"><a class="button" id="get" href="https://github.com/KingAR1000/AR-OS/releases">See releases on GitHub</a><a id="sum" hidden>Checksum</a></p>
+    <footer>
+      <p class="maker">Made by AR (<a href="https://kingar1000.xyz">kingar1000.xyz</a>)</p>
+      <p>© 2026 AR. Free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>. <a href="https://github.com/KingAR1000/AR-OS">Source</a> and <a href="https://github.com/KingAR1000/AR-OS/blob/HEAD/CREDITS.md">credits</a>. An independent project, not affiliated with or endorsed by Debian, KDE, Apple, Microsoft or Valve. Trademarks belong to their owners.</p>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

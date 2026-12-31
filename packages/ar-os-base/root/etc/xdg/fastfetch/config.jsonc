@@ -1,0 +1,15 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/ar-os/logo.ansi",
+    "width": 30,
+    "height": 15,
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": { "color": { "keys": "blue", "title": "blue" } },
+  "modules": [
+    "break", "title", "separator", "os", "host", "kernel", "uptime", "packages", "shell", "display", "de", "wm",
+    "terminal", "cpu", "gpu", "memory", { "type": "disk", "folders": "/" }, "localip", "battery", "break", "colors"
+  ]
+}

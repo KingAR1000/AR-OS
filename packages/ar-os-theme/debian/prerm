@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+  for z in 32 48 64 128 256; do
+    [ ! -d "/usr/share/icons/AR/tiles/$z" ] || find "/usr/share/icons/AR/tiles/$z" -type f -name '*.png' -delete
+    rmdir "/usr/share/icons/AR/tiles/$z" 2>/dev/null || true
+  done
+fi
+#DEBHELPER#

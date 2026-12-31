@@ -1,0 +1,21 @@
+[General]
+ShowFullPath=false
+RememberOpenedTabs=false
+UseTabForSwitchingSplitView=false
+ShowStatusBar=Disabled
+ShowSelectionToggle=false
+AutoExpandFolders=true
+ShowPasteBarAfterCopying=false
+GlobalViewProps=true
+
+[IconsMode]
+PreviewSize=80
+IconSize=64
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

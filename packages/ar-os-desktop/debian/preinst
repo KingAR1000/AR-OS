@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+# The phone sign in the menu bar starts KDE Connect at every login, also without a phone.
+# Our copy of this file differs in one line: the sign appears when KDE Connect is running.
+f=/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+  if [ "$(dpkg-divert --listpackage $f)" != ar-os-desktop ]; then
+    [ ! -e $f ] || cp -p $f $f.kde
+    dpkg-divert --package ar-os-desktop --no-rename --divert $f.kde --add $f >/dev/null
+  fi
+fi
+#DEBHELPER#

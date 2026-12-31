@@ -1,0 +1,19 @@
+Architectures: amd64
+Codename: argon
+Components: main
+Date: Thu, 31 Dec 2026 19:42:44 +0000
+Label: AR OS
+Origin: AR OS
+Suite: argon
+MD5Sum:
+ 4669ec23a5592a43c70e7bc2ad380e26             3982 main/binary-amd64/Packages
+ af9e38d0c04a79842283170df97af7a5             1846 main/binary-amd64/Packages.gz
+SHA1:
+ 1e2031c217d0b2ee85d0399cf656b0aeaab26c54             3982 main/binary-amd64/Packages
+ 39c9d8b318edd5307f43541a1693afa1a4e2fa6b             1846 main/binary-amd64/Packages.gz
+SHA256:
+ b2f365c8ec0e3b91979c984efabc0eac7557d7a24d617b0c114f232f6a0a017f             3982 main/binary-amd64/Packages
+ 7dbd91934aac9fe2204217f8562e835a25f389ddf4d9c1d2629b871da3320224             1846 main/binary-amd64/Packages.gz
+SHA512:
+ 3765ef388360ef3b5c5a05d7a233644c571a0417b0ec90a08c1ac970194b4d9f108502fbdc67db95704e8edff9d9033079c72443d1580623ea40f6dd49497d68             3982 main/binary-amd64/Packages
+ 892d857f4c0250c42ca6907d824a81be8430dc1cfd0be3202d9f691437a289dcfa1e6f0da358280ad74aaecac1aa72b79419beeac1195c7af5250b3f3da51e50             1846 main/binary-amd64/Packages.gz

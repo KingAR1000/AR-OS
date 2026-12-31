@@ -1,0 +1,79 @@
+Package: ar-os-base
+Architecture: all
+Version: 1.0.20261231.1926
+Priority: optional
+Section: admin
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 138
+Depends: python3:any, pkexec, polkitd, flatpak, ufw, unattended-upgrades, systemd-zram-generator
+Recommends: earlyoom, power-profiles-daemon, apparmor
+Filename: pool/ar-os-base_1.0.20261231.1926_all.deb
+Size: 24960
+MD5sum: 2f9be87d3b25005bd3e9dea380d8b319
+SHA1: 3f854b7a01dd6925f40704a90499475af68069ea
+SHA256: 9a4bbb49d77e653c349fdec798d6dea5146955950c18abd3f177cb3fb47af945
+SHA512: 38594ecf57e4e1f1aba247936e4d1e7c1a57acb5074ef54dd83b1df758e30cd5495bc984add5af5ee73c66fc00068296ef551864c2b37a2086a0f487927d9554
+Homepage: https://os.kingar1000.xyz
+Description: AR OS base system
+ Identity, security defaults, hardware-aware tuning and the ar-feature tool that
+ installs optional extras such as Windows app support, gaming and drivers.
+
+Package: ar-os-center
+Architecture: all
+Version: 1.0.20261231.1926
+Priority: optional
+Section: utils
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 105
+Depends: ar-os-base, ar-os-desktop, icoutils, libnotify-bin, python3:any, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtqml, python3-pyside6.qtquick, python3-pyside6.qtwidgets, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigami, qml6-module-qtquick-controls, qml6-module-qtquick-layouts
+Filename: pool/ar-os-center_1.0.20261231.1926_all.deb
+Size: 22228
+MD5sum: af4b22e7ce8d4e67d335c9471d677b89
+SHA1: 893dcf11f8c5cfccbb04df97de5b9c6beb105064
+SHA256: 88b9eca6c79cdcb690f2acca5d47f7cda35b011f4221e39513918b8b89b67449
+SHA512: 50e83dc71c0c3bc81e00a33f750d0092c11808a813baa1e59baf2ad00b3075af1761b1bcb109195b21d5f7dc4bad8b6ce5d2b591c5317e41730ae37a6101ef4b
+Homepage: https://os.kingar1000.xyz
+Description: AR Center and Windows app support
+ The welcome screen and control centre of AR OS: looks, extras, performance,
+ protection and tips. Also opens Windows .exe and .msi files with Wine or Proton.
+
+Package: ar-os-desktop
+Architecture: all
+Version: 1.0.20261231.1926
+Priority: optional
+Section: metapackages
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 176
+Depends: dconf-gsettings-backend | gsettings-backend, ar-os-base, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
+Recommends: ar-os-center, dolphin, firefox-esr, konsole, plasma-discover
+Filename: pool/ar-os-desktop_1.0.20261231.1926_all.deb
+Size: 25924
+MD5sum: 773b70d685044c813a3eede1079146a9
+SHA1: f86d41f719aaf94ecf7e50c83a9977717b1a34c6
+SHA256: 65821ffd81fab021d9b6e2d3bd6a1fa3d9e06eecff3f97300b37ca4979d2d38e
+SHA512: 2af037ba5430c0e334234bab25a888fb6b5e2c96e3eaabf6d838bf89f46249e1e897ad689b44562ac5f6e61e686f51be24a8e42f5705570a09dec8d158c6d745
+Homepage: https://os.kingar1000.xyz
+Description: AR OS desktop defaults
+ Settings that turn KDE Plasma into the AR OS desktop, performance profiles for
+ visual effects, and the ar-look command. Everything here is a default that
+ users can change in System Settings.
+
+Package: ar-os-theme
+Architecture: all
+Version: 1.0.20261231.1926
+Priority: optional
+Section: kde
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 8567
+Depends: bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
+Filename: pool/ar-os-theme_1.0.20261231.1926_all.deb
+Size: 2020360
+MD5sum: 1afac78e5540b5ee79a34912820ec35b
+SHA1: 98e0c68674e4a3ead27af5e851882dde714f5f9d
+SHA256: 006adcd73cc1a0dd819712e0e932a42887e3415168042463fe1ffc70a0c8ed68
+SHA512: ebc7e7fb1ec62edcb655af332f79327191829596c1032f350c60a661c8d2f3d55b860e8c27e5468713d265c82e0604f6a9080aec6322ffdae88c697fc1f809d8
+Homepage: https://os.kingar1000.xyz
+Description: AR OS visual design
+ Icons, wallpapers, window frames, colour schemes, the Plasma shell theme, and
+ the boot menu, start-up and login screens of AR OS.
+

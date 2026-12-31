@@ -1,0 +1,17 @@
+Source: ar-os-desktop
+Section: metapackages
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-desktop
+Architecture: all
+Depends: ${misc:Depends}, ar-os-base, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
+Recommends: ar-os-center, dolphin, firefox-esr, konsole, plasma-discover
+Description: AR OS desktop defaults
+ Settings that turn KDE Plasma into the AR OS desktop, performance profiles for
+ visual effects, and the ar-look command. Everything here is a default that
+ users can change in System Settings.

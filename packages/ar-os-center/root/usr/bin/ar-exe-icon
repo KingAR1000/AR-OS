@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Show a Windows program with its own icon: ar-exe-icon FILE OUT.png [SIZE]
+set -eu
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+wrestool -x -t14 -o "$tmp" -- "$1" 2>/dev/null
+for ico in "$tmp"/*.ico; do
+  icotool -x -o "$tmp" "$ico" 2>/dev/null || true
+  break  # the first icon is the one Windows shows
+done
+# shellcheck disable=SC2012  # icotool chooses plain names; the largest file has the most detail
+best=$(ls -S "$tmp"/*.png | head -n 1)
+cp "$best" "$2"

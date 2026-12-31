@@ -1,0 +1,8 @@
+# Kernel, start-up and what Intel and AMD processors need.
+linux-image-amd64
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+fwupd-amd64-signed
+intel-media-va-driver
+thermald

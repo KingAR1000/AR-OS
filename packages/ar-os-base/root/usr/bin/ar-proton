@@ -1,0 +1,94 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install, update and locate GE-Proton, the community build of Proton.
+
+As root it installs for everyone (Steam and Lutris look there); otherwise for you.
+Every download is verified against the SHA-512 sum published with the release.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import tarfile
+import tempfile
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest"
+SYSTEM = Path("/usr/local/share/steam/compatibilitytools.d")
+USER = Path.home() / ".local/share/Steam/compatibilitytools.d"
+NAME = re.compile(r"^GE-Proton(\d+)-(\d+)$")
+
+
+def version(p):
+    m = NAME.match(p.name)
+    return (int(m[1]), int(m[2])) if m else (0, 0)
+
+
+def find(dirs=(USER, SYSTEM)):
+    """Newest installed GE-Proton, or None."""
+    found = [p for d in dirs if d.is_dir() for p in d.iterdir() if NAME.match(p.name) and (p / "proton").is_file()]
+    return max(found, key=version, default=None)
+
+
+def get(url):
+    if not url.startswith("https://"):
+        raise SystemExit("Refusing a download that is not encrypted")
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ar-proton"}), timeout=60)
+
+
+def install(dest):
+    with get(API) as r:
+        rel = json.load(r)
+    tag = rel["tag_name"]
+    if not NAME.match(tag):
+        raise SystemExit(f"Unexpected release name: {tag!r}")
+    if (dest / tag / "proton").is_file():
+        print(f"{tag} is already installed")
+        return
+    assets = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
+    with get(assets[f"{tag}.sha512sum"]) as r:
+        want = r.read(4096).decode().split()[0].lower()
+    dest.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(dest).free < 3 * 1024**3:
+        raise SystemExit("Proton needs 3 GB of free space")
+    with tempfile.TemporaryDirectory(dir=dest, prefix=".download-") as tmp:
+        archive = Path(tmp) / "proton.tar.gz"
+        h = hashlib.sha512()
+        with get(assets[f"{tag}.tar.gz"]) as r, open(archive, "wb") as out:
+            total, done, shown = int(r.headers.get("Content-Length") or 0), 0, -1
+            while chunk := r.read(1 << 20):
+                h.update(chunk)
+                out.write(chunk)
+                done += len(chunk)
+                pct = done * 100 // total if total else 0
+                if pct // 10 != shown:
+                    shown = pct // 10
+                    print(f"Proton {pct}%", file=sys.stderr, flush=True)
+        if h.hexdigest() != want:
+            raise SystemExit("The download is damaged (checksum mismatch). Nothing was installed.")
+        with tarfile.open(archive) as t:
+            t.extractall(tmp, filter="tar")
+        if not (Path(tmp) / tag / "proton").is_file():
+            raise SystemExit("Unexpected archive layout")
+        old = [p for p in dest.iterdir() if NAME.match(p.name)]
+        os.rename(Path(tmp) / tag, dest / tag)
+    for p in sorted(old, key=version)[:-1]:     # keep the previous version as a fallback
+        shutil.rmtree(p, ignore_errors=True)
+    print(f"{tag} installed")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(prog="ar-proton", description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["install", "path"])
+    if ap.parse_args().cmd == "path":
+        p = find()
+        print(p or "")
+        sys.exit(0 if p else 1)
+    try:
+        install(SYSTEM if os.geteuid() == 0 else USER)
+    except (OSError, KeyError, ValueError, tarfile.TarError) as e:
+        sys.exit(f"Could not install Proton: {e}")

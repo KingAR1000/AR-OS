@@ -1,0 +1,9 @@
+[Unit]
+Description=Tell the user about available updates
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/ar-os/ar-update-notice
+Slice=background.slice
+Nice=10

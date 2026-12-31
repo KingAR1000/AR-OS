@@ -1,0 +1,16 @@
+[Unit]
+Description=Install the extras that were chosen during AR OS setup
+Documentation=file:///usr/share/doc/ar-os-base/README.md
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/ar-os/pending-features
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/ar-feature run-pending
+Restart=on-failure
+RestartSec=5min
+TimeoutStartSec=infinity

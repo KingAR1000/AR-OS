@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Show or set the performance profile: auto, eco, balanced or max.
+set -eu
+case "${1:-}" in
+  "") cat /run/ar-os/tier ;;
+  auto|eco|balanced|max)
+    [ "$(id -u)" = 0 ] || exec pkexec /usr/bin/ar-tier "$1"
+    printf '# auto, eco, balanced or max. AR Center > Performance changes this for you.\nTIER=%s\n' "$1" >/etc/ar-os/tune.conf
+    exec /usr/lib/ar-os/ar-tune ;;
+  *) echo "usage: ar-tier [auto|eco|balanced|max]" >&2; exit 2 ;;
+esac

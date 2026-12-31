@@ -1,0 +1,16 @@
+Source: ar-os-base
+Section: admin
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-base
+Architecture: all
+Depends: ${misc:Depends}, python3:any, pkexec, polkitd, flatpak, ufw, unattended-upgrades, systemd-zram-generator
+Recommends: earlyoom, power-profiles-daemon, apparmor
+Description: AR OS base system
+ Identity, security defaults, hardware-aware tuning and the ar-feature tool that
+ installs optional extras such as Windows app support, gaming and drivers.

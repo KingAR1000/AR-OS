@@ -1,0 +1,210 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Look inside a downloaded .deb file, explain it in plain words and install it."""
+import argparse
+import configparser
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+HELPER = "/usr/bin/ar-install-deb"
+CPU = {"amd64": "an Intel or AMD processor", "i386": "an Intel or AMD processor", "arm64": "a 64-bit ARM processor", "armhf": "a 32-bit ARM processor"}
+
+
+def fields(deb):
+    """The package's own description of itself, or {} for a damaged file."""
+    r = subprocess.run(["dpkg-deb", "-f", str(deb)], capture_output=True, text=True, errors="replace")
+    if r.returncode:
+        return {}
+    out, key = {}, None
+    for line in r.stdout.splitlines():
+        if line[:1] in " \t" and key:
+            out[key] += "\n" + line.strip()
+        elif ":" in line:
+            key, _, val = line.partition(":")
+            out[key] = val.strip()
+    return out
+
+
+def contents(deb, folder):
+    """Name, icon and summary the app shows in menus. Reads the file, runs nothing from it."""
+    entries, icons = [], {}
+    p = subprocess.Popen(["dpkg-deb", "--fsys-tarfile", str(deb)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        with tarfile.open(fileobj=p.stdout, mode="r|") as tar:
+            for m in tar:
+                n = m.name.lstrip("./")
+                if not m.isfile() or m.size > 4 << 20:
+                    continue
+                if re.fullmatch(r"usr/share/applications/[^/]+\.desktop", n):
+                    cp = configparser.RawConfigParser(interpolation=None, strict=False)
+                    cp.optionxform = str
+                    try:
+                        cp.read_string(tar.extractfile(m).read().decode(errors="replace"))
+                        entry = dict(cp["Desktop Entry"])
+                    except (configparser.Error, KeyError):
+                        continue
+                    if "true" not in (entry.get("NoDisplay", "").lower(), entry.get("Hidden", "").lower()):
+                        entries.append({"name": entry.get("Name"), "icon": entry.get("Icon", ""), "desktop": Path(n).name})
+                elif re.fullmatch(r"usr/share/(icons/hicolor/.+/apps|pixmaps)/[^/]+\.(png|svg)|opt/.+/(icon|product_logo_|[^/]*icon[^/]*)[^/]*\.png", n, re.I):
+                    size = re.search(r"/(\d+)x\d+/|_(\d+)\.png|(\d+)x\d+", n)
+                    icons[n] = (int(next(g for g in size.groups() if g)) if size else 512 if n.endswith(".svg") else 48, tar.extractfile(m).read())
+    except (tarfile.TarError, OSError):
+        pass
+    p.stdout.close()
+    p.wait()
+    # An app with several entries, such as one for its settings: the plainest file name is the app itself.
+    found = min(entries, key=lambda e: len(e["desktop"]), default={})
+    want = Path(found.get("icon") or "").stem or Path(found.get("icon") or "").name
+    mine = {n: v for n, v in icons.items() if Path(n).stem == want} or icons
+    if mine:
+        n, (_, data) = max(mine.items(), key=lambda kv: min(kv[1][0], 256))
+        found["picture"] = str(Path(folder) / ("icon" + Path(n).suffix))
+        Path(found["picture"]).write_bytes(data)
+    return found
+
+
+def installed(package):
+    r = subprocess.run(["dpkg-query", "-W", "-f", "${db:Status-Status} ${Version}", package], capture_output=True, text=True)
+    state, _, version = r.stdout.partition(" ")
+    return version if state == "installed" else None
+
+
+def compare(old, new):
+    for op, word in (("lt", "update"), ("eq", "same")):
+        if not subprocess.run(["dpkg", "--compare-versions", old, op, new], check=False).returncode:
+            return word
+    return "older"
+
+
+def verdict(info):
+    """A reason the app can never run here, or None."""
+    if not info.get("Package"):
+        return "This file is damaged or was not downloaded completely. Try downloading it again."
+    arch = info.get("Architecture", "all")
+    if arch in ("all", "amd64", "i386"):
+        return None
+    return (f"This app is made for {CPU.get(arch, 'another kind of processor')}, but this computer has {CPU['amd64']}. "
+            f"Look on the app's website for a download with “amd64”, “x64” or “x86_64” in its name, or find the app in Software.")
+
+
+def explain(event):
+    names = ", ".join(p for p in event.get("packages", []) if p != "?")
+    return {
+        "missing": "This app was made for a different version of Linux. " + (f"It needs parts that AR OS does not have ({names}). " if names else "It needs parts that AR OS does not have. ")
+                   + "Look for a Debian 13 version on its website, or find the app in Software.",
+        "offline": "This app needs extra parts from the internet. Connect to the internet and try again.",
+        "conflict": "This app would remove parts of AR OS itself, so it was not installed. Look for the app in Software instead.",
+        "changed": "The file changed while it was being installed. Nothing was installed.",
+        "damaged": "This file is damaged. Try downloading it again.",
+        "broken": "The app's own installer reported a problem, so it could not be installed. Details are in /var/log/ar-feature.log.",
+    }.get(event.get("reason"), "Something went wrong. Nothing was installed.")
+
+
+def human(n):
+    return f"{n / 1e9:.1f} GB" if n >= 1e9 else f"{max(1, round(n / 1e6))} MB"
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="ar-install-app", description=__doc__)
+    ap.add_argument("file")
+    ap.add_argument("--print", action="store_true", help="show what is known about the file instead of opening a window")
+    a = ap.parse_args()
+    deb = Path(a.file).resolve()
+    if not deb.is_file():
+        sys.exit(f"File not found: {deb}")
+    tmp = tempfile.TemporaryDirectory(prefix="ar-install-app-")
+
+    def look():
+        """Everything the window shows about the file."""
+        info = fields(deb)
+        look_in = contents(deb, tmp.name) if info else {}
+        desc = info.get("Description", "").splitlines()
+        have = installed(info["Package"]) if info else None
+        return {"package": info.get("Package", ""), "version": info.get("Version", ""), "name": look_in.get("name") or info.get("Package") or deb.name,
+                "summary": desc[0] if desc else "", "picture": look_in.get("picture", ""), "desktop": look_in.get("desktop", ""),
+                "size": human(int(info.get("Installed-Size", "0") or 0) * 1024) if info.get("Installed-Size", "").isdigit() else "",
+                "have": have or "", "kind": compare(have, info["Version"]) if have else "new", "problem": verdict(info) or ""}
+
+    if a.print:
+        print(json.dumps(look(), indent=1))
+        return
+
+    sys.path.insert(0, "/usr/share/ar-os/center")
+    from sheet import Sheet, run_sheet
+
+    class Install(Sheet):
+        def start(self):
+            self.show(heading=deb.name, text="Looking inside…", icon="application-vnd.debian.binary-package", busy=True)
+            self.background(look, self.ready)
+
+        def ready(self, d):
+            self.app = d
+            base = {"heading": d["name"], "icon": "file://" + d["picture"] if d["picture"] else "application-vnd.debian.binary-package"}
+            facts = " · ".join(x for x in (f"Version {d['version'].split(':')[-1]}" if d["version"] else "", d["size"]) if x)
+            if d["problem"]:
+                self.show(**base, facts=facts, text=d["problem"], bad=True, primary="Open Software", secondary="Close", act="software")
+                return
+            text = d["summary"]
+            if d["kind"] == "same":
+                text = (text + "\n\n" if text else "") + "This version is already installed."
+            elif d["kind"] == "older":
+                text = (text + "\n\n" if text else "") + f"You already have a newer version ({d['have'].split(':')[-1]})."
+            self.show(**base, facts=facts, text=text,
+                      note="Apps from the internet can change your whole system. Install this only if you trust where it came from.",
+                      primary={"new": "Install", "update": "Update", "same": "Reinstall", "older": "Install older version"}[d["kind"]], secondary="Cancel", act="install")
+
+        def install(self):
+            h = hashlib.sha256()
+            with open(deb, "rb") as f:
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+            self.failure = None
+            self.keep(text="Waiting for your password…", note="", primary="", secondary="", busy=True)
+            self.command(["pkexec", HELPER, str(deb), h.hexdigest()], self.line, self.done)
+
+        def line(self, text):
+            try:
+                ev = json.loads(text)
+            except ValueError:
+                return
+            if ev["type"] == "progress":
+                self.keep(text="Installing…", percent=ev["percent"])
+            elif ev["type"] == "status":
+                self.keep(text=ev["text"] + "…")
+            elif ev["type"] == "failed":
+                self.failure = ev
+
+        def done(self, code):
+            if code in (126, 127) and not self.failure:
+                self.ready(self.app)
+            elif code:
+                self.keep(text=explain(self.failure or {}), bad=True, busy=False, percent=-1, primary="Open Software", secondary="Close", act="software")
+            else:
+                can_open = bool(self.app["desktop"])
+                self.keep(text="Installed. You find it in Apps, the grid in the dock." if can_open else "Installed.", good=True, busy=False, percent=-1,
+                          primary="Open" if can_open else "Done", secondary="Done" if can_open else "",
+                          act="open" if can_open else "close")
+
+        def action(self, name):
+            if name == "install":
+                self.install()
+            elif name == "software":
+                subprocess.Popen(["plasma-discover", "--search", self.app["name"]] if self.app["package"] else ["plasma-discover"])
+                self.quit()
+            elif name == "open":
+                path = Path("/usr/share/applications") / self.app["desktop"]
+                subprocess.Popen(["kioclient", "exec", str(path)])
+                self.quit()
+
+    run_sheet(Install, "Install App", "ar-install-app", "plasmadiscover")
+
+
+if __name__ == "__main__":
+    main()

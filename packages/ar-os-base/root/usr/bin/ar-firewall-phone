@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Open or close the KDE Connect ports, for local networks only.
+set -eu
+[ "$(id -u)" = 0 ] || exec pkexec /usr/bin/ar-firewall-phone "$@"
+case "${1:-}" in
+  on) act="" ;; off) act="delete" ;;
+  *) echo "usage: ar-firewall-phone on|off" >&2; exit 2 ;;
+esac
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fe80::/10; do
+  for proto in tcp udp; do
+    # shellcheck disable=SC2086
+    ufw $act allow proto "$proto" from "$net" to any port 1714:1764 comment 'Phone connection' >/dev/null || true
+  done
+done
+mkdir -p /var/lib/ar-os
+if [ "$1" = on ]; then touch /var/lib/ar-os/phone; else rm -f /var/lib/ar-os/phone; fi

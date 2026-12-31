@@ -1,0 +1,140 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Open a Windows program (.exe or .msi) with Wine or Proton.
+
+First time: ask how to run the file and remember the answer. After that a double
+click simply starts it.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "ar-os/windows"
+CONF = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "ar-os/windows-apps.json"
+
+
+def load():
+    try:
+        return json.loads(CONF.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def remember(path, mode):
+    conf = load()
+    conf[str(path)] = mode
+    CONF.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONF.with_suffix(".tmp")
+    tmp.write_text(json.dumps(conf, indent=1))
+    tmp.replace(CONF)
+
+
+def proton():
+    r = subprocess.run(["ar-proton", "path"], capture_output=True, text=True)
+    return r.stdout.strip() or None
+
+
+def is_windows(path):
+    """MZ is a Windows program, D0CF11E0 an installer database."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(4)
+    except OSError:
+        return False
+    return head[:2] == b"MZ" or head == b"\xd0\xcf\x11\xe0"
+
+
+def command(path, mode, proton_dir):
+    """Return (argv, environment, folders to create) for the chosen engine."""
+    env = dict(os.environ)
+    msi = path.suffix.lower() == ".msi"
+    if mode == "proton":
+        # One separate Windows folder per game: they cannot break one another.
+        name = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:40] or "app"
+        prefix = DATA / f"{name}-{hashlib.sha256(str(path).encode()).hexdigest()[:8]}"
+        env.update(STEAM_COMPAT_DATA_PATH=str(prefix), STEAM_COMPAT_CLIENT_INSTALL_PATH=str(HOME / ".local/share/Steam"),
+                   SteamAppId="0", SteamGameId="0", WINEDEBUG="-all")
+        argv = [f"{proton_dir}/proton", "waitforexitandrun", *(["msiexec", "/i"] if msi else []), str(path)]
+        if shutil.which("gamemoderun"):
+            argv.insert(0, "gamemoderun")
+        return argv, env, prefix
+    prefix = DATA / "apps"
+    env.update(WINEPREFIX=str(prefix), WINEDEBUG="-all")
+    return ["wine", *(["msiexec", "/i"] if msi else []), str(path)], env, prefix
+
+
+def launch(path, mode):
+    argv, env, prefix = command(path, mode, proton())
+    if not (prefix / ("pfx" if mode == "proton" else "") / "system.reg").exists() and shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "Windows apps", "-i", "ar-windows-apps", f"Opening {path.name}",
+                        "The first start takes a little longer."], check=False)
+    prefix.mkdir(parents=True, exist_ok=True)
+    os.chdir(path.parent)
+    os.execvpe(argv[0], argv, env)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="ar-run-windows-app", description=__doc__.split("\n")[0])
+    ap.add_argument("file")
+    ap.add_argument("--with", dest="mode", choices=["wine", "proton"], help="skip the question")
+    ap.add_argument("--ask", action="store_true", help="ask again how to run this file")
+    ap.add_argument("--print", action="store_true", help="show the command instead of running it")
+    a = ap.parse_args()
+    path = Path(a.file).resolve()
+    if not path.is_file():
+        sys.exit(f"File not found: {path}")
+    if a.print:
+        argv, env, prefix = command(path, a.mode or "wine", proton() or "/proton")
+        print(json.dumps({"argv": argv, "prefix": str(prefix)}))
+        return
+    have_wine, valid = shutil.which("wine") is not None, is_windows(path)
+    mode = a.mode or (None if a.ask else load().get(str(path)))
+    if valid and mode and (have_wine if mode == "wine" else proton()):
+        launch(path, mode)
+
+    from PySide6.QtCore import QObject, QUrl, Slot
+    from PySide6.QtGui import QIcon
+    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtWidgets import QApplication
+    os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
+    app = QApplication(sys.argv[:1])
+    app.setDesktopFileName("ar-windows-apps")
+    app.setWindowIcon(QIcon.fromTheme("ar-windows-apps"))
+    chosen = []
+
+    class Bridge(QObject):
+        @Slot(str, bool)
+        def run(self, how, keep):
+            chosen.append((how, keep))
+            app.quit()
+
+        @Slot()
+        def extras(self):
+            subprocess.Popen(["ar-center", "--page", "extras"])
+            app.quit()
+
+    bridge = Bridge()
+    engine = QQmlApplicationEngine()
+    engine.setInitialProperties({"bridge": bridge, "fileName": path.name, "haveWine": have_wine,
+                                 "haveProton": proton() is not None, "valid": valid,
+                                 "fromDownloads": "Downloads" in path.parts})
+    engine.load(QUrl.fromLocalFile("/usr/share/ar-os/center/RunWindowsApp.qml"))
+    if not engine.rootObjects():
+        sys.exit(1)
+    app.exec()
+    if chosen:
+        how, keep = chosen[0]
+        if keep:
+            remember(path, how)
+        launch(path, how)
+
+
+if __name__ == "__main__":
+    main()

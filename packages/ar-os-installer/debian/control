@@ -1,0 +1,16 @@
+Source: ar-os-installer
+Section: admin
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-installer
+Architecture: all
+Depends: ${misc:Depends}, ar-os-base, ar-os-theme, calamares, pkexec, python3:any, squashfs-tools, util-linux-extra, x11-xserver-utils
+Conflicts: calamares-settings-debian
+Description: graphical installer for the live USB stick
+ Calamares settings, artwork and helper modules. Used on the live USB stick
+ only; the installer removes this package from the installed system.

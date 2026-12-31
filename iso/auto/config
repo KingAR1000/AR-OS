@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# live-build configuration for AR OS. Called by `lb config`; see build.sh.
+set -e
+AREAS="main non-free-firmware"
+[ "${AR_LIBRE:-false}" = true ] && AREAS="main"
+if [ "${AR_FAST:-false}" = true ]; then LEVEL=3; else LEVEL=19; fi
+
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architecture amd64 \
+  --archive-areas "$AREAS" \
+  --mirror-bootstrap http://deb.debian.org/debian/ \
+  --mirror-binary http://deb.debian.org/debian/ \
+  --security true --updates true --backports false \
+  --apt-recommends false \
+  --linux-packages "linux-image" \
+  --binary-images iso-hybrid \
+  --bootloaders grub-pc,grub-efi \
+  --uefi-secure-boot enable \
+  --bootappend-live "boot=live components nocomponents=tzdata,keyboard-configuration,ssl-cert user-default-groups=sudo,netdev,plugdev,scanner,lpadmin,bluetooth quiet splash loglevel=3 username=ar user-fullname=AR hostname=ar-os" \
+  --debian-installer none \
+  --firmware-chroot false --firmware-binary false \
+  --memtest memtest86+ \
+  --chroot-squashfs-compression-type zstd \
+  --chroot-squashfs-compression-level "$LEVEL" \
+  --checksums sha256 \
+  --iso-application "AR OS" --iso-publisher "AR, https://kingar1000.xyz" --iso-volume "AR_OS_1.0" \
+  --image-name "ar-os-1.0" \
+  --zsync false \
+  "$@"

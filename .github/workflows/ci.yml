@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y shellcheck python3-pil librsvg2-bin shared-mime-info
+      - run: tests/run.sh
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo ./build.sh --fast --debs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: out/*.deb

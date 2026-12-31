@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://os.kingar1000.xyz/sitemap.xml

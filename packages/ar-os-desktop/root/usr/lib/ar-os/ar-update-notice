@@ -1,0 +1,29 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Tell the person at the desktop about updates, then exit. KDE's own notifier does the same but stays
+# in memory with 150 MB, which hurts small computers. Security fixes install themselves in any case.
+set -u
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ar-os/updates"
+mkdir -p "${state%/*}"
+
+ask() { # title, text, button; true when the button was pressed
+  [ "$(timeout 1h notify-send -a Discover -i plasmadiscover -A "go=$3" "$1" "$2")" = go ]
+}
+
+if [ -e /run/reboot-required ] && [ ! -e "$XDG_RUNTIME_DIR/ar-restart-noticed" ]; then
+  : >"$XDG_RUNTIME_DIR/ar-restart-noticed"
+  ask "Updates are ready" "Restart when it suits you to finish installing them." "Restart…" &&
+    exec busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot
+fi
+
+debs=$(apt-get -s -q -o Debug::NoLocking=1 upgrade 2>/dev/null | grep -c '^Inst')
+flatpaks=$(timeout 60 flatpak remote-ls --updates --app --columns=application 2>/dev/null | grep -c .)
+count=$((debs + flatpaks))
+[ "$count" -gt 0 ] || { rm -f "$state"; exit 0; }
+# Updates install themselves. Only those still waiting after three days are worth a message.
+[ -e "$state" ] || : >"$state"
+[ -z "$(find "$state" -mtime -3)" ] || exit 0
+: >"$state"
+[ "$count" = 1 ] && text="1 app or component can be updated." || text="$count apps and components can be updated."
+ask "Updates available" "$text" "Show updates" && exec systemd-run --user --collect -q plasma-discover --mode update
+exit 0

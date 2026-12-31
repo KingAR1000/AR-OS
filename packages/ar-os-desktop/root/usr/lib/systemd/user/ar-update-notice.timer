@@ -1,0 +1,7 @@
+[Unit]
+Description=Look for updates now and then
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=4min
+OnUnitInactiveSec=6h

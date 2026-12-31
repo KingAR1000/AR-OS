@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+f=/usr/lib/os-release
+if [ "$1" = remove ] || [ "$1" = abort-install ]; then
+  if [ "$(dpkg-divert --listpackage $f)" = ar-os-base ]; then
+    dpkg-divert --package ar-os-base --no-rename --divert $f.debian --remove $f >/dev/null
+    mv $f.debian $f
+  fi
+fi
+#DEBHELPER#

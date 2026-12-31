@@ -1,0 +1,7 @@
+[Basic Settings]
+Indexing-Enabled=true
+
+[General]
+# File names only: instant search without the disk and battery cost of reading every file.
+only basic indexing=true
+index hidden folders=false

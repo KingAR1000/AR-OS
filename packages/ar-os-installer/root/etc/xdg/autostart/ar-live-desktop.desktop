@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AR OS live desktop
+Exec=/usr/lib/ar-os/live-session
+OnlyShowIn=KDE;
+NoDisplay=true

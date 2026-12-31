@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.aros.menu",
+        "Name": "AR Menu",
+        "Description": "The AR OS menu and the name of the app in front",
+        "Icon": "ar-os-symbolic",
+        "Category": "Application Launchers",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "AR"
+            }
+        ],
+        "Website": "https://os.kingar1000.xyz"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

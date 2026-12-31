@@ -1,0 +1,45 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""AR Center: the friendly front door to AR OS."""
+import argparse
+import os
+import signal
+import sys
+
+sys.path.insert(0, "/usr/share/ar-os/center")
+sys.dont_write_bytecode = True
+
+ap = argparse.ArgumentParser(prog="ar-center")
+ap.add_argument("--welcome", action="store_true", help="first start: show once, then never again")
+ap.add_argument("--page", default="", help="welcome, look, extras, performance, protection, tips or about")
+args = ap.parse_args()
+
+if args.welcome:
+    state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    # Decide before loading Qt, so later logins pay only a few milliseconds.
+    if os.path.exists(f"{state}/ar-os/welcomed") or os.path.isdir("/run/live/medium"):
+        sys.exit(0)
+
+from PySide6.QtCore import QUrl  # noqa: E402
+from PySide6.QtGui import QIcon  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from backend import Center  # noqa: E402
+
+os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+app = QApplication(sys.argv[:1])
+app.setApplicationName("ar-center")
+app.setApplicationDisplayName("AR Center")
+app.setDesktopFileName("ar-center")
+app.setWindowIcon(QIcon.fromTheme("ar-center"))
+center = Center()
+engine = QQmlApplicationEngine()
+engine.setInitialProperties({"center": center, "startPage": args.page or "welcome"})
+engine.load(QUrl.fromLocalFile("/usr/share/ar-os/center/Main.qml"))
+if not engine.rootObjects():
+    sys.exit(1)
+if args.welcome:
+    center.markWelcomed()
+sys.exit(app.exec())

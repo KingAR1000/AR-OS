@@ -1,0 +1,5 @@
+# Free firmware, and the updater for firmware inside the PC itself.
+firmware-linux-free
+firmware-ath9k-htc
+firmware-carl9170
+fwupd

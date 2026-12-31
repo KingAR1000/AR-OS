@@ -1,0 +1,6 @@
+# Updates of AR OS itself. Everything else comes from Debian and Flathub.
+Types: deb
+URIs: https://os.kingar1000.xyz/apt
+Suites: argon
+Components: main
+Signed-By: /usr/share/keyrings/ar-os-archive-keyring.gpg

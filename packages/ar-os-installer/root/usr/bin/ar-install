@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Start the AR OS installer from the live desktop.
+if [ "$XDG_SESSION_TYPE" != wayland ] && command -v xhost >/dev/null; then
+  xhost +si:localuser:root >/dev/null 2>&1
+  trap 'xhost -si:localuser:root >/dev/null 2>&1' EXIT
+fi
+# pkexec clears the environment; the token lets the window come to the front.
+pkexec /usr/lib/ar-os/ar-installer-root "$XDG_ACTIVATION_TOKEN"

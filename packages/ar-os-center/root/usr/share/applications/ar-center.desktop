@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=AR Center
+GenericName=Set up and look after AR OS
+Comment=Looks, extras, performance and protection in one place
+Exec=ar-center
+Icon=ar-center
+Categories=Qt;KDE;System;Settings;
+Keywords=welcome;extras;games;windows;driver;performance;firewall;layout;theme;
+StartupNotify=true
+StartupWMClass=ar-center

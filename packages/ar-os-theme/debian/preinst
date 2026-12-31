@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+# Our window buttons replace KDE's file, which comes out empty with an SVG window frame.
+f=/usr/share/themes/Breeze/window_decorations.css
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+  dpkg-divert --package ar-os-theme --add --rename --divert "$f.kde" "$f"
+fi
+#DEBHELPER#

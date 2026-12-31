@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.aros.downloads",
+        "Name": "Downloads",
+        "Description": "The newest downloaded files, one click away",
+        "Icon": "folder-download",
+        "Category": "File System",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0",
+        "Authors": [{"Name": "AR"}],
+        "Website": "https://os.kingar1000.xyz"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

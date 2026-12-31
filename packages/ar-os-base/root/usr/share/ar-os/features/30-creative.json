@@ -1,0 +1,10 @@
+{
+  "id": "creative",
+  "name": "Creative studio",
+  "summary": "GIMP, Inkscape, Krita, Kdenlive, Audacity and OBS.",
+  "icon": "ar-creative",
+  "free": true,
+  "default": false,
+  "download_mb": 550,
+  "packages": ["gimp", "inkscape", "krita", "kdenlive", "audacity", "obs-studio"]
+}

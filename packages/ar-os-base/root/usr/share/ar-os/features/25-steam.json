@@ -1,0 +1,13 @@
+{
+  "id": "steam",
+  "name": "Steam",
+  "summary": "Valve's game store. Plays Windows games too.",
+  "icon": "steam",
+  "free": false,
+  "default": false,
+  "download_mb": 700,
+  "components": ["contrib"],
+  "architectures": ["i386"],
+  "packages": ["steam-installer", "steam-devices", "gamemode", "libgamemodeauto0:i386", "mesa-vulkan-drivers:i386", "libgl1-mesa-dri:i386"],
+  "actions": []
+}

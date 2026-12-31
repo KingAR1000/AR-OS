@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+Window.SetBackgroundTopColor(0.063, 0.067, 0.075);
+Window.SetBackgroundBottomColor(0.063, 0.067, 0.075);
+sw = Window.GetWidth(); sh = Window.GetHeight();
+
+fun place(sprite, image, cy) {
+  sprite.SetImage(image);
+  sprite.SetX(Window.GetX() + sw / 2 - image.GetWidth() / 2);
+  sprite.SetY(Window.GetY() + cy - image.GetHeight() / 2);
+}
+
+size = Math.Int(sh * 0.13); if (size > 200) size = 200; if (size < 90) size = 90;
+logo.image = Image("logo.png").Scale(size, size);
+logo.sprite = Sprite();
+place(logo.sprite, logo.image, sh * 0.44);
+
+bw = Math.Int(size * 1.3);
+track.image = Image("track.png").Scale(bw, 4);
+track.sprite = Sprite();
+place(track.sprite, track.image, sh * 0.62);
+bar.source = Image("bar.png");
+bar.sprite = Sprite();
+bar.shown = 0; bar.want = 0;
+
+fun on_progress(duration, progress) { if (progress > bar.want) bar.want = progress; }
+Plymouth.SetBootProgressFunction(on_progress);
+
+fun on_refresh() {
+  bar.shown += (bar.want - bar.shown) * 0.08;
+  w = Math.Int(bw * bar.shown); if (w < 4) w = 4;
+  bar.sprite.SetImage(bar.source.Scale(w, 4));
+  bar.sprite.SetX(Window.GetX() + sw / 2 - bw / 2);
+  bar.sprite.SetY(Window.GetY() + sh * 0.62 - 2);
+}
+Plymouth.SetRefreshFunction(on_refresh);
+
+# Disk encryption password.
+prompt.sprite = Sprite(); dots.sprite = Sprite(); field.sprite = Sprite(); note.sprite = Sprite();
+fun on_password(text, bullets) {
+  bar.sprite.SetOpacity(0); track.sprite.SetOpacity(0);
+  place(prompt.sprite, Image.Text("Enter the password to unlock this computer", 0.95, 0.95, 0.97, 1, "Inter 13"), sh * 0.62);
+  place(field.sprite, Image("field.png"), sh * 0.62 + 46);
+  t = ""; for (i = 0; i < bullets && i < 28; i++) t += "•";
+  if (bullets == 0) t = " ";
+  place(dots.sprite, Image.Text(t, 1, 1, 1, 1, "Inter 15"), sh * 0.62 + 46);
+  prompt.sprite.SetOpacity(1); dots.sprite.SetOpacity(1); field.sprite.SetOpacity(1);
+  dots.sprite.SetZ(10);
+}
+Plymouth.SetDisplayPasswordFunction(on_password);
+fun on_normal() {
+  prompt.sprite.SetOpacity(0); dots.sprite.SetOpacity(0); field.sprite.SetOpacity(0);
+  bar.sprite.SetOpacity(1); track.sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayNormalFunction(on_normal);
+fun on_message(text) {
+  if (text.SubString(0, 4) == "ask:") {
+    # Someone has to do something, so this takes the place of the bar.
+    bar.sprite.SetOpacity(0); track.sprite.SetOpacity(0);
+    place(prompt.sprite, Image.Text(text.SubString(4, 200), 0.95, 0.95, 0.97, 1, "Inter 15"), sh * 0.62); prompt.sprite.SetOpacity(1);
+    return;
+  }
+  if (text.SubString(0, 11) == "cryptsetup:") {
+    if (text.CharAt(12) != "E") return;
+    text = "That password did not work. Try again.";
+  }
+  place(note.sprite, Image.Text(text, 0.85, 0.85, 0.9, 1, "Inter 11"), sh * 0.9); note.sprite.SetOpacity(1);
+}
+Plymouth.SetMessageFunction(on_message);
+fun on_hide(text) { note.sprite.SetOpacity(0); }
+Plymouth.SetHideMessageFunction(on_hide);

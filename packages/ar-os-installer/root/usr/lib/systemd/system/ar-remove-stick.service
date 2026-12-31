@@ -1,0 +1,13 @@
+[Unit]
+Description=Ask to remove the AR OS stick
+DefaultDependencies=no
+ConditionPathExists=/run/live/medium
+ConditionKernelCommandLine=!noeject
+ConditionKernelCommandLine=!toram
+After=umount.target shutdown.target plymouth-reboot.service plymouth-poweroff.service
+Before=final.target systemd-reboot.service systemd-poweroff.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/ar-os/ar-remove-stick
+TimeoutStartSec=infinity

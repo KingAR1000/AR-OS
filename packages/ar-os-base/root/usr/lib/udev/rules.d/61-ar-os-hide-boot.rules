@@ -1,0 +1,4 @@
+# The small boot partition is not a place for the user's files; keep it out of the file manager.
+# Partitions have names on GPT disks only. On MBR disks it is the one with the boot flag.
+SUBSYSTEM=="block", ENV{ID_FS_LABEL}=="boot", ENV{ID_PART_ENTRY_NAME}=="boot", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_FS_LABEL}=="boot", ENV{ID_PART_ENTRY_SCHEME}=="dos", ENV{ID_PART_ENTRY_FLAGS}=="0x80", ENV{UDISKS_IGNORE}="1"

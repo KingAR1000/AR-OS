@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_auto_build:
+
+# WALL_SCALE=0.5 gives a faster test build with 1080p wallpapers.
+override_dh_auto_install:
+	$(MAKE) SHARE=debian/ar-os-theme/usr/share
+	cp -a root/. debian/ar-os-theme/
+	install -Dm644 debian/ar-os-theme/usr/share/ar-os/gtk-4.0/gtk.css debian/ar-os-theme/etc/skel/.config/gtk-4.0/gtk.css
+	install -Dm644 debian/ar-os-theme/usr/share/themes/Breeze/window_decorations.css debian/ar-os-theme/etc/skel/.config/gtk-3.0/gtk.css
+
+override_dh_compress:
+	dh_compress -X.svg
