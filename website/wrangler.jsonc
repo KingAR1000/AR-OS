@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers, static files only. See README.md.
-  "name": "ar-os",
+  "name": "aros",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "os.kingar1000.xyz", "custom_domain": true }]
