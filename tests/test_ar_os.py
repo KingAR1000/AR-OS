@@ -395,6 +395,15 @@ class Installer(unittest.TestCase):
 
 
 class Updates(unittest.TestCase):
+    def test_every_update_package_is_on_the_website(self):
+        apt = ROOT / "website/public/apt"
+        names = re.findall(r"^Filename: (.+)$", (apt / "dists/argon/main/binary-amd64/Packages").read_text(), re.M)
+        self.assertTrue(names)
+        for n in names:
+            self.assertTrue((apt / n).is_file(), n)
+            ignored = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", f"website/public/apt/{n}"]).returncode == 0
+            self.assertFalse(ignored, f"git would leave out {n}")
+
     def test_server_is_signed_and_limited(self):
         source = (BASE / "usr/share/ar-os/ar-os.sources").read_text()
         self.assertIn("URIs: https://", source)

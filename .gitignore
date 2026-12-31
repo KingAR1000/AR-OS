@@ -2,6 +2,8 @@ out/
 __pycache__/
 *.iso
 *.deb
+# The update server is part of the website.
+!/website/public/apt/pool/*.deb
 *.buildinfo
 *.changes
 vm/
