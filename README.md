@@ -6,6 +6,8 @@
 **A calm, beautiful, free operating system for every PC.**<br>
 Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 
+**AR OS is in beta.** Expect some bugs, back up your files and [report problems](https://github.com/KingAR1000/AR-OS/issues).
+
 **Made by [AR](https://kingar1000.xyz)** · [os.kingar1000.xyz](https://os.kingar1000.xyz)
 
 </div>

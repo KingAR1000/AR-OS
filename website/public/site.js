@@ -199,8 +199,10 @@ if (fine.matches) {
   tick();
 }
 // 2. Once a release with an ISO is on GitHub, link straight to it. Until then the page says that it is not out yet.
-fetch("https://api.github.com/repos/KingAR1000/AR-OS/releases/latest").then(r => r.ok ? r.json() : null).then(rel => {
-  const find = end => rel?.assets?.find(a => a.name.endsWith(end)), iso = find("amd64.iso");
+fetch("https://api.github.com/repos/KingAR1000/AR-OS/releases?per_page=20").then(r => r.ok ? r.json() : []).then(list => {
+  // Not "latest", because GitHub leaves out anything marked as a pre-release there.
+  const rel = list.find(r => r.assets.some(a => a.name.endsWith("amd64.iso")));
+  const find = end => rel?.assets.find(a => a.name.endsWith(end)), iso = find("amd64.iso");
   if (!iso) return;
   document.getElementById("release").textContent = `${rel.name || rel.tag_name}, for 64-bit Intel and AMD computers. ${(iso.size / 1e9).toFixed(1)} GB.`;
   const get = document.getElementById("get");

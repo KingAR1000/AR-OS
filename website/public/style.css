@@ -36,6 +36,8 @@ button, input { font: inherit; color: inherit; }
 .menubar nav a:hover { text-decoration: underline; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .brand img { width: 18px; }
+.beta { border: 1px solid currentColor; border-radius: 99px; padding: .15em .6em; font: 600 .6875rem/1.2 Inter, sans-serif; letter-spacing: 0; opacity: .85; }
+.finale .beta { font-size: clamp(1rem, 1.6vw, 1.5rem); vertical-align: middle; white-space: nowrap; }
 #clock { margin-left: auto; font-variant-numeric: tabular-nums; white-space: pre; }
 
 /* dock */
