@@ -105,3 +105,9 @@ More in [docs/DESIGN.md](docs/DESIGN.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
 AR OS is made and owned by **AR** ([kingar1000.xyz](https://kingar1000.xyz)) and licensed under the [GNU GPL v3 or later](LICENSE). It would not exist without
 Debian, KDE and many others: see [CREDITS.md](CREDITS.md). AR OS is an independent project
 and is not affiliated with or endorsed by Debian, KDE, Apple, Microsoft or Valve.
+
+## Warranty and privacy
+
+AR OS comes **without any warranty**, and its makers are not liable for damage or lost data, as
+sections 15 and 16 of the [licence](LICENSE) explain. Back up your files before installing.
+What AR OS connects to is listed on the [privacy page](https://os.kingar1000.xyz/privacy).
