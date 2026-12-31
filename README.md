@@ -49,10 +49,6 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 | Disk | 18 GB | 64 GB SSD |
 | Start-up | UEFI (with or without Secure Boot) or BIOS | |
 
-In a virtual machine without 3D graphics, AR OS switches to **light mode**, which draws the
-desktop without 3D. Light mode can also be chosen in the start menu of the ISO. The one thing it
-cannot do is take screenshots, because KDE needs 3D for that.
-
 ## Build it
 
 You need Docker or Podman on any Linux system, about 15 GB of free disk space and an
