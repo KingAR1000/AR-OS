@@ -76,7 +76,7 @@ iso=$work/iso
 mkdir -p "$iso"
 cp -r "$here/iso/." "$iso/"
 if [ "$AR_LIBRE" = true ]; then rm "$iso"/config/package-lists/2[67]-firmware-nonfree*; fi
-mkdir -p "$iso/config/packages.chroot" "$work/theme"
+mkdir -p "$iso/config/packages.chroot" "$iso/config/bootloaders/grub-pc/live-theme" "$work/theme"
 cp "$work"/debs/*.deb "$iso/config/packages.chroot/"
 dpkg -x "$work"/debs/ar-os-theme_*.deb "$work/theme"
 cp "$work/theme/usr/share/grub/themes/ar-os/"* "$iso/config/bootloaders/grub-pc/live-theme/"
