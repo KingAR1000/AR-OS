@@ -31,3 +31,7 @@ Theme=AR
 Show hidden files=false
 Sort directories first=true
 View Style=DetailTree
+
+[Toolbar style]
+ToolButtonStyle=NoText
+ToolButtonStyleOtherToolbars=NoText

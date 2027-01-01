@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The calculator of AR OS."""
+import os
+import re
+import signal
+import sys
+
+sys.path[:0] = ["/usr/share/ar-os/calculator", "/usr/share/ar-os/center"]
+sys.dont_write_bytecode = True
+
+from PySide6.QtCore import Property, QLocale, QObject, QSettings, QUrl, Signal, Slot  # noqa: E402
+from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+import lang  # noqa: E402
+from calc import work_out  # noqa: E402
+
+
+class Calc(QObject):
+    changed = Signal()
+    historyChanged = Signal()
+
+    def __init__(self):
+        super().__init__()
+        where = QLocale.system()
+        self._point, self._group = where.decimalPoint(), where.groupSeparator()
+        self._kept = QSettings("ar-os", "calculator")
+        self._history = []
+
+    title = Property(str, lambda self: lang.tr("Calculator"), constant=True)
+    point = Property(str, lambda self: self._point, constant=True)
+    last = Property(str, lambda self: self.raw(self._history[0][1]) if self._history else "", notify=historyChanged)
+    history = Property("QVariantList", lambda self: self._history, notify=historyChanged)
+
+    def _get(self, name, usual):
+        return self._kept.value(name, usual, type=bool)
+
+    def _set(self, name, value):
+        self._kept.setValue(name, value)
+        self.changed.emit()
+
+    wide = Property(bool, lambda self: self._get("wide", False), lambda self, v: self._set("wide", v), notify=changed)
+    degrees = Property(bool, lambda self: self._get("degrees", True), lambda self, v: self._set("degrees", v), notify=changed)
+
+    @Slot(str, result=str)
+    def say(self, text):
+        return lang.tr(text)
+
+    @Slot(str, result=str)
+    def answer(self, text):
+        return work_out(text, self._get("degrees", True), self._point, self._group)
+
+    @Slot(str, result=str)
+    def raw(self, text):
+        """An answer as it would be typed."""
+        return text.replace(self._group, "").replace(self._point, ".")
+
+    @Slot(str, result=str)
+    def pretty(self, text):
+        def number(m):
+            whole, dot, rest = m[0].partition(".")
+            return re.sub(r"(?<=\d)(?=(\d{3})+$)", lambda _: self._group, whole) + (self._point + rest if dot else "")
+        text = re.sub(r"(?<![E\d.])\d+\.?\d*", number, text)
+        return re.sub(r"(?<=[\d)%!²πe])([+−×÷])", r" \1 ", text)
+
+    @Slot(str, str)
+    def remember(self, text, answer):
+        self._history = [[text, answer], *self._history][:50]
+        self.historyChanged.emit()
+
+    @Slot()
+    def forget(self):
+        self._history = []
+        self.historyChanged.emit()
+
+    @Slot(str)
+    def copy(self, text):
+        QGuiApplication.clipboard().setText(text)
+
+    @Slot(result=str)
+    def pasted(self):
+        text = QGuiApplication.clipboard().text().strip().replace("*", "×").replace("/", "÷").replace("-", "−")
+        text = self.raw(text.replace(" ", ""))
+        return text if len(text) < 200 and re.fullmatch(r"[\d.+−×÷^()%!²πeE]*", text) else ""
+
+
+os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+app = QApplication(sys.argv[:1])
+app.setApplicationName("ar-calculator")
+lang.start(app)
+app.setApplicationDisplayName(lang.tr("Calculator"))
+app.setDesktopFileName("ar-calculator")
+app.setWindowIcon(QIcon.fromTheme("accessories-calculator"))
+calc = Calc()
+engine = QQmlApplicationEngine()
+engine.setInitialProperties({"calc": calc})
+engine.load(QUrl.fromLocalFile("/usr/share/ar-os/calculator/Calculator.qml"))
+sys.exit(app.exec() if engine.rootObjects() else 1)

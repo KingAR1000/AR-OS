@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[nl]=Rekenmachine
+Name[de]=Rechner
+Name[es]=Calculadora
+Name[fr]=Calculatrice
+Comment=Quick sums, with a list of what you worked out before
+Comment[nl]=Snel rekenen, met een lijst van wat je eerder uitrekende
+Comment[de]=Schnell rechnen, mit einer Liste früherer Ergebnisse
+Comment[es]=Cuentas rápidas, con una lista de las anteriores
+Comment[fr]=Calculs rapides, avec la liste des précédents
+Exec=ar-calculator
+Icon=accessories-calculator
+Categories=Qt;KDE;Utility;Calculator;
+Keywords=calculator;sum;math;percent;rekenen;rechnen;calcular;calcul;
+StartupNotify=true
+StartupWMClass=ar-calculator

@@ -5,7 +5,6 @@
     "org.kde.okular": {"en": "Documents", "nl": "Documenten", "de": "Dokumente", "es": "Documentos", "fr": "Documents"},
     "org.kde.kwrite": {"en": "Text Editor", "nl": "Teksteditor", "de": "Texteditor", "es": "Editor de texto", "fr": "Éditeur de texte"},
     "org.kde.haruna": {"en": "Player", "nl": "Speler", "de": "Player", "es": "Reproductor", "fr": "Lecteur"},
-    "org.kde.kcalc": {"en": "Calculator", "nl": "Rekenmachine", "de": "Rechner", "es": "Calculadora", "fr": "Calculatrice"},
     "org.kde.konsole": {"en": "Terminal", "nl": "Terminal", "de": "Terminal", "es": "Terminal", "fr": "Terminal"},
     "org.kde.spectacle": {"en": "Screenshot", "nl": "Schermafdruk", "de": "Bildschirmfoto", "es": "Captura de pantalla", "fr": "Capture d'écran"},
     "org.kde.ark": {"en": "Archives", "nl": "Archieven", "de": "Archive", "es": "Archivos comprimidos", "fr": "Archives"},
