@@ -44,7 +44,7 @@ Page {
     Card {
         Entry {
             readonly property var mac: page.center.features.find(f => f.id === "mac-keys")
-            visible: mac !== undefined; title: qsTr("Mac keyboard shortcuts"); text: qsTr("Copy, paste and undo with Super + C, V and Z in every app, like Command on a Mac.")
+            visible: mac !== undefined; title: qsTr("Mac keyboard shortcuts"); text: qsTr("Copy and paste with Super + C and V in every app.")
             Toggle { on: parent.parent.parent.mac?.installed ?? false; enabled: page.center.busy === ""; onAsked: to => page.center.setFeature("mac-keys", to) }
         }
         Entry { go: true; title: qsTr("All shortcuts"); onClicked: page.center.kcm("kcm_keys") }
