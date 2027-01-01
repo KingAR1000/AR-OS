@@ -348,15 +348,17 @@ class LookSettings(unittest.TestCase):
             def effects():
                 return [m.get("Plugins", f"{k}Enabled", file="kwinrc") for k in ("contrast", "blur")]
             m.put("Plugins", "blurEnabled", "true", "kwinrc")
-            m.see_through(True)
+            m.see_through("glass")
             self.assertEqual(effects(), ["true", "true"])
-            m.see_through(False)
+            m.see_through("classic")
             self.assertEqual(effects(), ["false", "true"])
             with mock.patch.object(m, "lines", lambda p, old=m.lines: ["TIER=eco"] if p == Path("/run/ar-os/tier") else old(p)):
-                m.see_through(True)
+                m.see_through("glass")
                 self.assertEqual(effects(), ["true", "true"])
-                m.see_through(False)
+                m.see_through("classic")
                 self.assertEqual(effects(), ["false", "false"])
+            m.see_through("cool")
+            self.assertEqual([*effects(), m.get("Plugins", "aros_glassEnabled", file="kwinrc")], ["true", "true", "true"])
 
 
 class Look(unittest.TestCase):

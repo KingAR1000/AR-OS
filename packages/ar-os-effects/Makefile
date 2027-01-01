@@ -6,14 +6,16 @@ KF = /usr/include/KF6
 CXXFLAGS ?= -O2 -g
 CPPFLAGS += $(shell pkg-config --cflags $(PKGS)) -I/usr/include/kwin -I$(KF)/KCoreAddons -I$(KF)/KConfigCore -I$(KF)/KConfig
 
-aros_corners.so: src/corners.cpp src/corners.json
-	$(MOC) $(filter -I%,$(CPPFLAGS)) $< -o corners.moc
+all: aros_corners.so aros_glass.so
+
+aros_%.so: src/%.cpp src/%.json
+	$(MOC) $(filter -I%,$(CPPFLAGS)) $< -o $*.moc
 	$(CXX) -std=c++20 -fPIC -shared -fvisibility=hidden -Wall -Wextra $(CPPFLAGS) -I. $(CXXFLAGS) $< -o $@ $(LDFLAGS) $(shell pkg-config --libs $(PKGS)) -lkwin -lKF6CoreAddons
 
-install: aros_corners.so
-	install -Dm644 aros_corners.so $(DESTDIR)/usr/lib/$(ARCH_LIB)/qt6/plugins/kwin/effects/plugins/aros_corners.so
+install: all
+	install -Dm644 -t $(DESTDIR)/usr/lib/$(ARCH_LIB)/qt6/plugins/kwin/effects/plugins aros_corners.so aros_glass.so
 
 clean:
-	rm -f aros_corners.so corners.moc
+	rm -f aros_corners.so aros_glass.so corners.moc glass.moc
 
-.PHONY: install clean
+.PHONY: all install clean

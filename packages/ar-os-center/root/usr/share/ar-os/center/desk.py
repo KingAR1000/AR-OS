@@ -134,7 +134,7 @@ def set_mode(mode):
 
 @action("look.style", "look")
 def set_style(style):
-    return style in ("classic", "glass") and ok("ar-look", "style", style, timeout=60)
+    return style in ("classic", "glass", "cool") and ok("ar-look", "style", style, timeout=60)
 
 
 @action("look.accent", "look")

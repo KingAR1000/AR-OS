@@ -28,11 +28,13 @@ sleep SETTLE
 out name "$PRETTY_NAME"
 systemctl --failed --plain --no-legend | while read -r unit _; do out failed "$unit"; done
 for p in plasmashell kwin_wayland pipewire NetworkManager; do pgrep -x "$p" >/dev/null || out missing "$p"; done
-# The round corners are a KWin plugin that has to fit this KWin exactly.
-plugin=/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/effects/plugins/aros_corners.so
+# Round corners and Cool Glass are KWin plugins that have to fit this KWin exactly.
 version=$(dpkg-query -W -f '${Version}' kwin-wayland | sed 's/^[0-9]*://; s/-.*//')
-grep -q "EffectPluginFactory$version" $plugin || out missing "round corners for KWin $version"
-ldd -r $plugin 2>&1 | grep -E "undefined|not found" | head -3 | while read -r line; do out missing "$line"; done
+for name in corners glass; do
+  plugin=/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/effects/plugins/aros_$name.so
+  grep -q "EffectPluginFactory$version" $plugin || out missing "$name for KWin $version"
+  ldd -r $plugin 2>&1 | grep -E "undefined|not found" | head -3 | while read -r line; do out missing "$line"; done
+done
 # It can only run where the computer draws in 3D.
 if grep -q LIGHT=0 /run/ar-os/tier; then
   id=$(stat -c %u "/proc/$(pgrep -xo plasmashell)")

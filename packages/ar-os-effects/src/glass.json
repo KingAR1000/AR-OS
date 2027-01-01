@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Authors": [{"Name": "AR"}],
+        "Category": "Appearance",
+        "Description": "Panels and pop-ups bend what is behind their edges, like thick glass",
+        "EnabledByDefault": false,
+        "License": "GPL-3.0-or-later",
+        "Name": "Cool Glass"
+    }
+}

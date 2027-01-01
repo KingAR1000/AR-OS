@@ -37,7 +37,7 @@ case "$tier" in
     w baloofilerc 'Basic Settings' Indexing-Enabled false ;;
   eco)
     # Glass is a choice, and it needs this.
-    [ "$(kreadconfig6 --file ar-osrc --group Look --key Style)" = glass ] || w kwinrc Plugins blurEnabled false
+    case "$(kreadconfig6 --file ar-osrc --group Look --key Style)" in glass | cool) ;; *) w kwinrc Plugins blurEnabled false ;; esac
     w kwinrc Plugins aros_cornersEnabled false
     w kwinrc Plugins magiclampEnabled false
     w kwinrc Plugins squashEnabled true

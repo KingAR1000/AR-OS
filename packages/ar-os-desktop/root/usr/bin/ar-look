@@ -3,7 +3,7 @@
 """Change the look of the desktop: light or dark, accent colour, glass, and the layout.
 
 ar-look light | dark | auto            auto follows the sun at your time zone
-ar-look style classic | glass
+ar-look style classic | glass | cool    cool is glass that bends what is behind its edges
 ar-look accent NAME | #RRGGBB
 ar-look layout ar | classic
 ar-look current [--json]
@@ -100,8 +100,9 @@ def light_drawing():
 
 def state():
     dark = "Dark" in get("General", "ColorScheme", file="kdeglobals")
+    style = get("Look", "Style", "classic")
     return {"now": "dark" if dark else "light", "mode": get("Look", "Mode", "dark" if dark else "light"),
-            "style": "glass" if get("Look", "Style", "classic") == "glass" and not light_drawing() else "classic",
+            "style": style if style in ("glass", "cool") and not light_drawing() else "classic",
             "accent": get("Look", "Accent", "blue"), "layout": get("Desktop", "Layout", "ar"), "canGlass": not light_drawing()}
 
 
@@ -174,7 +175,7 @@ def lighter(c, by=.12):
 
 def controls(style, accent):
     """Choose the control style. Another accent colour gets its own copy in the home folder."""
-    base = "AROSGlass" if style == "glass" else "AROS"
+    base = "AROS" if style == "classic" else "AROSGlass"
     name, mine = base, CONFIG / "Kvantum"
     colour = hexcolour(accent)
     if colour != ACCENTS["blue"]:
@@ -192,9 +193,10 @@ def controls(style, accent):
     (mine / "kvantum.kvconfig").write_text(f"[General]\ntheme={name}\n")
 
 
-def see_through(glass):
+def see_through(style):
     """Plasma takes its see-through panels only while KWin runs "contrast", and without "blur" they would be hard to read."""
-    effects = {"contrast": glass}
+    glass = style != "classic"
+    effects = {"contrast": glass, "aros_glass": style == "cool"}
     if glass:
         effects["blur"] = True
     elif "TIER=eco" in lines(Path("/run/ar-os/tier")):
@@ -224,7 +226,7 @@ def _dress(now, style, accent, full):
         run("plasma-apply-colorscheme", "AR" + now.title())
     # The shell keeps pictures of its panels per theme, in the colours of the moment. So first the colours, then an empty
     # store for the other theme, and only then that theme. KDE's own tool mixes these up, which leaves a light bar in the dark.
-    panels = "aros" + ("-glass" if style == "glass" else "") + ("-dark" if dark else "")
+    panels = "aros" + {"glass": "-glass", "cool": "-cool"}.get(style, "") + ("-dark" if dark else "")
     if get("Theme", "name", file="plasmarc") != panels:
         time.sleep(.3)
         store = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / f"plasma_theme_{panels}.kcache"
@@ -243,8 +245,8 @@ def _dress(now, style, accent, full):
         (CONFIG / base / "package").write_text(f"org.aros.{now}")
         put("Theme", "name", panels, "plasmarc")
     put("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae", "kwinrc")
-    put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_glass" if style == "glass" else "") + ("_dark" if dark else ""), "kwinrc")
-    see_through(style == "glass")
+    put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("" if style == "classic" else "_glass") + ("_dark" if dark else ""), "kwinrc")
+    see_through(style)
     buttons(get("Desktop", "Layout", "ar"))                # applying a theme resets their order
     for name in ("Fusion", "kvantum-dark" if dark else "kvantum"):      # running programs load the controls again when the style changes
         put("KDE", "widgetStyle", name, "kdeglobals")
@@ -310,11 +312,11 @@ def main(a):
         old = get("org.kde.kdecoration2", "theme", file="kwinrc").startswith("__aurorae__svg__AROS")
         now = wanted() if s["mode"] == "auto" else s["now"]
         # Before 1.2 the glass style left the panels solid.
-        solid = s["style"] == "glass" and get("Plugins", "contrastEnabled", file="kwinrc") != "true"
+        solid = s["style"] != "classic" and get("Plugins", "contrastEnabled", file="kwinrc") != "true"
         if old or solid or now != s["now"]:
             dress(now, s["style"], s["accent"])
-    elif a[:1] == ["style"] and a[1:] in (["classic"], ["glass"]):
-        if a[1] == "glass" and not s["canGlass"]:
+    elif a[:1] == ["style"] and a[1:] in (["classic"], ["glass"], ["cool"]):
+        if a[1] != "classic" and not s["canGlass"]:
             sys.exit("ar-look: this computer's graphics cannot draw glass")
         put("Look", "Style", a[1])
         dress(s["now"], a[1], s["accent"], full=False)

@@ -21,8 +21,8 @@ Page {
     Card {
         Layout.topMargin: 4
         Entry {
-            title: qsTr("Style"); text: page.s.canGlass === false ? qsTr("Glass needs working graphics on this computer") : qsTr("Classic is calm and quick. Glass lets the desktop shine through.")
-            Segments { enabled: page.s.canGlass ?? false; choices: [["classic", qsTr("Classic")], ["glass", qsTr("Glass")]]; value: page.s.style; onChosen: to => page.center.act("look.style", [to]) }
+            title: qsTr("Style"); text: page.s.canGlass === false ? qsTr("Glass needs working graphics on this computer") : qsTr("Classic is the fastest. Glass lets the desktop shine through. Cool Glass also bends it, and needs the most power.")
+            Segments { enabled: page.s.canGlass ?? false; choices: [["classic", qsTr("Classic")], ["glass", qsTr("Glass")], ["cool", qsTr("Cool Glass")]]; value: page.s.style; onChosen: to => page.center.act("look.style", [to]) }
         }
         Entry {
             title: qsTr("Accent colour")

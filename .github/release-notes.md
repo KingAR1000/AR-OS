@@ -2,6 +2,7 @@
 
 ### New in 1.2
 - **More polished everywhere.** A new lock screen, notifications, Wi-Fi and battery menus, volume pop-up and shut-down window, all made for AR OS
+- **Cool Glass.** A new look to choose: the dock, menu bar and pop-ups bend what is behind them, like real glass
 - **See what you missed.** Click the clock for your calendar and earlier notifications
 - **Our own System Monitor** shows which app makes the computer slow
 - **Lighter and faster.** Less runs in the background, and changing between light and dark is quicker, most of all on slower computers
@@ -13,6 +14,7 @@
 - Apps that few people needed, and KDE's welcome screens
 
 ### What was fixed
+- The Glass look was not see-through
 - Menus that stuck to the edge of the screen or lost their border
 - The video player did not open in virtual machines without 3D graphics
 - Typing on the desktop opened an old KDE search bar

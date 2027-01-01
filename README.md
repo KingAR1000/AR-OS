@@ -31,7 +31,7 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
   window shortcuts you already know. An optional extra lets Super + C and Super + V copy and paste.
 - **Settings that make sense.** One app with a sidebar and a search field for Wi-Fi, sound, screens,
   looks, updates and everything else, in English, Dutch, German, Spanish and French.
-- **Your own look.** Light, dark, or automatic with the sun. Classic or glass windows, accent colours,
+- **Your own look.** Light, dark, or automatic with the sun. Classic, Glass or Cool Glass, accent colours,
   hot corners, widgets, and wallpapers that change along.
 - **Quick Look.** Select a file and press Space to see photos, PDFs, videos and text.
 - **Check my computer.** One page shows whether Wi-Fi, sound, graphics, Bluetooth and the battery

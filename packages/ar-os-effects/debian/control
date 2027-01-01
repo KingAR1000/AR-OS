@@ -10,7 +10,8 @@ Rules-Requires-Root: no
 Package: ar-os-effects
 Architecture: amd64
 Depends: ${misc:Depends}, ${shlibs:Depends}
-Description: Round window corners for AR OS
+Description: Round window corners and Cool Glass for AR OS
  Rounds the lower corners of windows, like the upper ones. Works with the
  KWin version it was made for. With any other version KWin leaves it out and
- windows keep square lower corners.
+ windows keep square lower corners. Cool Glass, an option, lets panels bend what
+ is behind their edges.

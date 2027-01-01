@@ -183,9 +183,10 @@ def tasks():
 
 def plasma_theme(out):
     """The shell theme. Light and dark are twins: a new name is what makes the shell load every picture again."""
-    for glass in (False, True):
+    for look in ("", "-glass", "-cool"):
+        glass, cool = bool(look), look == "-cool"
         files = {}
-        panel_see, popup_see = (.50, .82) if glass else (.72, .86)
+        panel_see, popup_see = (.24, .58) if cool else (.50, .82) if glass else (.72, .86)
         for folder, panel, popup in (("", .97, 1), ("translucent/", panel_see, popup_see), ("solid/", 1, 1), ("opaque/", 1, 1)):
             files[f"{folder}widgets/panel-background.svg"] = surface(RADIUS_DOCK, panel, (3, 3, 6, 6), (5, 5, 8, 8), sh=(22, .17), glass=glass)
             files[f"{folder}dialogs/background.svg"] = surface(RADIUS_POPUP, popup, 9, sh=(34, .28), glass=glass)
@@ -197,7 +198,7 @@ def plasma_theme(out):
         files["widgets/clock.svg"] = clock()
         files["widgets/tabbar.svg"] = pills()
         for twin in ("", "-dark"):
-            name = "aros" + ("-glass" if glass else "") + twin
+            name = "aros" + look + twin
             d = out / "plasma/desktoptheme" / name
             for path, text in files.items():
                 p = d / path
@@ -208,7 +209,7 @@ def plasma_theme(out):
                                         "[AdaptiveTransparency]\nenabled=true\n\n[BlurBehindEffect]\nenabled=true\n")
             (d / "metadata.json").write_text(json.dumps({
                 "KPackageStructure": "Plasma/Theme",
-                "KPlugin": {"Id": name, "Name": "AR OS" + (" Glass" if glass else "") + (" Dark" if twin else ""), "Description": "Soft, translucent surfaces that follow your colour scheme",
+                "KPlugin": {"Id": name, "Name": "AR OS" + (" Cool" if cool else "") + (" Glass" if glass else "") + (" Dark" if twin else ""), "Description": "Soft, translucent surfaces that follow your colour scheme",
                             "License": "GPL-3.0-or-later", "Version": "1.2", "Authors": [{"Name": "AR", "Website": "https://kingar1000.xyz"}]},
                 "X-Plasma-API": "5.0"}, indent=2))
 
