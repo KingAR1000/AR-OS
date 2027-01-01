@@ -25,19 +25,7 @@ search.currentConfigGroup = ["Shortcuts"];
 search.writeConfig("global", "Meta+Space");
 bar.addWidget("org.aros.controlcenter");
 
-var clock = bar.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("use24hFormat", 2);                // 18:04 in every language
-clock.writeConfig("showSeconds", 0);
-clock.writeConfig("showDate", true);
-clock.writeConfig("dateDisplayFormat", 1);          // beside the time
-clock.writeConfig("dateFormat", "custom");
-clock.writeConfig("customDateFormat", "ddd d MMM");
-clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontWeight", 500);
-clock.writeConfig("fontSize", 10);
-clock.writeConfig("boldText", false);
+bar.addWidget("org.aros.clock");
 
 var edge = bar.addWidget("org.kde.plasma.panelspacer");   // room between the clock and the edge of the screen
 edge.currentConfigGroup = ["General"];

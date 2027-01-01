@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.aros.clock",
+        "Name": "Clock",
+        "Description": "The time and date, and a calendar when you click it",
+        "Icon": "preferences-system-time",
+        "Category": "Date and Time",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.1",
+        "Authors": [
+            {
+                "Name": "AR"
+            }
+        ],
+        "Website": "https://os.kingar1000.xyz"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

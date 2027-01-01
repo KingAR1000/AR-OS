@@ -26,17 +26,7 @@ tasks.writeConfig("middleClickAction", "NewInstance");
 bar.addWidget("org.kde.plasma.marginsseparator");
 bar.addWidget("org.kde.plasma.systemtray");
 bar.addWidget("org.aros.controlcenter");
-var clock = bar.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("use24hFormat", 2);                // 18:04 in every language
-clock.writeConfig("showSeconds", 0);
-clock.writeConfig("dateDisplayFormat", 2);          // below the time, as in Windows
-clock.writeConfig("dateFormat", "custom");
-clock.writeConfig("customDateFormat", "d MMM yyyy");
-clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontWeight", 500);
-clock.writeConfig("fontSize", 9);
+bar.addWidget("org.aros.clock");
 
 var all = desktops();
 for (var i = 0; i < all.length; i++) {

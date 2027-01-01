@@ -7,10 +7,17 @@ set -u
 keys="${XDG_CONFIG_HOME:-$HOME/.config}/kglobalshortcutsrc"
 [ -e "$keys" ] || { mkdir -p "${keys%/*}" && cp /usr/share/ar-os/kglobalshortcutsrc "$keys" && chmod u+w "$keys"; }
 
+# The clock of AR OS 1.0 was KDE's. It wrote 9:05 in some languages, so 1.1 has its own. The choices made for it stay.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ar-os"
+shell="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+if [ ! -e "$state/clock" ]; then
+  [ ! -f "$shell" ] || sed -i 's/^plugin=org\.kde\.plasma\.digitalclock$/plugin=org.aros.clock/' "$shell"
+  mkdir -p "$state" && : >"$state/clock"
+fi
+
 tier=balanced
 [ -r /run/ar-os/tier ] && tier=$(sed -n 's/^TIER=//p' /run/ar-os/tier)
 grep -qs "^LIGHT=1" /run/ar-os/tier && tier=light
-state="${XDG_STATE_HOME:-$HOME/.local/state}/ar-os"
 [ "$(cat "$state/tier" 2>/dev/null)" = "$tier" ] && exit 0
 
 w() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }

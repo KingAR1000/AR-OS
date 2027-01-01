@@ -5,6 +5,9 @@
 
 var order = ["nl", "de", "es", "fr"]
 var table = {
+    "Date and time settings…": ["Instellingen voor datum en tijd…", "Einstellungen für Datum und Uhrzeit…", "Ajustes de fecha y hora…", "Réglages de la date et de l’heure…"],
+    "Previous month": ["Vorige maand", "Voriger Monat", "Mes anterior", "Mois précédent"],
+    "Next month": ["Volgende maand", "Nächster Monat", "Mes siguiente", "Mois suivant"],
     "About This Computer": ["Over deze computer", "Über diesen Computer", "Acerca de este ordenador", "À propos de cet ordinateur"],
     "Settings…": ["Instellingen…", "Einstellungen…", "Ajustes…", "Réglages…"],
     "Software…": ["Software…", "Software…", "Software…", "Logiciels…"],

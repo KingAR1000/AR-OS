@@ -243,17 +243,18 @@ def set_wallpaper(path, lock=True):
 # --- desktop and dock --------------------------------------------------------------------------------------------
 CORNERS = {"none": "", "overview": "", "grid": "", "desktop": "ShowDesktop", "lock": "LockScreen", "apps": "ApplicationLauncher"}
 EDGE = {"TopLeft": "7", "TopRight": "1", "BottomLeft": "5", "BottomRight": "3"}
-READ = """
+CLOCKS = "function CLOCKS(w) { return w.type === 'org.aros.clock' || w.type === 'org.kde.plasma.digitalclock'; } "
+READ = CLOCKS + """
 var all = panels().map(function (p) { return {id: p.id, at: p.location, size: p.height, hide: p.hiding, floating: p.floating,
   widgets: p.widgets().map(function (w) { return w.type; })}; });
 var clock = {};
-panels().forEach(function (p) { p.widgets('org.kde.plasma.digitalclock').forEach(function (w) { w.currentConfigGroup = ['Appearance'];
-  clock = {date: '' + w.readConfig('showDate', true), seconds: '' + w.readConfig('showSeconds', 0), hours: '' + w.readConfig('use24hFormat', 2)}; }); });
+panels().forEach(function (p) { p.widgets().filter(CLOCKS).forEach(function (w) { w.currentConfigGroup = ['Appearance'];
+  clock = {date: '' + w.readConfig('showDate', true), seconds: '' + w.readConfig('showSeconds', 0), type: w.type}; }); });
 var d = desktops()[0]; var icons = '3'; if (d) { d.currentConfigGroup = ['General']; icons = '' + d.readConfig('iconSize', 3); }
 print(JSON.stringify({panels: all, clock: clock, icons: icons, widgets: d ? d.widgets().map(function (w) { return w.type; }) : []}));
 """
 DOCK = "var dock = null; panels().forEach(function (p) { if (p.widgets('org.kde.plasma.icontasks').length) { dock = p; } }); "
-CLOCK = "panels().forEach(function (p) { p.widgets('org.kde.plasma.digitalclock').forEach(function (w) { w.currentConfigGroup = ['Appearance']; %s w.reloadConfig(); }); });"
+CLOCK = CLOCKS + "panels().forEach(function (p) { p.widgets().filter(CLOCKS).forEach(function (w) { w.currentConfigGroup = ['Appearance']; %s w.reloadConfig(); }); });"
 
 
 @state("dock")

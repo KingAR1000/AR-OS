@@ -127,6 +127,22 @@ def clock():
                       + f'<circle id="HandCenterScrew" cx="260" cy="10" r="4.500" fill="#FF8A00"/>')
 
 
+def pills():
+    """What lies behind an open item of the menu bar, and behind the chosen tab: a soft pill instead of a line."""
+    gap, r, mid, body = 3, 6, 20, STYLE
+    k = gap + r
+    a, b, c, d = gap, k, k + mid, k + mid + r                     # the pill from a to d, its straight part from b to c
+    at = {"topleft": f"M{a} {b}A{r} {r} 0 0 1 {b} {a}V{b}Z", "top": f"M{b} {a}H{c}V{b}H{b}Z", "topright": f"M{c} {a}A{r} {r} 0 0 1 {d} {b}H{c}Z",
+          "left": f"M{a} {b}H{b}V{c}H{a}Z", "center": f"M{b} {b}H{c}V{c}H{b}Z", "right": f"M{c} {b}H{d}V{c}H{c}Z",
+          "bottomleft": f"M{a} {c}H{b}V{d}A{r} {r} 0 0 1 {a} {c}Z", "bottom": f"M{b} {c}H{c}V{d}H{b}Z", "bottomright": f"M{c} {c}H{d}A{r} {r} 0 0 1 {c} {d}Z"}
+    pos, size = (0, k, k + mid), (k, mid, k)
+    for i, side in enumerate(("north-", "south-", "west-", "east-", "")):
+        for name, (cx, cy) in PARTS.items():
+            body += (f'<g id="{side}active-tab-{name}" transform="translate({60 * i} 0)"><rect x="{pos[cx]}" y="{pos[cy]}" width="{size[cx]}" height="{size[cy]}" fill="#000" fill-opacity="0"/>'
+                     f'<path d="{at[name]}" {FG} fill-opacity=".13"/></g>')
+    return SVG.format(w=300, h=40, body=body)
+
+
 def tasks():
     """Dock indicators: a dot below open apps, stronger for the active one, as on a Mac."""
     k, mid, body = 14, 20, STYLE + '<rect id="hint-stretch-borders" x="380" y="0" width="4" height="4" fill="#f0f"/>'
@@ -163,6 +179,7 @@ def plasma_theme(out):
         files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .40 if glass else .55, 12, sh=(16, .20))
         files["widgets/tasks.svg"] = tasks()
         files["widgets/clock.svg"] = clock()
+        files["widgets/tabbar.svg"] = pills()
         for twin in ("", "-dark"):
             name = "aros" + ("-glass" if glass else "") + twin
             d = out / "plasma/desktoptheme" / name

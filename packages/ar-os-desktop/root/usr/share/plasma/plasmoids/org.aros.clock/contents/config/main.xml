@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <!-- The names of KDE's own clock, so that a desktop made with AR OS 1.0 keeps its choices. -->
+  <group name="Appearance">
+    <entry name="showDate" type="Bool"><default>true</default></entry>
+    <entry name="showSeconds" type="Int"><default>0</default></entry>
+  </group>
+</kcfg>
