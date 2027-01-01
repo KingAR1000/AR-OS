@@ -301,6 +301,8 @@ class Look(unittest.TestCase):
         have = {p.stem for p in theme.rglob("*.svg")}
         want = {d["icon"] for d in FEATURES.values()}
         for f in PK.glob("*/root/**/*.desktop"):
+            if f.is_dir():
+                continue
             want |= set(re.findall(r"^Icon=(.+)$", f.read_text(), re.M))
         for f in PK.glob("*/root/**/*.qml"):
             want |= {n for n in re.findall(r'icon(?:Name)?: "([a-z][\w.-]+)"', f.read_text()) if not n.endswith(".png")}
