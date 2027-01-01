@@ -113,6 +113,7 @@ def actions():
         "applications-utilities applications-accessories": l(r(2.800, 7, 16.400, 11.500, 2.200)) + l("M7.500 6.800V5.300A1.800 1.800 0 0 1 9.300 3.500H12.700A1.800 1.800 0 0 1 14.500 5.300V6.800M3 12H19M8.500 10.500V13.500M13.500 10.500V13.500"),
         "applications-games": l(r(2.500, 6, 17, 10.500, 5)) + l("M7.500 9V13.500M5.250 11.250H9.750") + dot(13.500, 12.500) + dot(16, 10),
         "applications-education applications-science": l("M5 18.500H17L12.800 10V3.500H9.200V10ZM7.800 3.500H14.200M7.200 14.500H14.800"),
+        "preferences-desktop-accessibility": RING + dot(11, 6.900, 1.250) + l("M6.900 9.500L11 10.200L15.100 9.500M11 10.200V12.800M8.800 16.300L11 12.800L13.200 16.300", 1.300),
         # Files
         "document-new": DOC + l("M11 10.300V15.700M8.300 13H13.700"), "document-open document-open-folder": FOLDER, "folder-new folder-add": FOLDER + l("M11 10.700V15.700M8.500 13.200H13.500"),
         "document-open-recent-symbolic view-history edit-history": CLOCK, "document-save": SAVE, "document-save-as document-save-all document-export archive-extract": SAVE + dot(18.300, 5, 1.500),

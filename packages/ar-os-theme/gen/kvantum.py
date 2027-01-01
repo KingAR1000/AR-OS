@@ -126,7 +126,8 @@ def sheet(t, glass):
     R = 8 if glass else 5
     states("button", R, {"normal": dict(fill=fill(btn, bo), line=hair, edge=low), "focused": dict(fill=fill("#66676C" if dark else "#F7F7F8", bo), line=hair, edge=low),
                          "pressed": dict(fill=fill("#77787E" if dark else "#E3E3E6"), line=hair), "toggled": dict(fill=fill(acc), line=fill("#000", .10)),
-                         "default": dict(fill=fill(acc), line=fill("#000", .12), edge=low)})
+                         # The text has the same colour as on other buttons, so in the light it stands on a tint instead of full colour.
+                         "default": dict(fill=fill(acc), line=fill("#000", .12), edge=low) if dark else dict(fill=fill(acc, .20), line=fill(acc, .60), edge=low)})
     for n in ("button", "flat-button"):         # or Kvantum draws a little triangle in the corner
         s.art(f"{n}-default-indicator", 8, 8, "")
     # Toolbar buttons are only symbols until the pointer is on them

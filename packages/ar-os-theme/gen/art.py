@@ -502,7 +502,7 @@ SYSTEM = {
     "tools-report-bug": bug,
     "ar-windows-apps": windows_apps, "ar-launchpad": launchpad, "ar-shield security-high": shield, "ar-confine": confine, "ar-lock": lock,
     "ar-look preferences-desktop-theme preferences-desktop-theme-global": look, "ar-tips": tips, "ar-chip ar-gpu": chip, "ar-about help-about": about,
-    "ar-update system-software-update": update, "ar-access preferences-desktop-accessibility": access, "ar-games": games,
+    "ar-update system-software-update": update, "ar-access": access, "ar-games": games,
     "ar-creative": creative, "ar-mail internet-mail": mail, "ar-dev": dev,
     "preferences-security-firewall network-firewall": firewall,
 }
