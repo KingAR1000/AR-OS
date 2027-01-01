@@ -1,18 +1,18 @@
 Package: ar-os-base
 Architecture: all
-Version: 1.0.20261231.1926
+Version: 1.1.20270101.0531
 Priority: optional
 Section: admin
 Maintainer: AR <KingAR1000@users.noreply.github.com>
-Installed-Size: 138
-Depends: python3:any, pkexec, polkitd, flatpak, ufw, unattended-upgrades, systemd-zram-generator
+Installed-Size: 157
+Depends: python3:any, python3-dbus, pkexec, polkitd, dnsmasq-base, flatpak, ufw, unattended-upgrades, systemd-zram-generator
 Recommends: earlyoom, power-profiles-daemon, apparmor
-Filename: pool/ar-os-base_1.0.20261231.1926_all.deb
-Size: 24960
-MD5sum: 2f9be87d3b25005bd3e9dea380d8b319
-SHA1: 3f854b7a01dd6925f40704a90499475af68069ea
-SHA256: 9a4bbb49d77e653c349fdec798d6dea5146955950c18abd3f177cb3fb47af945
-SHA512: 38594ecf57e4e1f1aba247936e4d1e7c1a57acb5074ef54dd83b1df758e30cd5495bc984add5af5ee73c66fc00068296ef551864c2b37a2086a0f487927d9554
+Filename: pool/ar-os-base_1.1.20270101.0531_all.deb
+Size: 29612
+MD5sum: 7737ea6ccd13c115b01ee669f3267ed2
+SHA1: a3aec6bee3b2c606b31fba264871899fd7f74ea1
+SHA256: 3a2ec0ab42d744faf6f7f73616b9b395ed6f799cb574c53048d1edc5377b9bc8
+SHA512: bcd25e5b4f3b0d09bb4c020833d091b14ecb4dc89195a8ff49092f56532c28540450ce46a2c393597a46a4ac4a0a9625f37e894f98e1d759af9130bf37846218
 Homepage: https://os.kingar1000.xyz
 Description: AR OS base system
  Identity, security defaults, hardware-aware tuning and the ar-feature tool that
@@ -20,58 +20,98 @@ Description: AR OS base system
 
 Package: ar-os-center
 Architecture: all
-Version: 1.0.20261231.1926
+Version: 1.1.20270101.0531
 Priority: optional
 Section: utils
 Maintainer: AR <KingAR1000@users.noreply.github.com>
-Installed-Size: 105
-Depends: ar-os-base, ar-os-desktop, icoutils, libnotify-bin, python3:any, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtqml, python3-pyside6.qtquick, python3-pyside6.qtwidgets, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigami, qml6-module-qtquick-controls, qml6-module-qtquick-layouts
-Filename: pool/ar-os-center_1.0.20261231.1926_all.deb
-Size: 22228
-MD5sum: af4b22e7ce8d4e67d335c9471d677b89
-SHA1: 893dcf11f8c5cfccbb04df97de5b9c6beb105064
-SHA256: 88b9eca6c79cdcb690f2acca5d47f7cda35b011f4221e39513918b8b89b67449
-SHA512: 50e83dc71c0c3bc81e00a33f750d0092c11808a813baa1e59baf2ad00b3075af1761b1bcb109195b21d5f7dc4bad8b6ce5d2b591c5317e41730ae37a6101ef4b
+Installed-Size: 412
+Depends: ar-os-base, ar-os-desktop, icoutils, libnotify-bin, pciutils, plasma-nm, plasma-pa, plasma-workspace, powerdevil, python3:any, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtqml, python3-pyside6.qtquick, python3-pyside6.qtwidgets, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigami, qml6-module-org-kde-bluezqt, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts
+Filename: pool/ar-os-center_1.1.20270101.0531_all.deb
+Size: 88624
+MD5sum: f511bb8da38def948732a9f95e1245f8
+SHA1: d5b7932e016b5f250837433fad9093e770af873c
+SHA256: 6590f46f05d9598264a8ecfbb757972eebd40a36fd86c22998638966cb07a1f2
+SHA512: a48a53bc031f0725277464ec4dcb82bbf11147b0be6a95da3e9cfce314bd52e5415d68325bbb63f4298b445bb5bbc8c83fe4bfcbeff8f26f90a8a80cbc5135e8
 Homepage: https://os.kingar1000.xyz
-Description: AR Center and Windows app support
- The welcome screen and control centre of AR OS: looks, extras, performance,
- protection and tips. Also opens Windows .exe and .msi files with Wine or Proton.
+Description: Settings, calculator and Windows app support of AR OS
+ Settings has everything in one place: network, sound, looks, updates, extras,
+ a check of the computer and tips. Also opens Windows .exe and .msi files with
+ Wine or Proton.
 
 Package: ar-os-desktop
 Architecture: all
-Version: 1.0.20261231.1926
+Version: 1.1.20270101.0531
 Priority: optional
 Section: metapackages
 Maintainer: AR <KingAR1000@users.noreply.github.com>
-Installed-Size: 176
-Depends: dconf-gsettings-backend | gsettings-backend, ar-os-base, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
+Installed-Size: 230
+Depends: dconf-gsettings-backend | gsettings-backend, init-system-helpers (>= 1.52), ar-os-base, ar-os-effects, ar-os-quicklook, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
 Recommends: ar-os-center, dolphin, firefox-esr, konsole, plasma-discover
-Filename: pool/ar-os-desktop_1.0.20261231.1926_all.deb
-Size: 25924
-MD5sum: 773b70d685044c813a3eede1079146a9
-SHA1: f86d41f719aaf94ecf7e50c83a9977717b1a34c6
-SHA256: 65821ffd81fab021d9b6e2d3bd6a1fa3d9e06eecff3f97300b37ca4979d2d38e
-SHA512: 2af037ba5430c0e334234bab25a888fb6b5e2c96e3eaabf6d838bf89f46249e1e897ad689b44562ac5f6e61e686f51be24a8e42f5705570a09dec8d158c6d745
+Filename: pool/ar-os-desktop_1.1.20270101.0531_all.deb
+Size: 36136
+MD5sum: 62bd9f0005ea03f31d08447188a53e86
+SHA1: 55ff3ddd5950954aecce6439d8cffac79132d137
+SHA256: 13861108222e09402416402a0b3bef0f9ab4d96adf3dcefa335027d36dd19655
+SHA512: ebb03d179951fa017333ba5fc46795f1e1a223570e418ecc6a51d4e1ba2b7da51c83eae955fe6db11044bb4a11b6f9e10d7e8973be04966db23fa723ed6459fe
 Homepage: https://os.kingar1000.xyz
 Description: AR OS desktop defaults
  Settings that turn KDE Plasma into the AR OS desktop, performance profiles for
  visual effects, and the ar-look command. Everything here is a default that
  users can change in System Settings.
 
-Package: ar-os-theme
-Architecture: all
-Version: 1.0.20261231.1926
+Package: ar-os-effects
+Architecture: amd64
+Version: 1.1.20270101.0531
 Priority: optional
 Section: kde
 Maintainer: AR <KingAR1000@users.noreply.github.com>
-Installed-Size: 8567
-Depends: bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
-Filename: pool/ar-os-theme_1.0.20261231.1926_all.deb
-Size: 2020360
-MD5sum: 1afac78e5540b5ee79a34912820ec35b
-SHA1: 98e0c68674e4a3ead27af5e851882dde714f5f9d
-SHA256: 006adcd73cc1a0dd819712e0e932a42887e3415168042463fe1ffc70a0c8ed68
-SHA512: ebc7e7fb1ec62edcb655af332f79327191829596c1032f350c60a661c8d2f3d55b860e8c27e5468713d265c82e0604f6a9080aec6322ffdae88c697fc1f809d8
+Installed-Size: 55
+Depends: libc6 (>= 2.4), libepoxy0 (>= 1.0), libgcc-s1 (>= 3.0), libkf6coreaddons6 (>= 6.0.0), libkwin6 (>= 4:6.3.6), libqt6core6t64 (>= 6.8.2), libqt6gui6 (>= 6.1.2), libstdc++6 (>= 11)
+Filename: pool/ar-os-effects_1.1.20270101.0531_amd64.deb
+Size: 13988
+MD5sum: 535e792b6cb8765ade0d5cc6e9d0f1e9
+SHA1: 98f1f93766ec0b1eaa9a2a4f310346bdc87d9b0b
+SHA256: 545d9360d2e0b66beb42bd45acb784df54519ec89e778348ee572755e43e07ec
+SHA512: d00e262472698b5e0d3859ea31fffbc979c2f5a2411d8f7602936386038989cbd1c802fff7f62fc5e21cf8b6078c4e4562fd771449e93bdac2e81f4cc8901859
+Homepage: https://os.kingar1000.xyz
+Description: Round window corners for AR OS
+ Rounds the lower corners of windows, like the upper ones. Works with the
+ KWin version it was made for. With any other version KWin leaves it out and
+ windows keep square lower corners.
+
+Package: ar-os-quicklook
+Architecture: amd64
+Version: 1.1.20270101.0531
+Priority: optional
+Section: kde
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 132
+Depends: kio6, libc6 (>= 2.14), libgcc-s1 (>= 3.0), libkf6kiocore6 (>= 6.0.0), libqt6core6t64 (>= 6.8.2), libqt6gui6 (>= 6.2.0), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libqt6widgets6 (>= 6.1.2), libstdc++6 (>= 5), dolphin, poppler-utils, qml6-module-org-kde-kirigami, qml6-module-qtmultimedia, qml6-module-qtquick-controls
+Filename: pool/ar-os-quicklook_1.1.20270101.0531_amd64.deb
+Size: 40616
+MD5sum: 15bc8ff13a89d966e3ecd46ce37c0911
+SHA1: 802d57529e719e180d823bd979c8f49864c33cd1
+SHA256: 0bf334095e45e3fcc96af188d796dcfa306e7e2ac7a0849d602baa096d776dc2
+SHA512: c2b0e2d157da50a30ecbe2f6a5cfc4c8e8a8f21ccff23b68d5771da302e1d45d9d5882976997b3e8523d39541bd3c3702cd6402db1c774cf0ba7ba2a44671706
+Homepage: https://os.kingar1000.xyz
+Description: Quick Look for the file manager
+ Select a file in Dolphin and press Space to see it without opening it:
+ pictures, PDF files, films, music and text.
+
+Package: ar-os-theme
+Architecture: all
+Version: 1.1.20270101.0531
+Priority: optional
+Section: kde
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Installed-Size: 16851
+Depends: bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, qt6-style-kvantum, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
+Filename: pool/ar-os-theme_1.1.20270101.0531_all.deb
+Size: 5086996
+MD5sum: 5b3e31c23e7124a01522dc9f96fc876a
+SHA1: 2b64ac2849111b44be9ab2d628bc9eff4e2bfbb0
+SHA256: 4edb9bb0580dda35a5592db0fc8ba0e6bbecffdaa6abfa77e39f262d20af9613
+SHA512: 35901b595b1d469da623910d5fcc57ecb158d6ddd6509bb21e10da01ec5018109e3a945ed0e8ef8cd125b2b0a90d0204ce2e02c5ab9599fd5c7bc250daff599b
 Homepage: https://os.kingar1000.xyz
 Description: AR OS visual design
  Icons, wallpapers, window frames, colour schemes, the Plasma shell theme, and
