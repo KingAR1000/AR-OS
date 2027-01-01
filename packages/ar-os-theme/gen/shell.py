@@ -416,7 +416,7 @@ def color_scheme(out, t):
             + sec("Tooltip", t["tooltip"], t["window_alt"]) + sec("Complementary", DARK["window"], DARK["window_alt"]).replace(css(t["text"]), css(DARK["text"])).replace(css(t["text_dim"]), css(DARK["text_dim"])) + sel
             + "[ColorEffects:Disabled]\nColor=56,56,64\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n"
               "[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.02\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n"
-            + f"[General]\nColorScheme={t['name']}\nName={t['title']}\nshadeSortColumn=true\n\n[KDE]\ncontrast=4\n\n"
+            + f"[General]\nColorScheme={t['name']}\nName={t['title']}\nshadeSortColumn=true\n\n[KDE]\ncontrast=0\n\n"
             + f"[WM]\nactiveBackground={css(t['header'])}\nactiveBlend={css(t['header'])}\nactiveForeground={css(t['text'])}\n"
               f"inactiveBackground={css(t['header_inactive'])}\ninactiveBlend={css(t['header_inactive'])}\ninactiveForeground={css(t['text_dim'])}\n")
     d = out / "color-schemes"

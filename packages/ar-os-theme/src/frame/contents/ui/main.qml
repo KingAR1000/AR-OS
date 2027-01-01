@@ -78,7 +78,8 @@ Decoration {
             readonly property var plain: ({ "Okular": "Documents", "Haruna": "Player", "Ark": "Archives", "Dolphin": "Files", "Gwenview": "Photos", "KWrite": "Text Editor", "Discover": "Software" })
             // Files says where you are below this line already.
             readonly property string said: /\s[—–]\sDolphin$/.test(decoration.client.caption) ? "" : decoration.client.caption.replace(/^(.+\S)\s+[—–]\s+[^—–]{1,40}$/, "$1")
-            text: plain[said] ? Words.t(plain[said]) : said
+            // Photos names a folder by its whole path. Its own name says enough.
+            text: plain[said] ? Words.t(plain[said]) : /^\/.*[^\/]$/.test(said) ? said.split("/").pop() : said
         }
     }
     Component {

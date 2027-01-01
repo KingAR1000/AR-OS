@@ -204,12 +204,31 @@ def _dress(now, style, accent, full):
     colour = hexcolour(accent)
     if colour == ACCENTS["blue"]:
         put("General", "AccentColor", None, "kdeglobals")
-    done = full and run("plasma-apply-lookandfeel", "--apply", f"org.aros.{now}")       # this brings its colours along
     if colour != ACCENTS["blue"]:
+        run("plasma-apply-colorscheme", "AR" + now.title())
         run("plasma-apply-colorscheme", "--accent-color", lighter(colour) if dark else colour)
-    elif not done:
-        run("plasma-apply-colorscheme", "ARDark" if dark else "ARLight")
-    run("plasma-apply-desktoptheme", "aros" + ("-glass" if style == "glass" else "") + ("-dark" if dark else ""))
+    else:
+        run("plasma-apply-colorscheme", "AR" + now.title())
+    # The shell keeps pictures of its panels per theme, in the colours of the moment. So first the colours, then an empty
+    # store for the other theme, and only then that theme. KDE's own tool mixes these up, which leaves a light bar in the dark.
+    panels = "aros" + ("-glass" if style == "glass" else "") + ("-dark" if dark else "")
+    if get("Theme", "name", file="plasmarc") != panels:
+        time.sleep(.3)
+        store = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / f"plasma_theme_{panels}.kcache"
+        store.unlink(missing_ok=True)
+        run("plasma-apply-desktoptheme", panels)
+    if full:
+        put("Icons", "Theme", "AR-Dark" if dark else "AR", "kdeglobals")
+        put("KDE", "LookAndFeelPackage", f"org.aros.{now}", "kdeglobals")
+        base = "kdedefaults/"                              # what Plasma goes back to at the next start
+        put("General", "ColorScheme", "AR" + now.title(), base + "kdeglobals")
+        put("Icons", "Theme", "AR-Dark" if dark else "AR", base + "kdeglobals")
+        put("KDE", "widgetStyle", "kvantum-dark" if dark else "kvantum", base + "kdeglobals")
+        put("KSplash", "Theme", f"org.aros.{now}", base + "ksplashrc")
+        put("Theme", "name", "aros-dark" if dark else "aros", base + "plasmarc")
+        put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_dark" if dark else ""), base + "kwinrc")
+        (CONFIG / base / "package").write_text(f"org.aros.{now}")
+        put("Theme", "name", panels, "plasmarc")
     put("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae", "kwinrc")
     put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_glass" if style == "glass" else "") + ("_dark" if dark else ""), "kwinrc")
     buttons(get("Desktop", "Layout", "ar"))                # applying a theme resets their order

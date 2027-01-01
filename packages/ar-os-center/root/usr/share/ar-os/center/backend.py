@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Property, QObject, QProcess, QProcessEnvironment, QRunnable, QThreadPool, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QProcessEnvironment, QRunnable, QThreadPool, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlPropertyMap
 
@@ -113,6 +113,11 @@ class Center(QObject):
         self._changes.setMaxThreadCount(1)
         self._loaded.connect(self._store)
         self._acted.connect(self._after)
+        # Control Center, the clock of automatic mode and ar-look change the look too, while this window is open.
+        self._recoloured = QTimer(self, singleShot=True, interval=1500)
+        self._recoloured.timeout.connect(lambda: self.load("look"))
+        if QGuiApplication.instance():
+            QGuiApplication.instance().paletteChanged.connect(lambda _: self._recoloured.start())
         self.refresh()
 
     # --- state ---------------------------------------------------------------
