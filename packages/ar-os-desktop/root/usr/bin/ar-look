@@ -29,8 +29,10 @@ BUILT_IN = {"": "#0B69E3", "Dark": "#2C7BEA"}              # the accent in the t
 
 
 def run(*argv, wait=True):
+    # The tools of KDE show no window. Without a screen they start three times as fast, which shows on slow computers.
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen") if argv[0].startswith("plasma-apply-") else None
     try:
-        return subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60).returncode == 0 if wait else bool(subprocess.Popen(argv))
+        return subprocess.run(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60).returncode == 0 if wait else bool(subprocess.Popen(argv))
     except (OSError, subprocess.SubprocessError):
         return False
 
@@ -206,7 +208,8 @@ def dock_down():
 
 
 def timer(on):
-    run("systemctl", "--user", "enable" if on else "disable", "--now", "ar-look.timer")
+    if run("systemctl", "--user", "is-enabled", "-q", "ar-look.timer") != on:       # asking is quick, changing is not
+        run("systemctl", "--user", "enable" if on else "disable", "--now", "ar-look.timer")
 
 
 def main(a):
