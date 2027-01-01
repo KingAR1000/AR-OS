@@ -13,6 +13,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q shellcheck python3-pil librsvg2-bin shared-mime-info apt-utils
       - run: tests/run.sh
       - run: sudo ./build.sh --debs
+      - run: LC_ALL=C tests/overlap.sh out
       - name: Sign and publish
         env:
           AR_APT_KEY: ${{ secrets.AR_APT_KEY }}

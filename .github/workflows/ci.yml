@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo ./build.sh --fast --debs
+      - run: LC_ALL=C tests/overlap.sh out
       - uses: actions/upload-artifact@v4
         with:
           name: packages
