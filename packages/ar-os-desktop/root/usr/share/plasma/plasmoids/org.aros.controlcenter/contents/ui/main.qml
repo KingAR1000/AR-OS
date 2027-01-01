@@ -15,6 +15,22 @@ PlasmoidItem {
     switchWidth: Kirigami.Units.gridUnit * 10
     switchHeight: Kirigami.Units.gridUnit * 10
     hideOnWindowDeactivate: true
+    compactRepresentation: MouseArea {
+        id: button
+        readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        readonly property real side: Math.min(upright ? width : height, 32)
+        Layout.minimumWidth: upright ? 0 : side + 8
+        Layout.maximumWidth: upright ? Infinity : Layout.minimumWidth
+        Layout.minimumHeight: upright ? side + 8 : 0
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: Words.t("Control Center")
+        property bool was: false
+        onPressed: was = root.expanded
+        onClicked: root.expanded = !was
+        Keys.onReturnPressed: root.expanded = !root.expanded
+        Kirigami.Icon { anchors.centerIn: parent; width: button.side; height: width; source: "ar-controls-symbolic" }
+    }
     fullRepresentation: Item {
         Layout.preferredWidth: 330; Layout.minimumWidth: 330; Layout.maximumWidth: 330
         Layout.preferredHeight: panel.item ? panel.item.implicitHeight : 380

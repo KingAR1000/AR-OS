@@ -129,7 +129,7 @@ def clock():
 
 def pills():
     """What lies behind an open item of the menu bar, and behind the chosen tab: a soft pill instead of a line."""
-    gap, r, mid, body = 3, 6, 20, STYLE
+    gap, r, mid, body = 3, 6, 20, STYLE                           # room above and below the pill
     k = gap + r
     a, b, c, d = gap, k, k + mid, k + mid + r                     # the pill from a to d, its straight part from b to c
     at = {"topleft": f"M{a} {b}A{r} {r} 0 0 1 {b} {a}V{b}Z", "top": f"M{b} {a}H{c}V{b}H{b}Z", "topright": f"M{c} {a}A{r} {r} 0 0 1 {d} {b}H{c}Z",
@@ -139,7 +139,7 @@ def pills():
     for i, side in enumerate(("north-", "south-", "west-", "east-", "")):
         for name, (cx, cy) in PARTS.items():
             body += (f'<g id="{side}active-tab-{name}" transform="translate({60 * i} 0)"><rect x="{pos[cx]}" y="{pos[cy]}" width="{size[cx]}" height="{size[cy]}" fill="#000" fill-opacity="0"/>'
-                     f'<path d="{at[name]}" {FG} fill-opacity=".13"/></g>')
+                     f'<path d="{at[name]}" {FG} fill-opacity="{.13 if side in ("north-", "") else 0}"/></g>')        # the dock needs none
     return SVG.format(w=300, h=40, body=body)
 
 
