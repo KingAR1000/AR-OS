@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Start an ISO in a virtual machine and check that the desktop really appears.
 
-  tests/boot.py out/ar-os-1.1-amd64.iso [MINUTES] [--full]
+  tests/boot.py out/ar-os-1.2-amd64.iso [MINUTES] [--full]
 
 --full shows all effects, as a fast computer does, also when this machine would get the simple ones.
 The ISO itself stays as it is: systemd takes an extra service from the (virtual) hardware. That service

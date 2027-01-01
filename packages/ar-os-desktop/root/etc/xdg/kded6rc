@@ -1,0 +1,15 @@
+# Parts of KDE that AR OS has no use for: requests for donations and browser add-ons, keyboard lights, and tablets on X11.
+[Module-donationmessage]
+autoload=false
+
+[Module-browserintegrationreminder]
+autoload=false
+
+[Module-browserintegrationflatpakintegrator]
+autoload=false
+
+[Module-kameleon]
+autoload=false
+
+[Module-wacomtablet]
+autoload=false

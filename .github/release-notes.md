@@ -1,27 +1,26 @@
-**AR OS 1.1 "Argon" Beta** is a free, open-source operating system based on Debian 13, for 64-bit Intel and AMD PCs.
+**AR OS 1.2 "Argon" Beta** is a free, open-source operating system based on Debian 13, for 64-bit Intel and AMD PCs.
 
-### New in 1.1
-- **A new look.** Own window frames, controls and line icons, a classic or a glass style, round corners and accent colours
-- **A new Settings app.** Everything in one place, with search
-- **Automatic light and dark mode** that follows the sun, and five new wallpapers that change along
-- **Quick Look.** Press Space on a file to see it without opening it
-- **Check my computer.** See what works, get the missing driver, and make a report without private details
-- **Updates page** with what is new and an "Update now" button
-- Hot corners, desktop widgets, a new calculator, and quieter notifications while you play
-- Dutch, German, Spanish and French
-- Fewer preinstalled apps. LibreOffice is now an optional extra
+### New in 1.2
+- **More polished everywhere.** A new lock screen, notifications, Wi-Fi and battery menus, volume pop-up and shut-down window, all made for AR OS
+- **See what you missed.** Click the clock for your calendar and earlier notifications
+- **Our own System Monitor** shows which app makes the computer slow
+- **Lighter and faster.** Less runs in the background, and changing between light and dark is quicker, most of all on slower computers
+- **XylarBlox**, a free launcher for playing Roblox, is a new optional extra
+- **Always the newest version.** The USB stick tells you when a newer AR OS is out
+
+### What is gone
+- Timeshift. Going back to an older version also brings back its security holes, so AR OS only goes forward. If you already made backups with it, it stays
+- Apps that few people needed, and KDE's welcome screens
 
 ### What was fixed
-- The game speed boost never switched on. Now it does
-- The start menu of the PC says "AR OS" instead of "debian"
-- The dock no longer turns black when you change to dark mode without graphics effects
-- A wrong Wi-Fi password says so and asks again, and sharing your internet as a hotspot works
-- The lock screen has a new clock that always shows 24 hours
+- Menus that stuck to the edge of the screen or lost their border
+- The video player did not open in virtual machines without 3D graphics
+- Typing on the desktop opened an old KDE search bar
 
-Already using AR OS 1.0? The update comes by itself. Your files, apps and settings stay.
+Already using AR OS? The update comes by itself. Your files, apps and settings stay.
 
 ### Install
-1. Download `ar-os-1.1-amd64.iso` below.
+1. Download `ar-os-1.2-amd64.iso` below.
 2. Write it to a USB stick of 4 GB or more with [balenaEtcher](https://etcher.balena.io), Rufus or Ventoy.
 3. Start your PC from the stick, try AR OS, then choose **Install AR OS**.
 

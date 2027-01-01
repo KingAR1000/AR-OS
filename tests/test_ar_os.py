@@ -326,6 +326,23 @@ class Desktop(unittest.TestCase):
         self.assertEqual(sorted(keys), sorted(set(keys)))
 
 
+class LookSettings(unittest.TestCase):
+    def test_settings_are_written_without_losing_others(self):
+        m = script(PK / "ar-os-desktop/root/usr/bin/ar-look", "ar_look_rc")
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(m, "CONFIG", Path(t)), mock.patch.dict(os.environ, {"XDG_CONFIG_DIRS": f"{t}/sys"}):
+            f = Path(t, "kwinrc")
+            f.write_text("[A]\nx=1\n\n[A][Sub]\nx=2\n[B]\nname[$e]=old\n")
+            m.put("A", "y", "3", "kwinrc")
+            m.put("B", "name", "new", "kwinrc")
+            m.put("C", "z", "", "kwinrc")
+            m.put("A", "x", None, "kwinrc")
+            self.assertEqual(f.read_text(), "[A]\ny=3\n\n[A][Sub]\nx=2\n[B]\nname=new\n\n[C]\nz=\n")
+            Path(t, "sys").mkdir()
+            Path(t, "sys/kwinrc").write_text("[A]\ny=4\nq=5\n")
+            self.assertEqual([m.get("A", k, "none", "kwinrc") for k in "yqx"], ["3", "5", "none"])
+            self.assertEqual(os.listdir(t).count("kwinrc"), 1)
+
+
 class Look(unittest.TestCase):
     @staticmethod
     def contrast(a, b):

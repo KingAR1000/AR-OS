@@ -37,17 +37,57 @@ def run(*argv, wait=True):
         return False
 
 
+def lines(path):
+    try:
+        return path.read_text().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return []
+
+
+def find(rows, group, key):
+    """Where a group of a settings file starts and ends, and the row of the key in it. None for what is not there."""
+    start = next((i for i, r in enumerate(rows) if r.strip() == f"[{group}]"), None)
+    if start is None:
+        return None, None, None
+    end = next((i for i in range(start + 1, len(rows)) if rows[i].startswith("[")), len(rows))
+    return start, end, next((i for i in range(start + 1, end) if re.match(re.escape(key) + r"(\[\$\w+\])?\s*=", rows[i])), None)
+
+
+# The tools of KDE for this take a tenth of a second per setting, and a change of look needs over twenty.
 def get(group, key, default="", file="ar-osrc"):
-    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", default], capture_output=True, text=True)
-    return r.stdout.strip() or default
+    for d in (CONFIG, *map(Path, (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":"))):
+        rows = lines(d / file)
+        at = find(rows, group, key)[2]
+        if at is not None:
+            return rows[at].split("=", 1)[1].strip() or default
+    return default
 
 
 def put(group, key, value, file="ar-osrc"):
-    run("kwriteconfig6", "--file", file, "--group", group, "--key", key, value)
+    """Write a setting. None takes it away."""
+    path = CONFIG / file
+    path = path.resolve()                                  # some people keep their settings elsewhere, behind a link
+    rows = lines(path)
+    start, end, at = find(rows, group, key)
+    if at is not None:
+        rows[at:at + 1] = [] if value is None else [f"{key}={value}"]
+    elif value is None:
+        return
+    elif start is None:
+        rows += [""] * bool(rows and rows[-1]) + [f"[{group}]", f"{key}={value}"]
+    else:
+        while end > start + 1 and not rows[end - 1].strip():
+            end -= 1
+        rows.insert(end, f"{key}={value}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_name(f".{path.name}.{os.getpid()}")
+    new.write_text("\n".join(rows) + "\n")
+    new.chmod(path.stat().st_mode & 0o777 if path.exists() else 0o600)
+    new.replace(path)
 
 
-def signal(path, name, *args):
-    run("dbus-send", "--session", "--type=signal", path, name, *args)
+def signal(path, name, *args, wait=True):
+    run("dbus-send", "--session", "--type=signal", path, name, *args, wait=wait)
 
 
 def light_drawing():
@@ -161,14 +201,14 @@ def _dress(now, style, accent, full):
     """Everything that depends on the mode, the style and the accent colour together."""
     controls(style, accent)
     dark = now == "dark"
-    if full:
-        run("plasma-apply-lookandfeel", "--apply", f"org.aros.{now}")
     colour = hexcolour(accent)
     if colour == ACCENTS["blue"]:
-        run("kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "AccentColor", "--delete", "")
-        run("plasma-apply-colorscheme", "ARLight" if not dark else "ARDark")
-    else:
+        put("General", "AccentColor", None, "kdeglobals")
+    done = full and run("plasma-apply-lookandfeel", "--apply", f"org.aros.{now}")       # this brings its colours along
+    if colour != ACCENTS["blue"]:
         run("plasma-apply-colorscheme", "--accent-color", lighter(colour) if dark else colour)
+    elif not done:
+        run("plasma-apply-colorscheme", "ARDark" if dark else "ARLight")
     run("plasma-apply-desktoptheme", "aros" + ("-glass" if style == "glass" else "") + ("-dark" if dark else ""))
     put("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae", "kwinrc")
     put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_glass" if style == "glass" else "") + ("_dark" if dark else ""), "kwinrc")
@@ -177,7 +217,7 @@ def _dress(now, style, accent, full):
         put("KDE", "widgetStyle", name, "kdeglobals")
         signal("/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:2", "int32:0")
     for size in range(6):
-        signal("/KIconLoader", "org.kde.KIconLoader.iconChanged", f"int32:{size}")
+        signal("/KIconLoader", "org.kde.KIconLoader.iconChanged", f"int32:{size}", wait=False)
     signal("/KWin", "org.kde.KWin.reloadConfig")
 
 

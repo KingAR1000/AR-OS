@@ -94,7 +94,6 @@ iio-sensor-proxy
 switcheroo-control
 colord
 kde-config-flatpak
-kde-config-tablet
 plasma-integration
 x11-xserver-utils
 xdg-desktop-portal

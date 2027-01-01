@@ -26,7 +26,7 @@ lb config noauto \
   --chroot-squashfs-compression-type zstd \
   --chroot-squashfs-compression-level "$LEVEL" \
   --checksums sha256 \
-  --iso-application "AR OS" --iso-publisher "AR, https://kingar1000.xyz" --iso-volume "AR_OS_1.1" \
-  --image-name "ar-os-1.1" \
+  --iso-application "AR OS" --iso-publisher "AR, https://kingar1000.xyz" --iso-volume "AR_OS_1.2" \
+  --image-name "ar-os-1.2" \
   --zsync false \
   "$@"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start an AR OS ISO, or an installed test disk, in QEMU.
-#   tests/vm.sh out/ar-os-1.1-amd64.iso     try and install (creates vm/disk.qcow2)
+#   tests/vm.sh out/ar-os-1.2-amd64.iso     try and install (creates vm/disk.qcow2)
 #   tests/vm.sh                             start what was installed
 #   BIOS=1 / MEM=8192 / DISK=path / HEADLESS=1 (QMP control socket in vm/qmp.sock) / EXTRA="more QEMU options"
 # shellcheck disable=SC2054  # QEMU options contain commas

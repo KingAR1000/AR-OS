@@ -37,7 +37,7 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 - **Check my computer.** One page shows whether Wi-Fi, sound, graphics, Bluetooth and the battery
   work, what to do if they don't, and makes a report without your private details.
 - **Windows apps and games, if you want them.** Tick a box in the installer to get Wine,
-  Proton, Lutris or Steam. Then double-click an `.exe` and AR OS offers to run it.
+  Proton, Lutris, Steam or XylarBlox for Roblox. Then double-click an `.exe` and AR OS offers to run it.
 - **Speed on old and new hardware.** AR OS measures the computer at every start and picks
   a profile: *Lightweight* drops blur and shortens animations on small machines, *Full effects*
   makes use of powerful ones.
