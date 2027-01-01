@@ -29,9 +29,9 @@ Rectangle {
                 Accessible.role: Accessible.RadioButton
                 Accessible.checked: here
                 onClicked: { seg.shown = modelData[0]; seg.chosen(modelData[0]) }
-                background: Rectangle { radius: 6; color: one.here ? Kirigami.Theme.highlightColor : one.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.06) : "transparent"; border { width: one.visualFocus ? 2 : 0; color: Kirigami.Theme.focusColor } }
+                background: Rectangle { radius: 6; color: one.here ? (seg.enabled ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.14)) : one.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.06) : "transparent"; border { width: one.visualFocus ? 2 : 0; color: Kirigami.Theme.focusColor } }
                 hoverEnabled: true
-                contentItem: Text { id: label; text: one.text; textFormat: Text.PlainText; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: one.here ? "white" : Kirigami.Theme.textColor; font { family: Kirigami.Theme.defaultFont.family; pointSize: Kirigami.Theme.defaultFont.pointSize; weight: one.here ? Font.Medium : Font.Normal } }
+                contentItem: Text { id: label; text: one.text; textFormat: Text.PlainText; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: one.here && seg.enabled ? "white" : Kirigami.Theme.textColor; font { family: Kirigami.Theme.defaultFont.family; pointSize: Kirigami.Theme.defaultFont.pointSize; weight: one.here ? Font.Medium : Font.Normal } }
             }
         }
     }

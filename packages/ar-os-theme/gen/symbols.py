@@ -107,6 +107,12 @@ def actions():
         "go-next-view-page go-next-page go-down-search": l(chevron["down"]), "go-previous-view-page go-previous-page go-up-search": l(chevron["up"]),
         "go-home": l("M3.300 10.400L11 3.600L18.700 10.400M5.300 9V17A1.500 1.500 0 0 0 6.800 18.500H15.200A1.500 1.500 0 0 0 16.700 17V9M9 18.300V13.800A1 1 0 0 1 10 12.800H12A1 1 0 0 1 13 13.800V18.300"),
         "go-jump go-jump-definition": l("M4 11H17.500M12.500 6L17.500 11L12.500 16"), "go-jump-today": l(r(3.500, 4.500, 15, 14, 2.500)) + l("M3.800 8.700H18.200M7.300 2.800V5.500M14.700 2.800V5.500") + dot(11, 13.500, 2),
+        # The groups of the start menu
+        "applications-graphics": PEN, "applications-internet applications-network": GLOBE, "applications-multimedia": l(PLAY), "applications-office": DOC,
+        "applications-system preferences-system-group": GEAR, "applications-development": l("M7.500 6L2.800 11L7.500 16M14.500 6L19.200 11L14.500 16M12.500 4.500L9.500 17.500"),
+        "applications-utilities applications-accessories": l(r(2.800, 7, 16.400, 11.500, 2.200)) + l("M7.500 6.800V5.300A1.800 1.800 0 0 1 9.300 3.500H12.700A1.800 1.800 0 0 1 14.500 5.300V6.800M3 12H19M8.500 10.500V13.500M13.500 10.500V13.500"),
+        "applications-games": l(r(2.500, 6, 17, 10.500, 5)) + l("M7.500 9V13.500M5.250 11.250H9.750") + dot(13.500, 12.500) + dot(16, 10),
+        "applications-education applications-science": l("M5 18.500H17L12.800 10V3.500H9.200V10ZM7.800 3.500H14.200M7.200 14.500H14.800"),
         # Files
         "document-new": DOC + l("M11 10.300V15.700M8.300 13H13.700"), "document-open document-open-folder": FOLDER, "folder-new folder-add": FOLDER + l("M11 10.700V15.700M8.500 13.200H13.500"),
         "document-open-recent-symbolic view-history edit-history": CLOCK, "document-save": SAVE, "document-save-as document-save-all document-export archive-extract": SAVE + dot(18.300, 5, 1.500),

@@ -143,6 +143,14 @@ def pills():
     return SVG.format(w=300, h=40, body=body)
 
 
+def items():
+    """Chosen and pointed-at items in the menus of the shell: a soft grey, where KDE draws a blue box with a line around it."""
+    body = STYLE
+    for i, (state, see) in enumerate((("normal", 0), ("hover", .07), ("selected", .12), ("selected+hover", .16))):
+        body += slices(f"{state}-", 8, 20, f'{FG} opacity="{see}"', ox=50 * i)
+    return SVG.format(w=200, h=300, body=body + hints(4))
+
+
 def tasks():
     """Dock indicators: a dot below open apps, stronger for the active one, as on a Mac."""
     k, mid, body = 14, 20, STYLE + '<rect id="hint-stretch-borders" x="380" y="0" width="4" height="4" fill="#f0f"/>'
@@ -178,6 +186,7 @@ def plasma_theme(out):
         files["widgets/background.svg"] = surface(RADIUS_POPUP, .60 if glass else .90, 12, sh=(20, .28))
         files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .40 if glass else .55, 12, sh=(16, .20))
         files["widgets/tasks.svg"] = tasks()
+        files["widgets/viewitem.svg"] = items()
         files["widgets/clock.svg"] = clock()
         files["widgets/tabbar.svg"] = pills()
         for twin in ("", "-dark"):

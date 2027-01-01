@@ -266,6 +266,20 @@ def dock_down():
             shell(f"[{','.join(ids)}].forEach(function (i) {{ var p = panelById(i); if (p) {{ p.floating = true; }} }});")
 
 
+def favourites():
+    """Fill the start menu of the taskbar once. KDE starts with an empty page, or with its own settings app in it."""
+    if get("Desktop", "Favourites"):
+        return
+    def each(method, names):
+        for name in names:
+            run("dbus-send", "--session", "--print-reply", "--dest=org.kde.ActivityManager", "/ActivityManager/Resources/Linking",
+                f"org.kde.ActivityManager.ResourcesLinking.{method}", "string:org.kde.plasma.favorites.applications", f"string:{name}", "string::global")
+    each("UnlinkResourceFromActivity", ("applications:systemsettings.desktop", "applications:org.kde.kontact.desktop", "preferred://browser"))
+    each("LinkResourceToActivity", (f"applications:{app}.desktop" for app in (
+        "firefox-esr", "org.kde.dolphin", "org.kde.discover", "ar-center", "org.kde.gwenview", "org.kde.konsole", "ar-calculator", "ar-monitor")))
+    put("Desktop", "Favourites", "1")
+
+
 def timer(on):
     if run("systemctl", "--user", "is-enabled", "-q", "ar-look.timer") != on:       # asking is quick, changing is not
         run("systemctl", "--user", "enable" if on else "disable", "--now", "ar-look.timer")
@@ -300,6 +314,8 @@ def main(a):
         if shell(script) is None:
             sys.exit("ar-look: the desktop did not answer")
         put("Desktop", "Layout", a[1])
+        if a[1] == "classic":
+            favourites()
         put("Look", "Buttons", "right" if a[1] == "classic" else "left")
         buttons(a[1])
         signal("/KWin", "org.kde.KWin.reloadConfig")
