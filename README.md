@@ -14,13 +14,13 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 
 ![The AR OS desktop in light mode](docs/images/desktop-light.png)
 
-| Dark mode | AR Center |
+| Dark mode | Settings |
 | --- | --- |
-| ![Dark mode](docs/images/desktop-dark.png) | ![AR Center](docs/images/ar-center.png) |
+| ![Dark mode](docs/images/desktop-dark.png) | ![Settings](docs/images/settings.png) |
 
-| Apps | Search |
+| Quick Look | Check my computer |
 | --- | --- |
-| ![The Apps grid](docs/images/apps.png) | ![Search](docs/images/search.png) |
+| ![Quick Look](docs/images/quicklook.png) | ![Check my computer](docs/images/check.png) |
 
 ## What you get
 
@@ -29,17 +29,24 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 - **The comfort of a Mac.** Search with Super + Space, a full-screen Apps grid, Control Center
   for Wi-Fi, sound and dark mode, menus in the menu bar, a Downloads stack in the dock, and
   window shortcuts you already know. An optional extra lets Super + C and Super + V copy and paste.
+- **Settings that make sense.** One app with a sidebar and a search field for Wi-Fi, sound, screens,
+  looks, updates and everything else, in English, Dutch, German, Spanish and French.
+- **Your own look.** Light, dark, or automatic with the sun. Classic or glass windows, accent colours,
+  hot corners, widgets, and wallpapers that change along.
+- **Quick Look.** Select a file and press Space to see photos, PDFs, videos and text.
+- **Check my computer.** One page shows whether Wi-Fi, sound, graphics, Bluetooth and the battery
+  work, what to do if they don't, and makes a report without your private details.
 - **Windows apps and games, if you want them.** Tick a box in the installer to get Wine,
   Proton, Lutris or Steam. Then double-click an `.exe` and AR OS offers to run it.
 - **Speed on old and new hardware.** AR OS measures the computer at every start and picks
-  a profile: *Light* drops blur and shortens animations on small machines, *Full effects*
+  a profile: *Lightweight* drops blur and shortens animations on small machines, *Full effects*
   makes use of powerful ones.
 - **Safe from the first minute.** Firewall on, updates installed automatically, no
   root password, AppArmor, optional full-disk encryption, Secure Boot support, and Firefox
   with uBlock Origin and telemetry off.
-- **No terminal needed.** Apps come from Discover, and a downloaded `.deb` file installs with a
+- **No terminal needed.** Apps come from Software, and a downloaded `.deb` file installs with a
   double click, together with everything it needs. Everything AR OS adds lives in one
-  place, AR Center.
+  place, Settings.
 - **Debian underneath.** Tens of thousands of packages and dependable updates.
 
 ## Hardware
@@ -78,7 +85,7 @@ includes **device firmware** that is not free software, just like Debian's offic
 because most Wi-Fi and many graphics chips are dead without it. Use `--libre` to leave it
 out.
 
-Proprietary extras (Steam, the NVIDIA driver, closed-source apps in Discover) are never
+Proprietary extras (Steam, the NVIDIA driver, closed-source apps in Software) are never
 preselected and are labelled wherever they are offered.
 
 ## How it is put together
@@ -88,7 +95,8 @@ preselected and are labelled wherever they are offered.
 | `packages/ar-os-base` | Identity, security and performance defaults, and `ar-feature`, which installs extras |
 | `packages/ar-os-theme` | Icons, wallpapers, window frames, colours, boot and login screens |
 | `packages/ar-os-desktop` | Plasma defaults, performance profiles, light/dark and layout switching |
-| `packages/ar-os-center` | AR Center and the Windows app launcher |
+| `packages/ar-os-center` | Settings, the calculator and the Windows app launcher |
+| `packages/ar-os-quicklook` | Quick Look for the file manager |
 | `packages/ar-os-installer` | Calamares settings and helper modules, used on the USB stick only |
 | `iso` | live-build configuration and package lists |
 | `tools` | Publishing an update to everyone who uses AR OS |

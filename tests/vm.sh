@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start an AR OS ISO, or an installed test disk, in QEMU.
-#   tests/vm.sh out/ar-os-1.0-amd64.iso     try and install (creates vm/disk.qcow2)
+#   tests/vm.sh out/ar-os-1.1-amd64.iso     try and install (creates vm/disk.qcow2)
 #   tests/vm.sh                             start what was installed
-#   BIOS=1 / MEM=8192 / DISK=path / HEADLESS=1 (QMP control socket in vm/qmp.sock)
+#   BIOS=1 / MEM=8192 / DISK=path / HEADLESS=1 (QMP control socket in vm/qmp.sock) / EXTRA="more QEMU options"
 # shellcheck disable=SC2054  # QEMU options contain commas
 set -euo pipefail
 dir=$(cd "$(dirname "$0")/.." && pwd)/vm
@@ -28,4 +28,6 @@ if [ -z "${BIOS:-}" ]; then
 fi
 [ $# -gt 0 ] && args+=(-cdrom "$1" -boot order=d)
 [ -n "${HEADLESS:-}" ] && args+=(-display none -qmp "unix:$run/qmp.sock,server,nowait")
+read -ra extra <<<"${EXTRA:-}"
+args+=("${extra[@]}")
 exec qemu-system-x86_64 "${args[@]}"

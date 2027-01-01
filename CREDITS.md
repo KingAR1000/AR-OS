@@ -27,7 +27,8 @@ system, the exact licence and authors of each package are in
 | [KDE Plasma, Frameworks and Gear](https://kde.org) | Desktop, window manager, settings and most apps | GPL-2.0+, LGPL-2.1+ |
 | [Qt](https://www.qt.io) and Qt for Python | Application toolkit | LGPL-3.0, GPL |
 | [Calamares](https://calamares.io) | Installer framework | GPL-3.0+ |
-| [Breeze](https://invent.kde.org/plasma/breeze) | Widget style, toolbar and status icons | LGPL-3.0+, GPL-2.0+ |
+| [Kvantum](https://github.com/tsujan/Kvantum) by Pedram Pourang | Draws the AR OS controls in Qt apps | GPL-3.0+ |
+| [Breeze](https://invent.kde.org/plasma/breeze) | Some status icons, and styles for older apps | LGPL-3.0+, GPL-2.0+ |
 | [Bibata](https://github.com/ful1e5/Bibata_Cursor) | Mouse cursors | GPL-3.0 |
 | [Inter](https://rsms.me/inter/) by Rasmus Andersson | Interface typeface | SIL OFL 1.1 |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Monospaced typeface | SIL OFL 1.1 |
@@ -37,12 +38,12 @@ system, the exact licence and authors of each package are in
 
 [Firefox ESR](https://www.mozilla.org/firefox/) (MPL-2.0),
 [uBlock Origin](https://github.com/gorhill/uBlock) (GPL-3.0+),
-[LibreOffice](https://www.libreoffice.org) (MPL-2.0, LGPL-3.0+),
 [Haruna](https://haruna.kde.org) (GPL-3.0+),
 [Timeshift](https://github.com/linuxmint/timeshift) by Tony George and Linux Mint (GPL-3.0+),
 [Flatpak](https://flatpak.org) (LGPL-2.1+),
 [CUPS](https://openprinting.github.io/cups/) (Apache-2.0),
 [PipeWire](https://pipewire.org) (MIT),
+[Poppler](https://poppler.freedesktop.org) (GPL-2.0+),
 [FFmpeg](https://ffmpeg.org) (LGPL-2.1+, GPL-2.0+).
 
 ## Optional extras, downloaded only when you choose them
@@ -55,6 +56,7 @@ system, the exact licence and authors of each package are in
 | [DXVK](https://github.com/doitsujin/dxvk) | Zlib |
 | [Proton](https://github.com/ValveSoftware/Proton) by Valve, and [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) by GloriousEggroll | BSD-3-Clause and the licences of its parts |
 | [Lutris](https://lutris.net), [GameMode](https://github.com/FeralInteractive/gamemode), [MangoHud](https://github.com/flightlessmango/MangoHud) | GPL-3.0+, BSD-3-Clause, MIT |
+| [LibreOffice](https://www.libreoffice.org) | MPL-2.0, LGPL-3.0+ |
 | Steam | **Proprietary**, Valve Corporation |
 | NVIDIA driver | **Proprietary**, NVIDIA Corporation |
 

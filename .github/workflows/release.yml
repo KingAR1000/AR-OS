@@ -44,6 +44,23 @@ jobs:
           echo "$size bytes"
           # GitHub accepts files below 2 GiB. One that is far too small is not a complete system.
           [ "$size" -lt 2147483648 ] && [ "$size" -gt 1500000000 ]
+      - name: Start the ISO and wait for the desktop
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 qemu-utils ovmf
+          sudo rm -f out/*.deb
+          python3 tests/boot.py out/ar-os-1.1-amd64.iso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop
+          path: |
+            vm-test/desktop.png
+            vm-test/serial.log
+          if-no-files-found: ignore
       - name: Put it on the release
         run: |
           sum=$(cut -d' ' -f1 out/ar-os-1.1-amd64.iso.sha256)

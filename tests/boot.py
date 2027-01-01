@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Start an ISO in a virtual machine and check that the desktop really appears.
+
+  tests/boot.py out/ar-os-1.1-amd64.iso [MINUTES]
+
+The ISO itself stays as it is: systemd takes an extra service from the (virtual) hardware. That service
+waits for the desktop, then reports what runs, what failed and what crashed over the serial port.
+Leaves vm-test/desktop.png, and ends with an error if anything is wrong.
+"""
+import base64
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN = ROOT / "vm-test"
+REPORT = r"""out() { echo "AROS $*" >/dev/ttyS0; }
+until pgrep -x plasmashell >/dev/null && pgrep -x kwin_wayland >/dev/null; do sleep 2; done
+out desktop
+sleep SETTLE
+. /etc/os-release
+out name "$PRETTY_NAME"
+systemctl --failed --plain --no-legend | while read -r unit _; do out failed "$unit"; done
+for p in plasmashell kwin_wayland pipewire NetworkManager; do pgrep -x "$p" >/dev/null || out missing "$p"; done
+journalctl -b --no-pager -q | grep -E "dumped core|segfault" | tail -5 | while read -r line; do out crash "$line"; done
+out end
+"""
+SERVICE = """[Unit]
+Description=Tell the test what is running
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=/bin/bash -c "echo %s | base64 -d | bash"
+"""
+DROPIN = "[Unit]\nWants=ar-test.service\n"
+
+
+def credential(name, text):
+    return f"-smbios type=11,value=io.systemd.credential.binary:{name}={base64.b64encode(text.encode()).decode()}"
+
+
+def qmp(*commands):
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(str(RUN / "qmp.sock"))
+    f = s.makefile("rw")
+    f.readline()
+    for c in ({"execute": "qmp_capabilities"}, *commands):
+        f.write(json.dumps(c) + "\n")
+        f.flush()
+        while "event" in json.loads(f.readline()):
+            pass
+
+
+def main():
+    iso, minutes = Path(sys.argv[1]).resolve(), float(sys.argv[2]) if len(sys.argv) > 2 else 12
+    subprocess.run(["rm", "-rf", str(RUN)], check=True)
+    RUN.mkdir()
+    settle = "20" if os.access("/dev/kvm", os.W_OK) else "60"
+    unit = SERVICE % base64.b64encode(REPORT.replace("SETTLE", settle).encode()).decode()
+    extra = credential("systemd.extra-unit.ar-test.service", unit) + " " + credential("systemd.unit-dropin.graphical.target", DROPIN)
+    vm = subprocess.Popen([str(ROOT / "tests/vm.sh"), str(iso)], env={**os.environ, "HEADLESS": "1", "DISK": str(RUN / "disk.qcow2"), "EXTRA": extra})
+    began, log, seen = time.time(), "", False
+    try:
+        while "AROS end" not in log:
+            if vm.poll() is not None:
+                sys.exit("The virtual machine stopped.")
+            if time.time() - began > minutes * 60:
+                break
+            time.sleep(3)
+            path = RUN / "serial.log"
+            log = path.read_text(errors="replace") if path.exists() else ""
+            if "AROS desktop" in log and not seen:
+                seen = True
+                print(f"The desktop appeared after {time.time() - began:.0f} seconds", flush=True)
+        qmp({"execute": "screendump", "arguments": {"filename": str(RUN / "desktop.png"), "format": "png"}}, {"execute": "quit"})
+        vm.wait(30)
+    finally:
+        if vm.poll() is None:
+            vm.kill()
+    said = [line.split("AROS ", 1)[1].strip() for line in log.splitlines() if "AROS " in line]
+    print("\n".join(said))
+    if "end" not in said:
+        sys.exit("The desktop did not appear in time. See vm-test/desktop.png.")
+    if bad := [line for line in said if line.split()[0] in ("failed", "missing", "crash")]:
+        sys.exit("Something is wrong:\n  " + "\n  ".join(bad))
+    if not any(line.startswith("name AR OS") for line in said):
+        sys.exit("The system does not call itself AR OS.")
+    print("The ISO starts and the desktop works.")
+
+
+if __name__ == "__main__":
+    main()

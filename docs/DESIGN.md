@@ -37,7 +37,7 @@ that break on updates. With effects off it runs well on small computers.
 
 | Profile | Chosen when | What changes |
 | --- | --- | --- |
-| Light (`eco`) | under 4.6 GB of memory, or 2 cores or fewer | No blur, half-length animations, no file indexing, smaller write buffers |
+| Lightweight (`eco`) | under 4.6 GB of memory, or 2 cores or fewer | No blur, half-length animations, no file indexing, smaller write buffers |
 | Balanced | everything else | All effects |
 | Full effects (`max`) | 15 GB or more and at least 8 cores | All effects, more file caching |
 
@@ -49,7 +49,7 @@ before the computer freezes.
 ## Extras
 
 `/usr/share/ar-os/features/*.json` is the only place extras are described. The installer
-page, AR Center and the `ar-feature` command all read it. If the computer is offline during
+page, Settings and the `ar-feature` command all read it. If the computer is offline during
 installation, or a download fails, the extra is queued and installed at the next start with
 internet. A failed extra never fails the installation.
 
@@ -64,3 +64,32 @@ not, as on Debian and most other distributions.
 
 Debian's signed GRUB, which Secure Boot needs, has the path `EFI/debian` built in. The boot
 menu says "AR OS", but the directory name must stay. See `/etc/default/grub.d/ar-os.cfg`.
+GRUB also writes "debian" into the start menu of the PC itself. `ar-boot-name` changes only that
+name, after every GRUB update.
+
+## Settings
+
+`ar-center` is a Python program with a QML window. Every page is one file in `pages/`; the parts they
+are made of are in `kit/`. What a page shows comes from `desk.STATES`, and what it changes goes through
+`desk.ACTIONS`, always in the background, so the window never waits. Settings writes the same files
+as KDE's own pages, so both stay in step, and rare options still open the KDE page.
+
+The English sentence is the key of every translation (`lang/*.json`, and `words.js` for the menu bar,
+dock and login screen). `tools/strings.py nl` lists what a language misses; a test checks it.
+
+## Light and dark by themselves
+
+`ar-look` works out sunrise and sunset from the time zone, without asking anything online, and sleeps
+until the next one. Each wallpaper has a light and a dark picture, and Plasma picks the right one.
+
+## Quick Look
+
+Dolphin has no way to add a key of our own, but it loads "overlay icon" extensions. `ar-os-quicklook`
+is such an extension: it adds no icons, it only listens for Space in the list of files. PDF pages are
+drawn by a separate process, so a damaged file cannot take Dolphin down.
+
+## App names
+
+People look for "Files", not "Dolphin". `ar-app-names` writes copies of the menu entries with plain
+names to `/var/lib/ar-os/xdg`, which comes first in the search path. The apps themselves are untouched,
+and their credits stay in CREDITS.md.

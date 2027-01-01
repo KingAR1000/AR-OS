@@ -9,3 +9,4 @@ __pycache__/
 vm/
 .wrangler/
 node_modules/
+/vm-test/
