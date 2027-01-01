@@ -55,14 +55,14 @@ def slices(prefix, r, mid, paint, k=None, border=None, ox=0, oy=0, extra=None):
     return "".join(out)
 
 
-def falloff(alpha, start=0.0, n=9, hollow=True):
-    """Gradient stops shaped like a soft gaussian shadow."""
+def falloff(alpha, start=0.0, n=12, hollow=True):
+    """Gradient stops shaped like the edge of a blurred box: steepest right at the edge, then a long soft tail."""
     stops = []
     if start and hollow:
         stops += [(0, 0), (max(0, start - .012), 0)]
     for i in range(n):
         t = i / (n - 1)
-        stops.append((start + (1 - start) * t, alpha * (math.exp(-3.6 * t * t) - math.exp(-3.6)) / (1 - math.exp(-3.6))))
+        stops.append((start + (1 - start) * t, alpha * (math.erfc(1.7 * t) - math.erfc(1.7) * t)))
     return "".join(f'<stop offset="{o:.4f}" stop-color="#000000" stop-opacity="{a:.4f}"/>' for o, a in stops)
 
 
@@ -272,8 +272,8 @@ def window_frame(t, see=1):
     """Title bar, hairline and a soft shadow that falls slightly downwards."""
     r, dy = RADIUS_WINDOW, 9
     body, defs = [], []
-    for si, (state, blur, alpha, head) in enumerate((("", 46, .42 if t["dark"] else .25, t["header"]),
-                                                     ("inactive-", 46, .22 if t["dark"] else .13, t["header_inactive"]))):
+    for si, (state, blur, alpha, head) in enumerate((("", 46, .5 if t["dark"] else .3, t["header"]),
+                                                     ("inactive-", 46, .28 if t["dark"] else .16, t["header_inactive"]))):
         b, k, mid, oy, tag = blur, blur + r, 30, 260 * si, f"w{si}"
         far, top = k + mid, b - dy
         bd = f'fill="{t["border"]}" fill-opacity="{t["border_opacity"]}"'

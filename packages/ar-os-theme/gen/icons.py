@@ -196,10 +196,16 @@ Inherits={inherits},hicolor
 Example=folder
 FollowsColorScheme=true
 Directories=apps,places,mimetypes,devices,status,devices/22,symbols/actions,symbols/status,symbols/places,{tiles}
+ScaledDirectories={scaled}
 
 """ + "".join(f"[{d}]\nSize=64\nMinSize={m}\nMaxSize=1024\nType=Scalable\nContext={c}\n\n" for d, m, c in (
     ("apps", 16, "Applications"), ("places", 24, "Places"), ("mimetypes", 32, "MimeTypes"), ("devices", 32, "Devices"), ("status", 32, "Status"))) + "[devices/22]\nSize=22\nMinSize=8\nMaxSize=31\nType=Scalable\nContext=Devices\n\n" + "".join(
     f"[symbols/{d}]\nSize=22\nMinSize=8\nMaxSize=1024\nType=Scalable\nContext={c}\n\n" for d, c in (("actions", "Actions"), ("status", "Status"))) + "[symbols/places]\nSize=16\nMinSize=8\nMaxSize=23\nType=Scalable\nContext=Places\n\n"
+
+# On a sharp screen KDE asks for "16 pixels, twice as dense". Without an answer it takes the picture for 32, so the small
+# line symbols would turn into coloured folders there. The same files answer for both.
+SHARP = [(f"{d}@{k}x", d, k, lo, hi, c) for k in (2, 3) for d, lo, hi, c in (
+    ("apps", 16, 1024, "Applications"), ("symbols/places", 8, 23, "Places"), ("devices/22", 8, 31, "Devices"), ("symbols/status", 8, 31, "Status"))]
 TILE_SIZES = (32, 48, 64, 128, 256)                            # filled by ar-icon-tiles
 
 
@@ -220,7 +226,8 @@ def main(out):
             (root / d).mkdir(parents=True, exist_ok=True)
         tiles = "".join(f"[tiles/{z}]\nSize={z}\nType=Scalable\nMinSize={lo}\nMaxSize={z if z < 256 else 1024}\nContext=Applications\n\n"
                         for z, lo in zip(TILE_SIZES, (16, 33, 49, 65, 129)))
-        (root / "index.theme").write_text(INDEX.format(name=title, inherits=inherits, tiles=",".join(f"tiles/{z}" for z in TILE_SIZES)) + tiles)
+        (root / "index.theme").write_text(INDEX.format(name=title, inherits=inherits, tiles=",".join(f"tiles/{z}" for z in TILE_SIZES), scaled=",".join(x[0] for x in SHARP)) + tiles + "".join(
+            f"[{at}]\nSize=22\nScale={k}\nType=Scalable\nMinSize={lo}\nMaxSize={hi}\nContext={c}\n\n" for at, _, k, lo, hi, c in SHARP))
         for names, draw in SYSTEM.items():
             write(root / "apps", names, draw())
         for names, svg in settings.pages().items():
@@ -232,6 +239,9 @@ def main(out):
                 write(root / group, names, svg)
         symbols.write(root, ink, accent)
         link_file_types(root / "mimetypes")
+        for at, d, *_ in SHARP:
+            if not (root / at).is_symlink():
+                (root / at).symlink_to(Path(d).name)
         if name == "AR":
             (root / "tiles").mkdir(exist_ok=True)
         elif not (root / "tiles").is_symlink():
