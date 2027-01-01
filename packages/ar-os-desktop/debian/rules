@@ -5,3 +5,7 @@
 override_dh_auto_install:
 	mkdir -p debian/ar-os-desktop
 	cp -a root/. debian/ar-os-desktop/
+
+# Only who chooses automatic light and dark needs this timer. ar-look switches it on and off.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable ar-look.timer
