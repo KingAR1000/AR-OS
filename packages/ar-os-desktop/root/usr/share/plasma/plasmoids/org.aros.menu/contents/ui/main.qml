@@ -88,8 +88,7 @@ PlasmoidItem {
                 visualParent: arButton
                 PlasmaExtras.MenuItem { text: "About This Computer"; onClicked: shell.start("ar-center --page about") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "System Settings…"; onClicked: shell.start("systemsettings") }
-                PlasmaExtras.MenuItem { text: "AR Center…"; onClicked: shell.start("ar-center") }
+                PlasmaExtras.MenuItem { text: "Settings…"; onClicked: shell.start("ar-center") }
                 PlasmaExtras.MenuItem { text: "Software…"; onClicked: shell.start("plasma-discover") }
                 PlasmaExtras.MenuItem { separator: true }
                 PlasmaExtras.MenuItem { text: "Force Quit a Window…"; onClicked: shell.start("dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.killWindow") }
@@ -122,7 +121,7 @@ PlasmoidItem {
                 visualParent: appButton
                 PlasmaExtras.MenuItem { text: "New Files Window"; onClicked: shell.start("dolphin") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Change Wallpaper…"; onClicked: shell.start("systemsettings kcm_wallpaper") }
+                PlasmaExtras.MenuItem { text: "Change Wallpaper…"; onClicked: shell.start("ar-center --page wallpaper") }
                 PlasmaExtras.MenuItem { text: "Choose Your Look…"; onClicked: shell.start("ar-center --page look") }
             }
         }

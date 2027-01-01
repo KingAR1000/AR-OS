@@ -45,6 +45,6 @@ PlasmoidItem {
         onClicked: root.toggle()
         Keys.onReturnPressed: root.toggle()
         // As large as the app icons beside it, which Plasma draws at fixed sizes.
-        Kirigami.Icon { anchors.centerIn: parent; width: Math.min(parent.width, parent.height, parent.height >= 48 ? 48 : 32); height: width; source: "ar-launchpad"; active: button.containsMouse; roundToIconSize: false }
+        Kirigami.Icon { anchors.centerIn: parent; width: Math.min(parent.width, parent.height >= 64 ? parent.height : parent.height >= 48 ? 48 : 32); height: width; source: "ar-launchpad"; active: button.containsMouse; roundToIconSize: false }
     }
 }

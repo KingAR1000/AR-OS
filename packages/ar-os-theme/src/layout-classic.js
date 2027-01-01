@@ -18,7 +18,7 @@ menu.writeConfig("global", "Alt+F1");
 
 var tasks = bar.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-var pins = ["org.kde.dolphin.desktop", "firefox-esr.desktop", "org.kde.discover.desktop", "systemsettings.desktop"];
+var pins = ["org.kde.dolphin.desktop", "firefox-esr.desktop", "org.kde.discover.desktop", "ar-center.desktop"];
 if (live) { pins.unshift("ar-install.desktop"); }
 tasks.writeConfig("launchers", pins.map(function (p) { return "applications:" + p; }));
 tasks.writeConfig("middleClickAction", "NewInstance");

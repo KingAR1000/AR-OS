@@ -1,0 +1,50 @@
+[
+ {
+  "version": "1.1 Beta",
+  "date": "2027-01",
+  "points": [
+   {
+    "en": "A new look: our own windows, buttons, menus and symbols, in light, dark or glass.",
+    "nl": "Een nieuw uiterlijk: eigen vensters, knoppen, menu's en symbolen, in licht, donker of glas.",
+    "de": "Ein neues Aussehen: eigene Fenster, Knöpfe, Menüs und Symbole, in Hell, Dunkel oder Glas.",
+    "es": "Un nuevo aspecto: ventanas, botones, menús y símbolos propios, en claro, oscuro o cristal.",
+    "fr": "Une nouvelle apparence : fenêtres, boutons, menus et symboles maison, en clair, sombre ou verre."
+   },
+   {
+    "en": "A new Settings app with everything in one place.",
+    "nl": "Een nieuwe Instellingen-app met alles op één plek.",
+    "de": "Eine neue Einstellungen-App mit allem an einem Ort.",
+    "es": "Una nueva app de Ajustes con todo en un solo lugar.",
+    "fr": "Une nouvelle app Réglages, avec tout au même endroit."
+   },
+   {
+    "en": "Quick Look: select a file and press Space.",
+    "nl": "Snelle weergave: kies een bestand en druk op de spatiebalk.",
+    "de": "Schnellansicht: Datei auswählen und Leertaste drücken.",
+    "es": "Vista rápida: elige un archivo y pulsa la barra espaciadora.",
+    "fr": "Aperçu rapide : choisissez un fichier et appuyez sur Espace."
+   },
+   {
+    "en": "Light by day, dark after sunset, if you like.",
+    "nl": "Overdag licht, na zonsondergang donker, als je dat wilt.",
+    "de": "Tags hell, nach Sonnenuntergang dunkel, wenn du möchtest.",
+    "es": "Claro de día y oscuro tras la puesta de sol, si quieres.",
+    "fr": "Clair le jour, sombre après le coucher du soleil, si vous voulez."
+   },
+   {
+    "en": "Check my computer finds missing drivers and writes a report for you.",
+    "nl": "Controleer mijn computer vindt ontbrekende stuurprogramma's en schrijft een rapport voor je.",
+    "de": "„Meinen Computer prüfen“ findet fehlende Treiber und schreibt einen Bericht für dich.",
+    "es": "Comprobar mi equipo encuentra controladores que faltan y te prepara un informe.",
+    "fr": "Vérifier mon ordinateur trouve les pilotes manquants et rédige un rapport pour vous."
+   },
+   {
+    "en": "Dutch, German, Spanish and French, fewer apps you never use, and a smaller download.",
+    "nl": "Nederlands, Duits, Spaans en Frans, minder apps die je nooit gebruikt en een kleinere download.",
+    "de": "Niederländisch, Deutsch, Spanisch und Französisch, weniger überflüssige Apps und ein kleinerer Download.",
+    "es": "Neerlandés, alemán, español y francés, menos apps que nunca usas y una descarga más pequeña.",
+    "fr": "Néerlandais, allemand, espagnol et français, moins d'apps inutiles et un téléchargement plus petit."
+   }
+  ]
+ }
+]

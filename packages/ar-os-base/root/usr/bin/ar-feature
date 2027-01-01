@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Install or remove AR OS extras (Windows apps, gaming, drivers, ...).
 
-The installer, AR Center and the command line all use this one tool, and the
+The installer, Settings and the command line all use this one tool, and the
 definitions in /usr/share/ar-os/features are the only place extras are described.
 """
 import argparse

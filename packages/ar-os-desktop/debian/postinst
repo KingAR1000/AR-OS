@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+case "$1" in configure | triggered) /usr/lib/ar-os/ar-app-names || true ;; esac
+#DEBHELPER#

@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import org.kde.bluezqt as BluezQt
-import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as Notify
 import org.kde.plasma.networkmanagement as PlasmaNM
@@ -20,7 +19,7 @@ Item {
     readonly property color card: Qt.alpha(ink, 0.07)
     readonly property color dim: Qt.alpha(ink, 0.68)
     readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
-    function settings(what) { KCM.KCMLauncher.openSystemSettings(what); leave() }
+    function settings(what) { shell.connectSource("setsid -f ar-center --page " + what + " >/dev/null 2>&1"); leave() }
 
     // --- what the switches act on ---
     PlasmaNM.EnabledConnections { id: radios }
@@ -137,13 +136,13 @@ Item {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 9 }
                     spacing: 5
                     Switch {
-                        text: "Wi-Fi"; symbol: "network-wireless-symbolic"; on: root.wifi; page: "kcm_networkmanagement"
+                        text: "Wi-Fi"; symbol: "network-wireless-symbolic"; on: root.wifi; page: "wifi"
                         enabled: devices.wirelessDeviceAvailable && radios.wirelessHwEnabled && !root.plane
                         state_: !devices.wirelessDeviceAvailable ? (root.wired ? "Using a cable" : "Not available") : !root.wifi ? "Off" : root.wifiName || "Not connected"
                         onClicked: net.enableWireless(!root.wifi)
                     }
                     Switch {
-                        text: "Bluetooth"; symbol: "network-bluetooth-symbolic"; on: root.blue; enabled: root.hasBlue; page: "kcm_bluetooth"
+                        text: "Bluetooth"; symbol: "network-bluetooth-symbolic"; on: root.blue; enabled: root.hasBlue; page: "bluetooth"
                         state_: !root.hasBlue ? "Not available" : !root.blue ? "Off" : BluezQt.Manager.connectedDevices.length === 1 ? BluezQt.Manager.connectedDevices[0].name : BluezQt.Manager.connectedDevices.length > 1 ? BluezQt.Manager.connectedDevices.length + " devices" : "On"
                         onClicked: {
                             const to = !root.blue
@@ -190,10 +189,10 @@ Item {
             implicitHeight: 60
             Switch {
                 anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                text: "Night Light"; symbol: "redshift-status-on-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "kcm_nightlight"
+                text: "Night Light"; symbol: "redshift-status-on-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "screens"
                 enabled: night.available
                 state_: !night.available ? "Not available" : !night.enabled ? "Warmer colours in the evening. Click to set up" : night.inhibited ? "Off" : night.daylight ? "On, starts in the evening" : "On"
-                onClicked: night.enabled ? night.toggleInhibition() : root.settings("kcm_nightlight")
+                onClicked: night.enabled ? night.toggleInhibition() : root.settings("screens")
             }
         }
         Repeater {

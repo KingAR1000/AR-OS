@@ -7,7 +7,7 @@ ar-look style classic | glass
 ar-look accent NAME | #RRGGBB
 ar-look layout ar | classic
 ar-look current [--json]
-ar-look tick                           what the timer runs when auto is on
+ar-look tick                           what runs at login, and every few minutes when auto is on
 """
 import contextlib
 import datetime
@@ -216,8 +216,11 @@ def main(a):
         timer(a[0] == "auto")
         dress(wanted() if a[0] == "auto" else a[0], s["style"], s["accent"])
     elif a == ["tick"]:
-        if s["mode"] == "auto" and wanted() != s["now"]:
-            dress(wanted(), s["style"], s["accent"])
+        # AR OS 1.0 drew windows and controls another way: its users move over at their first login.
+        old = get("org.kde.kdecoration2", "theme", file="kwinrc").startswith("__aurorae__svg__AROS")
+        now = wanted() if s["mode"] == "auto" else s["now"]
+        if old or now != s["now"]:
+            dress(now, s["style"], s["accent"])
     elif a[:1] == ["style"] and a[1:] in (["classic"], ["glass"]):
         if a[1] == "glass" and not s["canGlass"]:
             sys.exit("ar-look: this computer's graphics cannot draw glass")

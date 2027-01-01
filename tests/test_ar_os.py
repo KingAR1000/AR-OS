@@ -450,6 +450,73 @@ class Settings(unittest.TestCase):
 
 
 
+class SettingsApp(unittest.TestCase):
+    HERE = CENTER / "usr/share/ar-os/center"
+
+    @classmethod
+    def setUpClass(cls):
+        """The pages' own logic, without Qt."""
+        import types
+        sys.modules["lang"] = types.SimpleNamespace(tr=lambda t, *a: t, chosen=lambda: "en")
+        sys.path.insert(0, str(cls.HERE))
+        import check
+        import desk
+        import updates
+        cls.check, cls.desk, cls.updates = check, desk, updates
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(cls.HERE))
+        for name in ("lang", "check", "desk", "updates"):
+            sys.modules.pop(name, None)
+
+    def test_report_says_nothing_about_the_person(self):
+        text = """eth0: link up, MAC aa:bb:cc:dd:ee:0f
+            inet 192.168.1.23 gw fe80::1a2b:3c4d:5e6f:7081 and 2001:db8::1
+            opened /home/jansen/secret plan.pdf by jansen on laptop-van-piet
+            wlan0: associated with ssid "Familie Jansen" bssid='x y'
+            usb 1-1: SerialNumber: 4C530001 Serial Number: A77
+            root=UUID=123e4567-e89b-12d3-a456-426614174000 mail piet.jansen@example.org Piet Jansen"""
+        clean = self.check.scrub(text, "jansen", "laptop-van-piet", "Piet Jansen")
+        for secret in ("aa:bb", "192.168", "fe80", "2001:db8", "jansen", "Jansen", "piet", "Piet", "Familie", "4C530001", "A77", "123e4567", "example.org", "x y"):
+            self.assertNotIn(secret, clean)
+        for useful in ("eth0: link up", "associated with", "usb 1-1"):
+            self.assertIn(useful, clean)
+        keep = "AR OS 1.1, Linux 6.12.48+deb13, [8086:9a49] i915, 00:1f.3, at 12:30:55"
+        self.assertEqual(self.check.scrub(keep, "aros", "aros", ""), keep)
+
+    def test_missing_firmware_is_found(self):
+        log = "iwlwifi 0000:00:14.3: Direct firmware load for iwlwifi-so-a0-89.ucode failed with error -2\nr8169: firmware: failed to load rtl_nic/rtl8168h-2.fw (-2)"
+        self.assertEqual(self.check.missing_firmware(log), ["iwlwifi-so-a0-89.ucode", "rtl_nic/rtl8168h-2.fw"])
+
+    def test_update_history(self):
+        rows = self.updates.history("Start-Date: 2027-01-02  10:11:12\nUpgrade: firefox-esr:amd64 (1, 2), libc6:amd64 (1, 2)\nEnd-Date: x\n\n"
+                                    "Start-Date: 2027-01-03  09:00:00\nInstall: foo:amd64 (1)\n\nStart-Date: 2027-01-04  09:00:00\nUpgrade: linux-image-amd64:amd64 (1, 2)\n")
+        self.assertEqual(rows, [("2027-01-04T09:00:00", ["linux-image-amd64"]), ("2027-01-02T10:11:12", ["firefox-esr", "libc6"])])
+        self.assertEqual(self.updates.friendly(rows[1][1]), ["Firefox"])
+
+    def test_screen_commands(self):
+        mode = lambda i, w, h, r: {"id": i, "size": {"width": w, "height": h}, "refreshRate": r}        # noqa: E731
+        o = {"name": "eDP-1", "currentModeId": "1", "modes": [mode("1", 2560, 1600, 60), mode("2", 2560, 1600, 165), mode("3", 1920, 1200, 60)]}
+        self.assertEqual(self.desk.screen_args(o, "size", "1920 × 1200"), ["output.eDP-1.mode.3"])
+        self.assertEqual(self.desk.screen_args(o, "rate", 165), ["output.eDP-1.mode.2"])
+        self.assertEqual(self.desk.screen_args(o, "scale", 150), ["output.eDP-1.scale.1.5"])
+        self.assertEqual(self.desk.screen_args(o, "turn", 8), ["output.eDP-1.rotation.right"])
+
+    def test_every_page_in_the_sidebar_exists(self):
+        main = (self.HERE / "Main.qml").read_text()
+        pages = [p for p in re.findall(r'{ id: "(\w*)"', main) if p] + ["welcome"]
+        self.assertEqual(sorted(pages), sorted(p.stem for p in (self.HERE / "pages").glob("*.qml")))
+        text = main + "".join(p.read_text() for p in (self.HERE / "pages").glob("*.qml"))
+        for name in re.findall(r'center\.act\("([\w.]+)"', text):
+            self.assertIn(name, self.desk.ACTIONS)
+        backend = (self.HERE / "backend.py").read_text()
+        for name in re.findall(r'center\.open\("([\w-]+)"', text):
+            self.assertIn(f'"{name}": [', backend)
+        for name in re.findall(r'page\.app\.page = "(\w+)"', text):
+            self.assertIn(name, pages)
+
+
 class Image(unittest.TestCase):
     LISTS = ROOT / "iso/config/package-lists"
 

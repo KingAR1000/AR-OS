@@ -1,11 +1,42 @@
 [Desktop Entry]
 Type=Application
-Name=AR Center
+Name=Settings
+Name[nl]=Instellingen
+Name[de]=Einstellungen
+Name[es]=Ajustes
+Name[fr]=Réglages
 GenericName=Set up and look after AR OS
-Comment=Looks, extras, performance and protection in one place
+Comment=Wi-Fi, sound, looks, updates, extras and everything else in one place
+Comment[nl]=Wifi, geluid, uiterlijk, updates, extra's en al het andere op één plek
+Comment[de]=WLAN, Ton, Aussehen, Updates, Extras und alles andere an einem Ort
+Comment[es]=Wifi, sonido, aspecto, actualizaciones, extras y todo lo demás en un solo lugar
+Comment[fr]=Wi-Fi, son, apparence, mises à jour, extras et tout le reste au même endroit
 Exec=ar-center
-Icon=ar-center
+Icon=preferences-system
 Categories=Qt;KDE;System;Settings;
-Keywords=welcome;extras;games;windows;driver;performance;firewall;layout;theme;
+Keywords=settings;welcome;extras;games;windows;driver;performance;firewall;layout;theme;wifi;bluetooth;sound;display;update;dark;wallpaper;dock;keyboard;mouse;battery;instellingen;einstellungen;ajustes;réglages;
 StartupNotify=true
 StartupWMClass=ar-center
+Actions=updates;check;look;
+
+[Desktop Action updates]
+Name=Updates
+Name[es]=Actualizaciones
+Name[fr]=Mises à jour
+Exec=ar-center --page updates
+
+[Desktop Action check]
+Name=Check my computer
+Name[nl]=Controleer mijn computer
+Name[de]=Meinen Computer prüfen
+Name[es]=Comprobar mi equipo
+Name[fr]=Vérifier mon ordinateur
+Exec=ar-center --page check
+
+[Desktop Action look]
+Name=Appearance
+Name[nl]=Uiterlijk
+Name[de]=Aussehen
+Name[es]=Aspecto
+Name[fr]=Apparence
+Exec=ar-center --page look

@@ -1,0 +1,11 @@
+{
+  "id": "office",
+  "name": "Office",
+  "summary": "LibreOffice: write, calculate and present. Opens Word, Excel and PowerPoint files.",
+  "icon": "ar-office",
+  "free": true,
+  "default": false,
+  "download_mb": 190,
+  "packages": ["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-kf6", "libreoffice-style-breeze"],
+  "actions": []
+}

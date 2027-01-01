@@ -7,7 +7,7 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/ar-os/updates"
 mkdir -p "${state%/*}"
 
 ask() { # title, text, button; true when the button was pressed
-  [ "$(timeout 1h notify-send -a Discover -i plasmadiscover -A "go=$3" "$1" "$2")" = go ]
+  [ "$(timeout 1h notify-send -a Settings -i ar-page-update -A "go=$3" "$1" "$2")" = go ]
 }
 
 if [ -e /run/reboot-required ] && [ ! -e "$XDG_RUNTIME_DIR/ar-restart-noticed" ]; then
@@ -25,5 +25,5 @@ count=$((debs + flatpaks))
 [ -z "$(find "$state" -mtime -3)" ] || exit 0
 : >"$state"
 [ "$count" = 1 ] && text="1 app or component can be updated." || text="$count apps and components can be updated."
-ask "Updates available" "$text" "Show updates" && exec systemd-run --user --collect -q plasma-discover --mode update
+ask "Updates available" "$text" "Show updates" && exec systemd-run --user --collect -q ar-center --page updates
 exit 0

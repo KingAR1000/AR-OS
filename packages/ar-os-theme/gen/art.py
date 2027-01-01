@@ -465,7 +465,14 @@ def firewall():
     return tile(SNOW, lift(rr(26, 37, 76, 64, 5), "#F1E3DA") + o)
 
 
+def office():
+    back = rot(lift(rr(34, 34, 44, 56, 5), lin("#FFC27A", "#F2872B")), -13, 56, 62) + rot(lift(rr(50, 34, 44, 56, 5), lin("#7FDB9B", "#2FA65A")), 13, 72, 62)
+    page = lift(rr(40, 33, 48, 64, 5), lin("#FFFFFF", "#EEF4FC")) + s("M49 46H79M49 55H79M49 64H67", 4, "#8FA6C6") + "".join(f(rr(x, 90 - h, 7, h, 2), c) for x, h, c in ((49, 10, "#3B8CF0"), (60, 16, "#2FA65A"), (71, 21, "#F2872B")))
+    return tile(("#6FB4FF", "#2268DC"), back + page)
+
+
 SYSTEM = {
+    "ar-office libreoffice-startcenter": office,
     "ar-os-logo ar-center distributor-logo": logo,
     "org.kde.dolphin system-file-manager dolphin file-manager": files,
     "preferences-system systemsettings preferences-desktop org.kde.systemsettings": settings,

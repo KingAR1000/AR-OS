@@ -1,0 +1,60 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Update everything now: AR OS, Debian and the apps from Flathub. The Updates page in Settings runs this.
+
+Nothing is removed: an update that would take an installed app away is left for the person to decide.
+"""
+import fcntl
+import importlib.machinery
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def feature():
+    loader = importlib.machinery.SourceFileLoader("ar_feature", "/usr/bin/ar-feature")
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(mod)
+    return mod
+
+
+def main():
+    if os.geteuid():
+        sys.exit("Run this as root: pkexec ar-update")
+    os.umask(0o022)
+    f = feature()
+    rep = f.Reporter("--json" in sys.argv[1:])
+    Path("/var/lib/ar-os").mkdir(parents=True, exist_ok=True)
+    lock = open("/var/lib/ar-os/lock", "w")
+    rep.emit("status", text="Looking for updates")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+    failed = ""
+    try:
+        f.apt(["update"], rep, 0, 10)
+        plan = subprocess.run(["apt-get", "-s", "-q", "upgrade", "--with-new-pkgs"], capture_output=True, text=True, env=env).stdout
+        if re.search(r"^Inst ", plan, re.M):
+            f.apt(["upgrade", "--with-new-pkgs"], rep, 10, 70)
+            f.apt(["clean"], rep, 80, 0)
+        Path("/var/lib/apt/periodic").mkdir(exist_ok=True)
+        Path("/var/lib/apt/periodic/update-success-stamp").touch()
+    except RuntimeError as e:
+        failed = str(e)
+    if os.path.exists("/usr/bin/flatpak"):
+        rep.emit("progress", percent=82, text="Apps from Flathub")
+        r = subprocess.run(["flatpak", "update", "--system", "--noninteractive", "-y"], capture_output=True, text=True, env={**env, "HOME": "/root"})
+        if r.returncode and not failed:
+            failed = "The apps from Flathub could not be updated. Are you online?"
+    if failed:
+        rep.emit("error", text=failed)
+        return 1
+    rep.emit("progress", percent=100, text="Done")
+    rep.emit("finished", ok=True, text="Everything is up to date")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

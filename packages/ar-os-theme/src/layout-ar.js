@@ -60,7 +60,7 @@ pad.writeConfig("global", "Alt+F1");
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 var pins = ["org.kde.dolphin.desktop", "firefox-esr.desktop", "org.kde.discover.desktop",
-            "org.kde.gwenview.desktop", "org.kde.elisa.desktop", "ar-center.desktop", "systemsettings.desktop"];
+            "org.kde.gwenview.desktop", "ar-center.desktop"];
 if (live) { pins.unshift("ar-install.desktop"); }
 tasks.writeConfig("launchers", pins.map(function (p) { return "applications:" + p; }));
 tasks.writeConfig("iconSpacing", 1);

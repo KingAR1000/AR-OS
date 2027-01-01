@@ -5,3 +5,5 @@
 if grep -qs '^LIGHT=1' /run/ar-os/tier; then
   export KWIN_COMPOSE=Q QT_QUICK_BACKEND=software
 fi
+# Plain names for the apps of AR OS, made by ar-app-names
+export XDG_DATA_DIRS="/var/lib/ar-os/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"

@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Give the apps that come with AR OS plain names: Files, Photos, Calculator.
+
+The packages stay untouched. Copies of their menu entries with another name go to a folder that the
+desktop reads first. dpkg runs this again whenever an entry changes.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(os.environ.get("AR_ROOT", "/"))
+APPS, OUT = ROOT / "usr/share/applications", ROOT / "var/lib/ar-os/xdg/applications"
+TABLE = ROOT / "usr/share/ar-os/app-names.json"
+
+
+def rename(text, names):
+    """The same entry with our name; languages we do not speak get the app's own word for what it is."""
+    head, sep, rest = text.partition("\n[")                 # actions below keep their names
+    generic = dict(re.findall(r"^GenericName\[([^\]]+)\]=(.+)$", head, re.M))
+    lines = [ln for ln in head.splitlines() if not re.match(r"Name(\[[^\]]+\])?=", ln)]
+    own = [f"Name={names['en']}"] + [f"Name[{k}]={v}" for k, v in names.items() if k != "en"]
+    own += [f"Name[{k}]={v}" for k, v in generic.items() if k.split("_")[0].split("@")[0] not in names]
+    at = next((i for i, ln in enumerate(lines) if ln.strip() == "[Desktop Entry]"), 0) + 1
+    return "\n".join(lines[:at] + own + lines[at:]) + "\n" + (sep.lstrip("\n") + rest if sep else "")
+
+
+def hide(text):
+    return re.sub(r"^NoDisplay=.*\n", "", text, flags=re.M).replace("[Desktop Entry]\n", "[Desktop Entry]\nNoDisplay=true\n", 1)
+
+
+def main():
+    table = json.loads(TABLE.read_text())
+    want = {}
+    for name, words in table["names"].items():
+        p = APPS / f"{name}.desktop"
+        if p.exists():
+            want[p.name] = rename(p.read_text(), words)
+    hidden = list(table["hide"])
+    if (APPS / "org.kde.kwrite.desktop").exists():
+        hidden += [app for app, file in table["hideUnless"].items() if not (ROOT / file).exists()]
+    for name in hidden:
+        p = APPS / f"{name}.desktop"
+        if p.exists():
+            want[p.name] = hide(p.read_text())
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.desktop"):
+        if old.name not in want:
+            old.unlink()
+    for name, text in want.items():
+        p = OUT / name
+        if not p.exists() or p.read_text() != text:
+            p.write_text(text)
+            p.chmod(0o644)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

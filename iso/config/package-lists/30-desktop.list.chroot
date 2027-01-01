@@ -40,7 +40,6 @@ plasma-pa
 plasma-firewall
 plasma-disks
 plasma-thunderbolt
-plasma-vault
 plasma-browser-integration
 plasma-systemmonitor
 plasma-discover
@@ -50,10 +49,8 @@ packagekit
 bluedevil
 powerdevil
 kscreen
-kinfocenter
 print-manager
 polkit-kde-agent-1
-kwalletmanager
 libpam-kwallet5
 xdg-desktop-portal
 xdg-desktop-portal-kde

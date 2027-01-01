@@ -3,23 +3,14 @@ firefox-esr
 webext-ublock-origin-firefox
 konsole
 kate
+kwrite
 kcalc
 gwenview
 okular
-elisa
 haruna
 kde-spectacle
 ark
-skanpage
-kamoso
 partitionmanager
-kcharselect
-filelight
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-libreoffice-kf6
-libreoffice-style-breeze
 # --- Codecs (all from Debian main) ------------------------------------------
 ffmpeg
 gstreamer1.0-libav

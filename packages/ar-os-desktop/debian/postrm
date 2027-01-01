@@ -7,4 +7,5 @@ if [ "$1" = remove ] || [ "$1" = abort-install ]; then
     [ ! -e $f.kde ] || mv $f.kde $f
   fi
 fi
+if [ "$1" = purge ]; then rm -rf /var/lib/ar-os/xdg; fi
 #DEBHELPER#

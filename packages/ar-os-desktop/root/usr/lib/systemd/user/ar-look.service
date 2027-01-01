@@ -1,7 +1,9 @@
 [Unit]
-Description=Switch between light and dark with the sun
-ConditionEnvironment=XDG_CURRENT_DESKTOP=KDE
+Description=Light or dark by the sun, and the look of this version of AR OS
+After=plasma-plasmashell.service
 
 [Service]
 Type=oneshot
+# Most people need neither, and then this costs no more than two searches.
+ExecCondition=/bin/sh -c 'cd "$${XDG_CONFIG_HOME:-$$HOME/.config}" && { grep -qs "^Mode=auto" ar-osrc || grep -qs "__aurorae__svg__AROS" kwinrc kdedefaults/kwinrc; }'
 ExecStart=/usr/bin/ar-look tick

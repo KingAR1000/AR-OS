@@ -110,6 +110,23 @@ def surface(r, opacity, margin, thick=None, sh=(26, .34), line=.13):
     return SVG.format(w=640, h=440, body=body)
 
 
+def clock():
+    """The face of the clock widget: white or dark, twelve numbers, and an orange second hand."""
+    numbers, ticks = "", ""
+    for i in range(60):
+        a = math.radians(i * 6)
+        x, y, hour = math.sin(a), -math.cos(a), i % 5 == 0
+        ticks += f'<path d="M{100 + 91 * x:.2f} {100 + 91 * y:.2f}L{100 + 86 * x:.2f} {100 + 86 * y:.2f}" stroke="currentColor" stroke-width="{1.8 if hour else 1}" opacity="{.75 if hour else .3}" stroke-linecap="round"/>'
+        if hour:
+            numbers += f'<text x="{100 + 72 * x:.2f}" y="{100 + 72 * y + 6.3:.2f}" font-family="Inter" font-weight="600" font-size="17.500" text-anchor="middle" fill="currentColor">{i // 5 or 12}</text>'
+    face = (f'<g id="ClockFace"><circle cx="100" cy="100" r="99" {BG}/><circle cx="100" cy="100" r="98.500" fill="none" stroke="#000" stroke-opacity=".10"/>'
+            f'<g class="ColorScheme-Text">{ticks}{numbers}</g></g>')
+    # A hand hangs down from the middle of its upper end, which is the point it turns around.
+    hand = lambda n, x, w, h, paint: f'<rect id="{n}" x="{x}" y="0" width="{w}" height="{h}" rx="{w / 2}" {paint}/>'           # noqa: E731
+    return SVG.format(w=300, h=200, body=STYLE + face + hand("HourHand", 210, 7, 50, FG) + hand("MinuteHand", 225, 5, 78, FG) + hand("SecondHand", 240, 2, 84, 'fill="#FF8A00"')
+                      + f'<circle id="HandCenterScrew" cx="260" cy="10" r="4.500" fill="#FF8A00"/>')
+
+
 def tasks():
     """Dock indicators: a dot below open apps, stronger for the active one, as on a Mac."""
     k, mid, body = 14, 20, STYLE + '<rect id="hint-stretch-borders" x="380" y="0" width="4" height="4" fill="#f0f"/>'
@@ -145,6 +162,7 @@ def plasma_theme(out):
         files["widgets/background.svg"] = surface(RADIUS_POPUP, .60 if glass else .90, 12, sh=(20, .28))
         files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .40 if glass else .55, 12, sh=(16, .20))
         files["widgets/tasks.svg"] = tasks()
+        files["widgets/clock.svg"] = clock()
         for twin in ("", "-dark"):
             name = "aros" + ("-glass" if glass else "") + twin
             d = out / "plasma/desktoptheme" / name

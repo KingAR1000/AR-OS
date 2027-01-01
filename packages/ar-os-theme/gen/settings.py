@@ -52,6 +52,17 @@ pen = f("M88 30q10 6 6 14L62 86 46 94 49 76 80 33q4-5 8-3Z", W)
 loops = "".join(f"M{x - 9} {y}a9 9 0 1 1 18 0a9 9 0 1 1-18 0Z" for x in (45, 83) for y in (45, 83))
 command = s(loops + "M54 45V83M74 45V83M45 54H83M45 74H83", 6.500, W)
 
+# Pages of AR OS's own Settings app
+dockbar = s(rr(28, 38, 72, 54, 8), 6.500, W) + f(rr(40, 74, 48, 11, 4), W)
+gauge = s("M36 84A32 32 0 1 1 92 84", 8.500, W) + s("M64 68L80 50", 8, W) + f(ci(64, 68, 7), W)
+refresh = s("M92 50A31 31 0 1 0 95 68M94 32V51H75", 8.500, W)
+bulb = f("M64 27a24 24 0 0 1 14 43.500q-3 3-3 7.500H53q0-4.500-3-7.500A24 24 0 0 1 64 27Z", W) + f(rr(53, 82, 22, 6, 3) + rr(56, 91, 16, 6, 3), W)
+info = s("M64 61V90", 11, W) + f(ci(64, 41, 7.500), W)
+bag = f("M36 50H92L96 92Q96 98 90 98H38Q32 98 32 92Z", W) + s("M50 56V46a14 14 0 0 1 28 0V56", 6.500, W) + s("M64 62V86M52 74H76", 6, "#1E7BF0")
+figure = f(ci(64, 37, 8.500), W) + s("M38 53Q64 60 90 53M64 57V70M64 70L53 96M64 70L75 96", 8.500, W)
+half = s(ci(64, 64, 29), 7, W) + f("M64 35A29 29 0 0 1 64 93Z", W)
+camera = f("M34 44H48L54 36H74L80 44H94Q100 44 100 50V86Q100 92 94 92H34Q28 92 28 86V50Q28 44 34 44Z", W) + s(ci(64, 67, 13), 6, "#7B818C")
+
 
 def pages():
     """Icon names of the pages, with the sign that belongs to each.
@@ -98,5 +109,15 @@ def pages():
         "preferences-desktop-feedback": (GREEN, heart),
         "preferences-desktop-filetype-association": (SKY, papers),
         "xorg": (INK, windows),
+        "ar-page-look": (INK, half),
+        "ar-page-dock": (INK, dockbar),
+        "ar-page-speed": (TEAL, gauge),
+        "ar-page-update": (GRAY, refresh),
+        "ar-page-tips": (ORANGE, bulb),
+        "ar-page-about": (GRAY, info),
+        "ar-page-extras": (BLUE, bag),
+        "ar-page-access": (BLUE, figure),
+        "ar-page-check": (GREEN, heart),
+        "ar-page-camera": (GRAY, camera),
     }
     return {names: tile(colours, sign) for names, (colours, sign) in table.items()}

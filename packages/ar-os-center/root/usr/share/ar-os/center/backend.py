@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Backend of AR Center: reads system state, and runs the ar-* tools for changes.
+"""Backend of Settings: reads system state, and runs the ar-* tools for changes.
 
 The app itself never runs as root. Privileged work goes through pkexec to the small
 tools in ar-os-base, which validate their own arguments.
@@ -9,23 +9,30 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-from PySide6.QtCore import Property, QObject, QProcess, QProcessEnvironment, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QProcessEnvironment, QRunnable, QThreadPool, Signal, Slot
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlPropertyMap
+
+import check
+import desk
+import updates  # noqa: F401  (fills desk.STATES)
+from lang import tr
 
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ar-os"
 # Everything the interface may open, by name. Nothing else can be launched.
 OPEN = {
-    "software": ["plasma-discover"], "updates": ["plasma-discover", "--mode", "update"],
-    "settings": ["systemsettings"], "firewall": ["systemsettings", "kcm_firewall"],
-    "effects": ["systemsettings", "kcm_kwin_effects"], "wallpaper": ["systemsettings", "kcm_wallpaper"],
-    "accessibility": ["systemsettings", "kcm_access"], "phone": ["kdeconnect-app"],
-    "backup": ["timeshift-launcher"], "monitor": ["plasma-systemmonitor"], "info": ["kinfocenter"],
+    "software": ["plasma-discover"], "updates": ["plasma-discover", "--mode", "update"], "advanced": ["systemsettings"],
+    "phone": ["kdeconnect-app"], "backup": ["timeshift-launcher"], "monitor": ["plasma-systemmonitor"], "pair": ["bluedevil-wizard"],
+    "portal": ["xdg-open", "http://networkcheck.kde.org"], "cleanup": ["xdg-open", str(Path.home())], "disks": ["partitionmanager"],
+    "testsound": ["pw-play", "/usr/share/sounds/ocean/stereo/completion-success.oga"],
     "source": ["xdg-open", "https://github.com/KingAR1000/AR-OS"],
     "help": ["xdg-open", "https://github.com/KingAR1000/AR-OS/issues"],
+    "issue": ["xdg-open", "https://github.com/KingAR1000/AR-OS/issues/new"],
     "maker": ["xdg-open", "https://kingar1000.xyz"], "website": ["xdg-open", "https://os.kingar1000.xyz"],
     "credits": ["xdg-open", "/usr/share/doc/ar-os-center/CREDITS.md"],
-    "windows-folder": ["xdg-open", str(Path.home() / "Downloads")],
 }
 
 
@@ -59,7 +66,24 @@ def root_encrypted():
         return False
 
 
+class Job(QRunnable):
+    def __init__(self, work, then):
+        super().__init__()
+        self.work, self.then = work, then
+
+    def run(self):
+        try:
+            value = self.work()
+        except Exception as e:                       # one broken page must not take the others with it
+            print(f"{type(e).__name__}: {e}", file=sys.stderr)
+            value = None
+        self.then(value)
+
+
 class Center(QObject):
+    _loaded = Signal(str, object)
+    _acted = Signal(str, str, object)
+    reportReady = Signal(str)
     changed = Signal()
     featuresChanged = Signal()
     busyChanged = Signal()
@@ -69,7 +93,16 @@ class Center(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._features, self._busy, self._job, self._buf, self._last = [], "", None, b"", ""
-        self._sys, self._sec, self._look = {}, {}, {}
+        self._sys, self._sec = {}, {}
+        self._data = QQmlPropertyMap(self)
+        for name in desk.STATES:
+            self._data.insert(name, {})
+        self._pool, self._loading, self._again = QThreadPool(self), set(), set()
+        self._pool.setMaxThreadCount(3)
+        self._changes = QThreadPool(self)             # one change after the other, in the order they were made
+        self._changes.setMaxThreadCount(1)
+        self._loaded.connect(self._store)
+        self._acted.connect(self._after)
         self.refresh()
 
     # --- state ---------------------------------------------------------------
@@ -82,7 +115,7 @@ class Center(QObject):
             "os": osr.get("PRETTY_NAME", "AR OS"), "kernel": os.uname().release,
             "cpu": re.sub(r"\((R|TM)\)|CPU|@.*", "", cpu[1]).strip() if cpu else "Unknown",
             "ram": f"{round(int(tier.get('RAM_MB', 0) or 0) / 1024) or round(os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE') / 2**30)} GB",
-            "disk": f"{disk.free / 1e9:.0f} GB free of {disk.total / 1e9:.0f} GB",
+            "disk": tr("%1 GB free of %2 GB", f"{disk.free / 1e9:.0f}", f"{disk.total / 1e9:.0f}"),
             "tier": tier.get("TIER", "balanced"), "chosen": keyvals(read("/etc/ar-os/tune.conf")).get("TIER", "auto"),
             "live": os.path.isdir("/run/live/medium")}
         self._sec = {
@@ -91,11 +124,6 @@ class Center(QObject):
             "updates": os.path.exists("/etc/apt/apt.conf.d/52ar-os-updates") and os.path.exists("/usr/bin/unattended-upgrade"),
             "secureboot": secure_boot(), "encrypted": root_encrypted(),
             "phone": os.path.exists("/var/lib/ar-os/phone")}
-        try:
-            look = subprocess.run(["ar-look", "current"], capture_output=True, text=True, timeout=5).stdout.split()
-        except (OSError, subprocess.SubprocessError):
-            look = []
-        self._look = {"mode": look[0] if look else "light", "layout": look[1] if len(look) > 1 else "ar"}
         self.changed.emit()
         self._load_features()
 
@@ -115,7 +143,7 @@ class Center(QObject):
 
     system = Property("QVariantMap", lambda s: s._sys, notify=changed)
     security = Property("QVariantMap", lambda s: s._sec, notify=changed)
-    look = Property("QVariantMap", lambda s: s._look, notify=changed)
+    data = Property(QObject, lambda s: s._data, constant=True)
     features = Property("QVariantList", lambda s: s._features, notify=featuresChanged)
     busy = Property(str, lambda s: s._busy, notify=busyChanged)
 
@@ -140,16 +168,16 @@ class Center(QObject):
             out()
             msg = self._last
             if code in (126, 127) and argv[0] == "pkexec":
-                msg = "Cancelled. Nothing was changed."
+                msg = tr("Cancelled. Nothing was changed.")
             self._busy, self._job = "", None
             self.busyChanged.emit()
-            self.finished.emit(code == 0, msg or ("Done" if code == 0 else "Something went wrong. Nothing else was changed."))
+            self.finished.emit(code == 0, msg or (tr("Done") if code == 0 else tr("Something went wrong. Nothing else was changed.")))
             self.refresh()
             p.deleteLater()
 
         def failed(err):
             if err == QProcess.ProcessError.FailedToStart:
-                self._last = f"{argv[0]} is not installed"
+                self._last = tr("%1 is not installed", argv[0])
                 done(1, None)
         p.readyReadStandardOutput.connect(out)
         p.finished.connect(done)
@@ -162,13 +190,13 @@ class Center(QObject):
         except ValueError:
             return
         if ev["type"] == "progress":
-            self.progress.emit(ev["percent"], ev["text"])
+            self.progress.emit(ev["percent"], tr(ev["text"]))
         elif ev["type"] in ("feature", "status"):
-            self.progress.emit(-1, ev["text"])
+            self.progress.emit(-1, tr(ev["text"]))
         elif ev["type"] in ("error", "warning"):
-            self._last = ev["text"]
+            self._last = tr(ev["text"])
         elif ev["type"] == "finished" and not self._last:
-            self._last = ev["text"]
+            self._last = tr(ev["text"])
 
     @Slot(str, bool)
     def setFeature(self, fid, on):
@@ -184,15 +212,61 @@ class Center(QObject):
     def setPhone(self, on):
         self._run("phone", ["pkexec", "/usr/bin/ar-firewall-phone", "on" if on else "off"])
 
+    # --- pages: read and change in the background ---------------------------------
     @Slot(str)
-    def setMode(self, mode):
-        if mode in ("light", "dark"):
-            self._run("look", ["ar-look", mode])
+    def load(self, name):
+        if name not in desk.STATES:
+            return
+        if name in self._loading:
+            self._again.add(name)                     # it may have read the old value already
+            return
+        self._loading.add(name)
+        self._pool.start(Job(desk.STATES[name], lambda v, n=name: self._loaded.emit(n, v)))
+
+    def _store(self, name, value):
+        self._loading.discard(name)
+        if name in self._again:
+            self._again.discard(name)
+            self.load(name)
+            return
+        if value is not None and value != self._data.value(name):
+            self._data.insert(name, value)
+
+    @Slot(str, "QVariantList")
+    def act(self, name, args):
+        if name not in desk.ACTIONS:
+            return
+        work, after = desk.ACTIONS[name]
+        self._changes.start(Job(lambda: work(*args), lambda v, n=name, a=after: self._acted.emit(n, a, v)))
+
+    def _after(self, _name, after, value):
+        if value is False:
+            self.finished.emit(False, tr("That did not work. Nothing was changed."))
+        if after:
+            self.load(after)
+
+    @Slot()
+    def updateNow(self):
+        self._run("update", ["pkexec", "/usr/bin/ar-update", "--json"], self._feature_line)
+
+    @Slot()
+    def restart(self):
+        QProcess.startDetached("busctl", ["--user", "call", "org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", "promptReboot"])
+
+    @Slot()
+    def makeReport(self):
+        rows = (self._data.value("check") or {}).get("rows", [])
+        self._pool.start(Job(lambda: check.report(rows), lambda v: self.reportReady.emit(v or "")))
 
     @Slot(str)
-    def setLayout(self, layout):
-        if layout in ("ar", "classic"):
-            self._run("look", ["ar-look", "layout", layout])
+    def copy(self, text):
+        QGuiApplication.clipboard().setText(text)
+
+    @Slot(str)
+    def kcm(self, name):
+        """A page of KDE's own settings, in a window of its own."""
+        if re.fullmatch(r"kcm_[a-z]+", name):
+            QProcess.startDetached("kcmshell6", [name])
 
     @Slot(str)
     def open(self, name):

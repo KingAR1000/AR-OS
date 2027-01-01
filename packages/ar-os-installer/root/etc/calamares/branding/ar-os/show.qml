@@ -12,9 +12,9 @@ Item {
     readonly property var slides: [
         { icon: "logo.png", title: "Make yourself at home", text: "The dock at the bottom holds your apps. Press the Windows key and Space to find anything else." },
         { icon: "ar-windows-apps.png", title: "Bring your Windows apps", text: "With Windows app support installed, double-click an .exe file and AR OS offers to run it." },
-        { icon: "plasmadiscover.png", title: "Thousands of apps, one place", text: "Discover installs and updates everything. And a .deb file from a website opens with a double click." },
-        { icon: "timeshift.png", title: "Go back in time", text: "Switch on system snapshots in AR Center, and a bad update is undone in minutes." },
-        { icon: "ar-os-logo.png", title: "Everything in AR Center", text: "Looks, extras, performance and protection. It opens by itself the first time you log in." }
+        { icon: "plasmadiscover.png", title: "Thousands of apps, one place", text: "Software installs and updates everything. And a .deb file from a website opens with a double click." },
+        { icon: "timeshift.png", title: "Go back in time", text: "Switch on backups in Settings, and a bad update is undone in minutes." },
+        { icon: "ar-os-logo.png", title: "Everything in Settings", text: "Looks, extras, performance and protection. It opens by itself the first time you log in." }
     ]
     Timer { interval: 7000; running: show.activatedInCalamares; repeat: true; onTriggered: fade.restart() }
     SequentialAnimation {
