@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Plasma decides which sides of a floating panel get a shadow before it knows where the panel is, and then never looks
+# again, so the dock has no shadow below. Setting its height to what it already is makes it look once more.
+shell() { dbus-send --session --print-reply=literal --reply-timeout=20000 --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "string:$1"; }
+tries=0
+until shell 'print(panels().length)' 2>/dev/null | grep -q '[1-9]'; do
+  tries=$((tries + 1)); [ $tries -lt 20 ] || exit 0
+  sleep 2
+done
+for pause in 5 25; do       # the second time is for slow computers
+  sleep $pause
+  shell 'panels().forEach(function (p) { if (p.floating) { var h = p.height; p.height = h + 2; p.height = h; } });' >/dev/null
+done
