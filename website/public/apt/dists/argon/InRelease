@@ -4,26 +4,26 @@ Hash: SHA512
 Architectures: amd64
 Codename: argon
 Components: main
-Date: Fri, 01 Jan 2027 16:24:04 +0000
+Date: Fri, 01 Jan 2027 16:40:47 +0000
 Label: AR OS
 Origin: AR OS
 Suite: argon
 MD5Sum:
- 5887d07c52d93abe2cb38c0b900db80d             6408 main/binary-amd64/Packages
- a2f6aee4caa039df79e8f23834e18cd1             2776 main/binary-amd64/Packages.gz
+ 2981f77b983b3e1e2fd6707d6c55a5b4             6408 main/binary-amd64/Packages
+ 6199b3a7ab5fc5a6f770f318a6fd71ce             2781 main/binary-amd64/Packages.gz
 SHA1:
- 4c90a50657c6d334b2f72a43084ca0fb3429391c             6408 main/binary-amd64/Packages
- cc5b1ac55a762792a6f061bdd11de2005ffd8160             2776 main/binary-amd64/Packages.gz
+ a080693e188767d2da0a9a63fe1e7041a5d30a38             6408 main/binary-amd64/Packages
+ 0843d2ad7a2e818d42b6db5795af9319ae2ffb81             2781 main/binary-amd64/Packages.gz
 SHA256:
- a944d241aef23e3d9fcbc4991a1d623d458ebb0601387df91aa0a7635a65589a             6408 main/binary-amd64/Packages
- 214feba452014e516694e907de7aa0b32d63b0734e7875004d7e4774855a448b             2776 main/binary-amd64/Packages.gz
+ e749b0d2657b791cff9b4414467bf6de5de2293beaf7735cc49d4d95e1bc6813             6408 main/binary-amd64/Packages
+ b1740b1dc5864a7757aab5aa3460b29ec0d7e29d0b6fbdd88623447f90e3e720             2781 main/binary-amd64/Packages.gz
 SHA512:
- 6275d0c59244a4c7a4762738b316f48ee9a0d18d22c4418baa6c1ab63846a0f6bc1af63838cbfa7a3308f378b5ecdad78e138b4ac7f90251fe6e48cf831df0f9             6408 main/binary-amd64/Packages
- d225334a21f480b9163fdf7fd46b304142401fcf0bc74d52edf40c8b3a5a78b90ff5cf0267604bf7b3b059b451dbd4e663134f0b91847ab35facb2e78a3b3bea             2776 main/binary-amd64/Packages.gz
+ a0652f8099a987c1ea90a261918c3ef237f9834f033c3760095696ff507395800c6a8ceea06803ab59fc3491022fda092ff04c91738978613e565a99c62cce18             6408 main/binary-amd64/Packages
+ 7e6ad2b897106c6fa6171b1d7703efbfe38d7d2f9a4a91af80344953d0996ec77d0b4cee12ad48c85e3981184f08f920699f0a3b88f487ed0b07efc5244eef97             2781 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQROcYTdmX3h+SkJSYFmGncYN/NCKQUCazfTJAAKCRBmGncYN/NC
-Kfn8AQCMV6xkd82yZYWkhvdvGKaJYwije9BxQbb94l7YMddqdQD9GWGZKg1gNbM4
-5Auc7rdHfjLTv3UGW+BUoBFlmrhNfAw=
-=fn/l
+iHUEARYKAB0WIQROcYTdmX3h+SkJSYFmGncYN/NCKQUCazfXDwAKCRBmGncYN/NC
+Kb8WAQDGbOCrb/50PNyqz/Pr1SkUB4DFEnBvVyitajBM8CbGHAD/Yz5w3+EXhD5A
+zYexXmAK01Pgv73CbP7ecB0wig5VVwM=
+=R/Xm
 -----END PGP SIGNATURE-----
