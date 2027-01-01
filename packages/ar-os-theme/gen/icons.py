@@ -238,6 +238,8 @@ def main(out):
             for names, svg in icons.items():
                 write(root / group, names, svg)
         symbols.write(root, ink, accent)
+        for names, svg in small_drives(ink).items():             # the menu bar asks for these: a disc there is no place to go
+            write(root / "symbols/status", " ".join(f"{n}-symbolic" for n in names.split()), svg)
         link_file_types(root / "mimetypes")
         for at, d, *_ in SHARP:
             if not (root / at).is_symlink():
