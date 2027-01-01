@@ -59,7 +59,7 @@ internet connection.
 ```sh
 git clone https://github.com/KingAR1000/AR-OS
 cd AR-OS
-sudo ./build.sh          # writes out/ar-os-1.0-amd64.iso
+sudo ./build.sh          # writes out/ar-os-1.1-amd64.iso
 ```
 
 `./build.sh --help` lists the options, including `--fast` for test builds and `--libre`
@@ -68,7 +68,7 @@ for an ISO without any non-free firmware.
 Write the ISO to a USB stick with [Ventoy](https://www.ventoy.net),
 [balenaEtcher](https://etcher.balena.io) or `dd`, start the computer from it, and choose
 **Try or install AR OS**. You can try everything before installing. To test it in a virtual
-machine instead, run `tests/vm.sh out/ar-os-1.0-amd64.iso`.
+machine instead, run `tests/vm.sh out/ar-os-1.1-amd64.iso`.
 
 ## Is it really all free software?
 

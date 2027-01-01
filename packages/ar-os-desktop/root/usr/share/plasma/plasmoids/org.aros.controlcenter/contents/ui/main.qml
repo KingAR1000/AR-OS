@@ -5,11 +5,12 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmoidItem {
     id: root
     Plasmoid.icon: "ar-controls-symbolic"
-    toolTipMainText: "Control Center"
+    toolTipMainText: Words.t("Control Center")
     toolTipSubText: ""
     switchWidth: Kirigami.Units.gridUnit * 10
     switchHeight: Kirigami.Units.gridUnit * 10

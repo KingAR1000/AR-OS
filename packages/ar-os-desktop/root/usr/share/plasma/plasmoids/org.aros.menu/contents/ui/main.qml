@@ -10,6 +10,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.private.sessions as Sessions
 import org.kde.coreaddons as KCoreAddons
 import org.kde.taskmanager as TaskManager
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmoidItem {
     id: root
@@ -86,43 +87,43 @@ PlasmoidItem {
             PlasmaExtras.Menu {
                 id: arMenu
                 visualParent: arButton
-                PlasmaExtras.MenuItem { text: "About This Computer"; onClicked: shell.start("ar-center --page about") }
+                PlasmaExtras.MenuItem { text: Words.t("About This Computer"); onClicked: shell.start("ar-center --page about") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Settings…"; onClicked: shell.start("ar-center") }
-                PlasmaExtras.MenuItem { text: "Software…"; onClicked: shell.start("plasma-discover") }
+                PlasmaExtras.MenuItem { text: Words.t("Settings…"); onClicked: shell.start("ar-center") }
+                PlasmaExtras.MenuItem { text: Words.t("Software…"); onClicked: shell.start("plasma-discover") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Force Quit a Window…"; onClicked: shell.start("dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.killWindow") }
+                PlasmaExtras.MenuItem { text: Words.t("Force Quit a Window…"); onClicked: shell.start("dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.killWindow") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Sleep"; enabled: session.canSuspend; onClicked: session.suspend() }
-                PlasmaExtras.MenuItem { text: "Restart…"; enabled: session.canReboot; onClicked: session.requestReboot() }
-                PlasmaExtras.MenuItem { text: "Shut Down…"; enabled: session.canShutdown; onClicked: session.requestShutdown() }
+                PlasmaExtras.MenuItem { text: Words.t("Sleep"); enabled: session.canSuspend; onClicked: session.suspend() }
+                PlasmaExtras.MenuItem { text: Words.t("Restart…"); enabled: session.canReboot; onClicked: session.requestReboot() }
+                PlasmaExtras.MenuItem { text: Words.t("Shut Down…"); enabled: session.canShutdown; onClicked: session.requestShutdown() }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Lock Screen"; enabled: session.canLock; onClicked: session.lock() }
-                PlasmaExtras.MenuItem { text: "Log Out " + (user.fullName || user.loginName) + "…"; enabled: session.canLogout; onClicked: session.requestLogout() }
+                PlasmaExtras.MenuItem { text: Words.t("Lock Screen"); enabled: session.canLock; onClicked: session.lock() }
+                PlasmaExtras.MenuItem { text: Words.t("Log Out %1…", user.fullName || user.loginName); enabled: session.canLogout; onClicked: session.requestLogout() }
             }
         }
         Entry {
             id: appButton
             weight: Font.Bold
-            label: root.hasApp && root.app !== "" ? root.app : "Desktop"
+            label: root.hasApp && root.app !== "" ? root.app : Words.t("Desktop")
             menu: root.hasApp ? appMenu : deskMenu
             PlasmaExtras.Menu {
                 id: appMenu
                 visualParent: appButton
-                PlasmaExtras.MenuItem { text: "New Window"; enabled: root.hasApp && tasks.data(root.shown, TaskManager.AbstractTasksModel.CanLaunchNewInstance) === true; onClicked: tasks.requestNewInstance(root.shown) }
+                PlasmaExtras.MenuItem { text: Words.t("New Window"); enabled: root.hasApp && tasks.data(root.shown, TaskManager.AbstractTasksModel.CanLaunchNewInstance) === true; onClicked: tasks.requestNewInstance(root.shown) }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Hide " + root.app; onClicked: root.hide(root.windows(true)) }
-                PlasmaExtras.MenuItem { text: "Hide Others"; onClicked: root.hide(root.windows(false)) }
+                PlasmaExtras.MenuItem { text: Words.t("Hide %1", root.app); onClicked: root.hide(root.windows(true)) }
+                PlasmaExtras.MenuItem { text: Words.t("Hide Others"); onClicked: root.hide(root.windows(false)) }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Quit " + root.app; onClicked: root.windows(true).forEach(m => tasks.requestClose(m)) }
+                PlasmaExtras.MenuItem { text: Words.t("Quit %1", root.app); onClicked: root.windows(true).forEach(m => tasks.requestClose(m)) }
             }
             PlasmaExtras.Menu {
                 id: deskMenu
                 visualParent: appButton
-                PlasmaExtras.MenuItem { text: "New Files Window"; onClicked: shell.start("dolphin") }
+                PlasmaExtras.MenuItem { text: Words.t("New Files Window"); onClicked: shell.start("dolphin") }
                 PlasmaExtras.MenuItem { separator: true }
-                PlasmaExtras.MenuItem { text: "Change Wallpaper…"; onClicked: shell.start("ar-center --page wallpaper") }
-                PlasmaExtras.MenuItem { text: "Choose Your Look…"; onClicked: shell.start("ar-center --page look") }
+                PlasmaExtras.MenuItem { text: Words.t("Change Wallpaper…"); onClicked: shell.start("ar-center --page wallpaper") }
+                PlasmaExtras.MenuItem { text: Words.t("Choose Your Look…"); onClicked: shell.start("ar-center --page look") }
             }
         }
     }

@@ -9,7 +9,8 @@ Rules-Requires-Root: no
 
 Package: ar-os-center
 Architecture: all
-Depends: ${misc:Depends}, ar-os-base, ar-os-desktop, icoutils, libnotify-bin, python3:any, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtqml, python3-pyside6.qtquick, python3-pyside6.qtwidgets, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigami, qml6-module-qtquick-controls, qml6-module-qtquick-layouts
-Description: AR Center and Windows app support
- The welcome screen and control centre of AR OS: looks, extras, performance,
- protection and tips. Also opens Windows .exe and .msi files with Wine or Proton.
+Depends: ${misc:Depends}, ar-os-base, ar-os-desktop, icoutils, libnotify-bin, pciutils, plasma-nm, plasma-pa, plasma-workspace, powerdevil, python3:any, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtqml, python3-pyside6.qtquick, python3-pyside6.qtwidgets, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigami, qml6-module-org-kde-bluezqt, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts
+Description: Settings, calculator and Windows app support of AR OS
+ Settings has everything in one place: network, sound, looks, updates, extras,
+ a check of the computer and tips. Also opens Windows .exe and .msi files with
+ Wine or Proton.

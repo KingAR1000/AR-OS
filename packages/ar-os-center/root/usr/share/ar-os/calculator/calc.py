@@ -126,6 +126,8 @@ class Sum:
 
 def show(value, point=".", group=" "):
     """A number the way people write it, with at most 12 digits."""
+    if not value.is_finite():
+        raise Wrong("too large")
     value = +Decimal(f"{value:.12g}")
     if value == 0:
         return "0"

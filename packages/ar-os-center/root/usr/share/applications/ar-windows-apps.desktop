@@ -1,7 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Windows App
+Name[nl]=Windows-app
+Name[de]=Windows-App
+Name[es]=Aplicación de Windows
+Name[fr]=Application Windows
 Comment=Open a Windows program with Wine or Proton
+Comment[nl]=Een Windows-programma openen met Wine of Proton
+Comment[de]=Ein Windows-Programm mit Wine oder Proton öffnen
+Comment[es]=Abrir un programa de Windows con Wine o Proton
+Comment[fr]=Ouvrir un programme Windows avec Wine ou Proton
 Exec=ar-run-windows-app %f
 Icon=ar-windows-apps
 NoDisplay=true
@@ -12,4 +20,8 @@ Actions=ask;
 
 [Desktop Action ask]
 Name=Choose how to open this Windows app…
+Name[nl]=Kiezen hoe deze Windows-app opent…
+Name[de]=Wählen, wie diese Windows-App geöffnet wird…
+Name[es]=Elegir cómo abrir esta aplicación de Windows…
+Name[fr]=Choisir comment ouvrir cette application Windows…
 Exec=ar-run-windows-app --ask %f

@@ -6,11 +6,12 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmoidItem {
     id: root
     Plasmoid.icon: "folder-download"
-    toolTipMainText: "Downloads"
+    toolTipMainText: Words.t("Downloads")
     toolTipSubText: ""
     switchWidth: Kirigami.Units.gridUnit * 10
     switchHeight: Kirigami.Units.gridUnit * 10
@@ -23,7 +24,7 @@ PlasmoidItem {
         hoverEnabled: true
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "Downloads"
+        Accessible.name: Words.t("Downloads")
         property bool was: false
         onPressed: was = root.expanded
         onClicked: root.expanded = !was

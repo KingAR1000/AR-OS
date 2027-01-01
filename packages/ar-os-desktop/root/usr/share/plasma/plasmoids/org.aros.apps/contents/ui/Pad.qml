@@ -5,6 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.kitemmodels as KItemModels
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
+import "file:///usr/share/ar-os/words.js" as Words
 
 Kicker.DashboardWindow {
     id: pad
@@ -105,9 +106,9 @@ Kicker.DashboardWindow {
                 color: "white"; selectionColor: Kirigami.Theme.highlightColor; clip: true
                 font { family: Kirigami.Theme.defaultFont.family; pixelSize: 15 }
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search apps"
+                Accessible.name: Words.t("Search apps")
                 onTextChanged: { pad.current = text.trim() === "" ? -1 : 0; pages.currentIndex = 0 }
-                Text { anchors.fill: parent; visible: parent.text === ""; text: "Search"; color: "white"; opacity: 0.6; font: parent.font }
+                Text { anchors.fill: parent; visible: parent.text === ""; text: Words.t("Search"); color: "white"; opacity: 0.6; font: parent.font }
                 Keys.onPressed: event => {
                     const step = ({ [Qt.Key_Left]: search.text === "" || pad.current >= 0 ? -1 : 0, [Qt.Key_Right]: 1, [Qt.Key_Up]: -pad.columns, [Qt.Key_Down]: pad.current < 0 ? 0 : pad.columns,
                                     [Qt.Key_PageUp]: -pad.perPage, [Qt.Key_PageDown]: pad.perPage, [Qt.Key_Tab]: 1, [Qt.Key_Backtab]: -1 })[event.key]
@@ -172,7 +173,7 @@ Kicker.DashboardWindow {
                 }
             }
         }
-        Text { visible: pad.found.length === 0; anchors.centerIn: parent; text: "No app found"; color: "white"; opacity: 0.75; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 20 } }
+        Text { visible: pad.found.length === 0; anchors.centerIn: parent; text: Words.t("No app found"); color: "white"; opacity: 0.75; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 20 } }
         Row {
             id: dots
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 40 }

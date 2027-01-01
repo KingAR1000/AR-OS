@@ -1,7 +1,7 @@
-PRETTY_NAME="AR OS 1.0 (Argon)"
+PRETTY_NAME="AR OS 1.1 (Argon)"
 NAME="AR OS"
-VERSION_ID="1.0"
-VERSION="1.0 (Argon)"
+VERSION_ID="1.1"
+VERSION="1.1 (Argon)"
 VERSION_CODENAME=trixie
 ID=ar-os
 ID_LIKE=debian

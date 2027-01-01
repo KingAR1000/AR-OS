@@ -4,12 +4,13 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmoidItem {
     id: root
     preferredRepresentation: fullRepresentation
     Plasmoid.icon: "search"
-    toolTipMainText: "Search"
+    toolTipMainText: Words.t("Search")
     toolTipSubText: "Super + Space"
     property var box: null
     function toggle() {
@@ -27,7 +28,7 @@ PlasmoidItem {
         activeFocusOnTab: true
         Layout.minimumWidth: 26; Layout.maximumWidth: 26
         Accessible.role: Accessible.Button
-        Accessible.name: "Search"
+        Accessible.name: Words.t("Search")
         onClicked: root.toggle()
         Keys.onReturnPressed: root.toggle()
         Kirigami.Icon { anchors.centerIn: parent; width: Kirigami.Units.iconSizes.small; height: width; source: "search-symbolic"; active: button.containsMouse }

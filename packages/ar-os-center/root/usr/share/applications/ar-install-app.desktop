@@ -1,7 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Install App
+Name[nl]=App installeren
+Name[de]=App installieren
+Name[es]=Instalar aplicación
+Name[fr]=Installer une application
 Comment=Install a downloaded .deb file
+Comment[nl]=Een gedownload .deb-bestand installeren
+Comment[de]=Eine geladene .deb-Datei installieren
+Comment[es]=Instalar un archivo .deb descargado
+Comment[fr]=Installer un fichier .deb téléchargé
 Exec=ar-install-app %f
 Icon=plasmadiscover
 NoDisplay=true

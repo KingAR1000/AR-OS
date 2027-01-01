@@ -105,6 +105,9 @@ def main():
     from PySide6.QtWidgets import QApplication
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
     app = QApplication(sys.argv[:1])
+    sys.path.insert(0, "/usr/share/ar-os/center")
+    import lang
+    lang.start(app)
     app.setDesktopFileName("ar-windows-apps")
     app.setWindowIcon(QIcon.fromTheme("ar-windows-apps"))
     chosen = []

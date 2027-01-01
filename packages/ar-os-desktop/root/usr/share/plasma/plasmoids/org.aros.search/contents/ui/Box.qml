@@ -6,6 +6,7 @@ import org.kde.kwindowsystem as KWin
 import org.kde.milou as Milou
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmaCore.Dialog {
     id: box
@@ -50,8 +51,8 @@ PlasmaCore.Dialog {
             clip: true; focus: true
             font { family: Kirigami.Theme.defaultFont.family; pixelSize: 23 }
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Search"
-            Text { visible: parent.text === ""; text: "Search"; color: body.ink; opacity: 0.4; font: parent.font }
+            Accessible.name: Words.t("Search")
+            Text { visible: parent.text === ""; text: Words.t("Search"); color: body.ink; opacity: 0.4; font: parent.font }
             Keys.onDownPressed: list.step(1)
             Keys.onUpPressed: list.step(-1)
             Keys.onTabPressed: list.step(1)
@@ -119,7 +120,7 @@ PlasmaCore.Dialog {
             onClicked: look()
             Rectangle { anchors.fill: parent; radius: 8; color: Kirigami.Theme.highlightColor }
             Kirigami.Icon { id: bag; x: 9; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; source: "plasmadiscover" }
-            Text { anchors { left: bag.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: "Nothing here. Look for “" + input.text.trim() + "” in Software"; textFormat: Text.PlainText; elide: Text.ElideRight; color: Kirigami.Theme.highlightedTextColor; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 15 } }
+            Text { anchors { left: bag.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: Words.t("Nothing here. Look for “%1” in Software", input.text.trim()); textFormat: Text.PlainText; elide: Text.ElideRight; color: Kirigami.Theme.highlightedTextColor; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 15 } }
         }
         P5Support.DataSource { id: shell; engine: "executable"; onNewData: source => disconnectSource(source) }
     }

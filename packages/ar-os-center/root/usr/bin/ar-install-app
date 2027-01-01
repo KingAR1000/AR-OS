@@ -17,6 +17,13 @@ HELPER = "/usr/bin/ar-install-deb"
 CPU = {"amd64": "an Intel or AMD processor", "i386": "an Intel or AMD processor", "arm64": "a 64-bit ARM processor", "armhf": "a 32-bit ARM processor"}
 
 
+def tr(text, *args):
+    """Plain English; the window replaces this by the translations of Settings."""
+    for i, a in enumerate(args, 1):
+        text = text.replace(f"%{i}", str(a))
+    return text
+
+
 def fields(deb):
     """The package's own description of itself, or {} for a damaged file."""
     r = subprocess.run(["dpkg-deb", "-f", str(deb)], capture_output=True, text=True, errors="replace")
@@ -86,25 +93,24 @@ def compare(old, new):
 def verdict(info):
     """A reason the app can never run here, or None."""
     if not info.get("Package"):
-        return "This file is damaged or was not downloaded completely. Try downloading it again."
+        return tr("This file is damaged or was not downloaded completely. Try downloading it again.")
     arch = info.get("Architecture", "all")
     if arch in ("all", "amd64", "i386"):
         return None
-    return (f"This app is made for {CPU.get(arch, 'another kind of processor')}, but this computer has {CPU['amd64']}. "
-            f"Look on the app's website for a download with “amd64”, “x64” or “x86_64” in its name, or find the app in Software.")
+    return tr("This app is made for %1, but this computer has %2. "
+              "Look on the app's website for a download with “amd64”, “x64” or “x86_64” in its name, or find the app in Software.", tr(CPU.get(arch, "another kind of processor")), tr(CPU["amd64"]))
 
 
 def explain(event):
     names = ", ".join(p for p in event.get("packages", []) if p != "?")
     return {
-        "missing": "This app was made for a different version of Linux. " + (f"It needs parts that AR OS does not have ({names}). " if names else "It needs parts that AR OS does not have. ")
-                   + "Look for a Debian 13 version on its website, or find the app in Software.",
-        "offline": "This app needs extra parts from the internet. Connect to the internet and try again.",
-        "conflict": "This app would remove parts of AR OS itself, so it was not installed. Look for the app in Software instead.",
-        "changed": "The file changed while it was being installed. Nothing was installed.",
-        "damaged": "This file is damaged. Try downloading it again.",
-        "broken": "The app's own installer reported a problem, so it could not be installed. Details are in /var/log/ar-feature.log.",
-    }.get(event.get("reason"), "Something went wrong. Nothing was installed.")
+        "missing": tr("This app was made for a different version of Linux. It needs parts that AR OS does not have. Look for a Debian 13 version on its website, or find the app in Software.") + (f" ({names})" if names else ""),
+        "offline": tr("This app needs extra parts from the internet. Connect to the internet and try again."),
+        "conflict": tr("This app would remove parts of AR OS itself, so it was not installed. Look for the app in Software instead."),
+        "changed": tr("The file changed while it was being installed. Nothing was installed."),
+        "damaged": tr("This file is damaged. Try downloading it again."),
+        "broken": tr("The app's own installer reported a problem, so it could not be installed. Details are in /var/log/ar-feature.log."),
+    }.get(event.get("reason"), tr("Something went wrong. Nothing was installed."))
 
 
 def human(n):
@@ -137,28 +143,32 @@ def main():
         return
 
     sys.path.insert(0, "/usr/share/ar-os/center")
+    from lang import tr as translated
     from sheet import Sheet, run_sheet
+
+    global tr
+    tr = translated
 
     class Install(Sheet):
         def start(self):
-            self.show(heading=deb.name, text="Looking inside…", icon="application-vnd.debian.binary-package", busy=True)
+            self.show(heading=deb.name, text=tr("Looking inside…"), icon="application-vnd.debian.binary-package", busy=True)
             self.background(look, self.ready)
 
         def ready(self, d):
             self.app = d
             base = {"heading": d["name"], "icon": "file://" + d["picture"] if d["picture"] else "application-vnd.debian.binary-package"}
-            facts = " · ".join(x for x in (f"Version {d['version'].split(':')[-1]}" if d["version"] else "", d["size"]) if x)
+            facts = " · ".join(x for x in (tr("Version %1", d["version"].split(":")[-1]) if d["version"] else "", d["size"]) if x)
             if d["problem"]:
-                self.show(**base, facts=facts, text=d["problem"], bad=True, primary="Open Software", secondary="Close", act="software")
+                self.show(**base, facts=facts, text=d["problem"], bad=True, primary=tr("Open Software"), secondary=tr("Close"), act="software")
                 return
             text = d["summary"]
             if d["kind"] == "same":
-                text = (text + "\n\n" if text else "") + "This version is already installed."
+                text = (text + "\n\n" if text else "") + tr("This version is already installed.")
             elif d["kind"] == "older":
-                text = (text + "\n\n" if text else "") + f"You already have a newer version ({d['have'].split(':')[-1]})."
+                text = (text + "\n\n" if text else "") + tr("You already have a newer version (%1).", d["have"].split(":")[-1])
             self.show(**base, facts=facts, text=text,
-                      note="Apps from the internet can change your whole system. Install this only if you trust where it came from.",
-                      primary={"new": "Install", "update": "Update", "same": "Reinstall", "older": "Install older version"}[d["kind"]], secondary="Cancel", act="install")
+                      note=tr("Apps from the internet can change your whole system. Install this only if you trust where it came from."),
+                      primary={"new": tr("Install"), "update": tr("Update"), "same": tr("Reinstall"), "older": tr("Install older version")}[d["kind"]], secondary=tr("Cancel"), act="install")
 
         def install(self):
             h = hashlib.sha256()
@@ -166,7 +176,7 @@ def main():
                 while chunk := f.read(1 << 20):
                     h.update(chunk)
             self.failure = None
-            self.keep(text="Waiting for your password…", note="", primary="", secondary="", busy=True)
+            self.keep(text=tr("Waiting for your password…"), note="", primary="", secondary="", busy=True)
             self.command(["pkexec", HELPER, str(deb), h.hexdigest()], self.line, self.done)
 
         def line(self, text):
@@ -175,7 +185,7 @@ def main():
             except ValueError:
                 return
             if ev["type"] == "progress":
-                self.keep(text="Installing…", percent=ev["percent"])
+                self.keep(text=tr("Installing…"), percent=ev["percent"])
             elif ev["type"] == "status":
                 self.keep(text=ev["text"] + "…")
             elif ev["type"] == "failed":
@@ -185,11 +195,11 @@ def main():
             if code in (126, 127) and not self.failure:
                 self.ready(self.app)
             elif code:
-                self.keep(text=explain(self.failure or {}), bad=True, busy=False, percent=-1, primary="Open Software", secondary="Close", act="software")
+                self.keep(text=explain(self.failure or {}), bad=True, busy=False, percent=-1, primary=tr("Open Software"), secondary=tr("Close"), act="software")
             else:
                 can_open = bool(self.app["desktop"])
-                self.keep(text="Installed. You find it in Apps, the grid in the dock." if can_open else "Installed.", good=True, busy=False, percent=-1,
-                          primary="Open" if can_open else "Done", secondary="Done" if can_open else "",
+                self.keep(text=tr("Installed. You find it in Apps, the grid in the dock.") if can_open else tr("Installed."), good=True, busy=False, percent=-1,
+                          primary=tr("Open") if can_open else tr("Done"), secondary=tr("Done") if can_open else "",
                           act="open" if can_open else "close")
 
         def action(self, name):

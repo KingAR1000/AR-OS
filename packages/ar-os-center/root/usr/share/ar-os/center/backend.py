@@ -80,6 +80,16 @@ class Job(QRunnable):
         self.then(value)
 
 
+def told(text):
+    """What ar-feature and ar-update report, in the language of the person."""
+    for start, whole in (("Installing ", tr("Installing %1")), ("Removing ", tr("Removing %1"))):
+        if text.startswith(start):
+            return whole.replace("%1", tr(text[len(start):]))
+    if text.endswith(" is ready"):
+        return tr("%1 is ready", tr(text[:-9]))
+    return tr(text)
+
+
 class Center(QObject):
     _loaded = Signal(str, object)
     _acted = Signal(str, str, object)
@@ -190,13 +200,13 @@ class Center(QObject):
         except ValueError:
             return
         if ev["type"] == "progress":
-            self.progress.emit(ev["percent"], tr(ev["text"]))
+            self.progress.emit(ev["percent"], told(ev["text"]))
         elif ev["type"] in ("feature", "status"):
-            self.progress.emit(-1, tr(ev["text"]))
+            self.progress.emit(-1, told(ev["text"]))
         elif ev["type"] in ("error", "warning"):
-            self._last = tr(ev["text"])
+            self._last = told(ev["text"])
         elif ev["type"] == "finished" and not self._last:
-            self._last = tr(ev["text"])
+            self._last = told(ev["text"])
 
     @Slot(str, bool)
     def setFeature(self, fid, on):

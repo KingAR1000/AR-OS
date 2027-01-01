@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import SddmComponents as Sddm
+import "file:///usr/share/ar-os/words.js" as Words
 
 Rectangle {
     id: root
@@ -34,7 +35,7 @@ Rectangle {
             root.busy = false
             password.text = ""
             password.forceActiveFocus()
-            message.text = qsTr("That password didn't match. Please try again.")
+            message.text = Words.t("That password didn't match. Please try again.")
             shake.restart()
         }
     }
@@ -103,7 +104,7 @@ Rectangle {
             hoverEnabled: true
             contentItem: Text { text: root.realName + (userModel.count > 1 ? "  \u2304" : ""); color: root.ink; font { family: "Inter"; pixelSize: 20 * root.u; weight: Font.DemiBold } }
             background: Rectangle { radius: 9; color: who.hovered && userModel.count > 1 ? "#22FFFFFF" : "transparent"; border { width: who.visualFocus ? 2 : 0; color: root.ink } }
-            Accessible.name: qsTr("User: %1").arg(root.realName)
+            Accessible.name: Words.t("User: %1", root.realName)
             onClicked: if (userModel.count > 1) userMenu.popup(who, 0, who.height + 4)
             Menu {
                 id: userMenu
@@ -119,16 +120,16 @@ Rectangle {
             font { family: "Inter"; pixelSize: 15 * root.u; weight: Font.Normal }
             background: Rectangle { radius: height / 2; color: "#3AFFFFFF"; border { width: 1; color: parent.activeFocus ? "#A0FFFFFF" : "#38FFFFFF" } }
         }
-        Pill { id: nameField; visible: root.typedName; placeholderText: qsTr("User name"); onAccepted: password.forceActiveFocus() }
+        Pill { id: nameField; visible: root.typedName; placeholderText: Words.t("User name"); onAccepted: password.forceActiveFocus() }
         Pill {
             id: password
             echoMode: TextInput.Password
-            placeholderText: qsTr("Enter password")
+            placeholderText: Words.t("Enter password")
             enabled: !root.busy
             focus: true
             onAccepted: root.login()
             Component.onCompleted: forceActiveFocus()
-            Accessible.name: qsTr("Password")
+            Accessible.name: Words.t("Password")
             transform: Translate { id: shift }
             SequentialAnimation {
                 id: shake
@@ -141,7 +142,7 @@ Rectangle {
                 anchors { right: parent.right; rightMargin: 5 * root.u; verticalCenter: parent.verticalCenter }
                 implicitWidth: 32 * root.u; implicitHeight: implicitWidth
                 visible: password.text.length > 0 || root.busy
-                Accessible.name: qsTr("Log in")
+                Accessible.name: Words.t("Log in")
                 contentItem: Text { text: "\u2192"; color: "#1C1D20"; font { family: "Inter"; pixelSize: 17 * root.u; weight: Font.Bold } horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 background: Rectangle { radius: width / 2; color: "#F2FFFFFF" }
                 onClicked: root.login()
@@ -151,7 +152,7 @@ Rectangle {
             id: message
             Layout.alignment: Qt.AlignHCenter; Layout.preferredHeight: 20 * root.u
             color: root.ink; font { family: "Inter"; pixelSize: 14 * root.u; weight: Font.Medium }
-            Binding on text { when: keyboard.capsLock && message.text === ""; value: qsTr("Caps Lock is on") }
+            Binding on text { when: keyboard.capsLock && message.text === ""; value: Words.t("Caps Lock is on") }
         }
     }
 
@@ -165,7 +166,7 @@ Rectangle {
     RowLayout {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 18 * root.u }
         Quiet {
-            text: qsTr("Desktop: %1").arg(sessionNames.itemAt(root.sessionIndex) ? sessionNames.itemAt(root.sessionIndex).label : "Plasma")
+            text: Words.t("Desktop: %1").arg(sessionNames.itemAt(root.sessionIndex) ? sessionNames.itemAt(root.sessionIndex).label : "Plasma")
             visible: sessionModel.rowCount() > 1
             onClicked: sessionMenu.popup()
             Menu { id: sessionMenu; Repeater { model: sessionModel; MenuItem { text: name; onTriggered: root.sessionIndex = index } } }
@@ -176,9 +177,9 @@ Rectangle {
             onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
         }
         Item { Layout.fillWidth: true }
-        Quiet { text: qsTr("Sleep"); visible: sddm.canSuspend; onClicked: sddm.suspend() }
-        Quiet { text: qsTr("Restart"); visible: sddm.canReboot; onClicked: sddm.reboot() }
-        Quiet { text: qsTr("Shut down"); visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        Quiet { text: Words.t("Sleep"); visible: sddm.canSuspend; onClicked: sddm.suspend() }
+        Quiet { text: Words.t("Restart"); visible: sddm.canReboot; onClicked: sddm.reboot() }
+        Quiet { text: Words.t("Shut down"); visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
     Repeater { id: sessionNames; model: sessionModel; Item { readonly property string label: name } }
 }

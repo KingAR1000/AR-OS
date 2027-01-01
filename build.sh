@@ -16,7 +16,7 @@ export AR_FAST=false AR_LIBRE=false
 only_debs=false
 # Versions grow with the date of the last change, so that every update counts as newer.
 if [ -z "${AR_VERSION:-}" ]; then
-  AR_VERSION=1.0.$(TZ=UTC0 git -c safe.directory='*' -C "$here" log -1 --date=format-local:%Y%m%d.%H%M --format=%cd 2>/dev/null || date -u +%Y%m%d.%H%M)
+  AR_VERSION=1.1.$(TZ=UTC0 git -c safe.directory='*' -C "$here" log -1 --date=format-local:%Y%m%d.%H%M --format=%cd 2>/dev/null || date -u +%Y%m%d.%H%M)
 fi
 export AR_VERSION
 args=("$@")
@@ -89,7 +89,7 @@ lb build noauto
 # A build without its Wi-Fi firmware, or one that calls itself Debian, must never reach anyone.
 [ "$AR_LIBRE" = true ] || [ -e chroot/var/lib/dpkg/info/firmware-iwlwifi.list ] || { echo "The Wi-Fi firmware is missing from the image." >&2; exit 1; }
 grep -q '^ID=ar-os$' chroot/etc/os-release || { echo "The image does not identify itself as AR OS." >&2; exit 1; }
-name=ar-os-1.0-amd64$([ "$AR_LIBRE" = true ] && echo -libre || true).iso
-mv ar-os-1.0-amd64.*iso "$out/$name"
+name=ar-os-1.1-amd64$([ "$AR_LIBRE" = true ] && echo -libre || true).iso
+mv ar-os-1.1-amd64.*iso "$out/$name"
 (cd "$out" && sha256sum "$name" >"$name.sha256")
 step "Done: $out/$name ($(du -h "$out/$name" | cut -f1))"

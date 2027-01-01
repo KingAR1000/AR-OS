@@ -1,8 +1,16 @@
 [Desktop Entry]
 Type=Application
 Name=Install AR OS
+Name[nl]=AR OS installeren
+Name[de]=AR OS installieren
+Name[es]=Instalar AR OS
+Name[fr]=Installer AR OS
 GenericName=Installer
 Comment=Put AR OS on this computer
+Comment[nl]=AR OS op deze computer zetten
+Comment[de]=AR OS auf diesen Computer bringen
+Comment[es]=Poner AR OS en este ordenador
+Comment[fr]=Mettre AR OS sur cet ordinateur
 Exec=ar-install
 Icon=ar-install
 Categories=Qt;System;

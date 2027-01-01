@@ -2,6 +2,7 @@
 import QtQuick
 import Qt.labs.folderlistmodel
 import org.kde.kirigami as Kirigami
+import "file:///usr/share/ar-os/words.js" as Words
 
 Item {
     id: root
@@ -65,7 +66,7 @@ Item {
             }
         }
     }
-    Text { visible: list.status === FolderListModel.Ready && list.count === 0; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 48 } text: "Nothing downloaded yet"; color: root.ink; opacity: 0.6; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 13 } }
+    Text { visible: list.status === FolderListModel.Ready && list.count === 0; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 48 } text: Words.t("Nothing downloaded yet"); color: root.ink; opacity: 0.6; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 13 } }
     MouseArea {
         id: more
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 5 }
@@ -74,6 +75,6 @@ Item {
         Accessible.name: words.text
         onClicked: root.host.open(root.host.folder)
         Rectangle { anchors.fill: parent; radius: 9; color: root.ink; opacity: more.pressed ? 0.15 : more.containsMouse ? 0.10 : 0.06 }
-        Text { id: words; anchors.centerIn: parent; text: list.count > 12 ? (list.count - 12) + " more in Files" : "Open in Files"; color: root.ink; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 13; weight: Font.Medium } }
+        Text { id: words; anchors.centerIn: parent; text: list.count > 12 ? Words.t("%1 more in Files", list.count - 12) : Words.t("Open in Files"); color: root.ink; font { family: Kirigami.Theme.defaultFont.family; pixelSize: 13; weight: Font.Medium } }
     }
 }

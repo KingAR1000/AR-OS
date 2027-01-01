@@ -12,6 +12,9 @@ from PySide6.QtGui import QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWidgets import QApplication
 
+import lang
+from lang import tr
+
 EMPTY = {"heading": "", "icon": "", "facts": "", "text": "", "note": "", "primary": "", "secondary": "", "act": "", "busy": False,
          "percent": -1.0, "good": False, "bad": False}
 
@@ -46,7 +49,7 @@ class Sheet(QObject):
         threading.Thread(target=run, daemon=True).start()
 
     def unreadable(self, _):
-        self.keep(text="This file could not be read. It may be damaged or not downloaded completely.", bad=True, busy=False, secondary="Close")
+        self.keep(text=tr("This file could not be read. It may be damaged or not downloaded completely."), bad=True, busy=False, secondary=tr("Close"))
 
     def command(self, argv, line, done):
         p = self._job = QProcess(self)
@@ -82,6 +85,8 @@ class Sheet(QObject):
 def run_sheet(cls, title, desktop, icon):
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
     app = QApplication(sys.argv[:1])
+    lang.start(app)
+    title = tr(title)
     app.setApplicationDisplayName(title)
     app.setDesktopFileName(desktop)
     app.setWindowIcon(QIcon.fromTheme(icon))

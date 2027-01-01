@@ -10,7 +10,7 @@ Page {
     readonly property var sys: center.system
     title: qsTr("Performance")
     lead: qsTr("AR OS measured this computer (%1, %2 of memory) and picked a profile for it. You can choose another one.").arg(sys.cpu).arg(sys.ram)
-    readonly property var names: ({ eco: qsTr("Light"), balanced: qsTr("Balanced"), max: qsTr("Full effects") })
+    readonly property var names: ({ eco: qsTr("Lightweight"), balanced: qsTr("Balanced"), max: qsTr("Full effects") })
     Card {
         Repeater {
             model: [["auto", qsTr("Automatic"), qsTr("Recommended. Now using: %1").arg(page.names[page.sys.tier])], ["eco", page.names.eco, qsTr("For older computers: no blur, shorter animations, smallest memory use")],

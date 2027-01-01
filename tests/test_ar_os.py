@@ -521,6 +521,29 @@ class SettingsApp(unittest.TestCase):
         self.assertEqual(self.desk.screen_args(o, "scale", 150), ["output.eDP-1.scale.1.5"])
         self.assertEqual(self.desk.screen_args(o, "turn", 8), ["output.eDP-1.rotation.right"])
 
+    def test_every_sentence_is_translated(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import strings
+        wanted = set(strings.sentences())
+        for code in ("nl", "de", "es", "fr"):
+            have = json.loads((self.HERE / f"lang/{code}.json").read_text())
+            self.assertEqual(wanted - set(have), set(), code)
+            for text in wanted:
+                self.assertEqual(sorted(re.findall(r"%\d", text)), sorted(re.findall(r"%\d", have[text])), (code, text))
+        table = (PK / "ar-os-theme/root/usr/share/ar-os/words.js").read_text()
+        for f in [*(PK / "ar-os-desktop/root/usr/share/plasma/plasmoids").rglob("*.qml"), PK / "ar-os-theme/src/sddm/Main.qml", *(INST / "etc/calamares/branding").rglob("*.qml")]:
+            for text in re.findall(r'Words\.t\("([^"]+)"', f.read_text()):
+                row = re.search(r'^    "' + re.escape(text) + r'": (\[.*?\]),?$', table, re.M)
+                self.assertTrue(row, (f.name, text))
+                self.assertEqual(len(json.loads(row[1])), 4, text)
+
+    def test_calculator(self):
+        calc = script(CENTER / "usr/share/ar-os/calculator/calc.py", "calc")
+        for text, answer in {"0.1+0.2": "0.3", "50+10%": "55", "200×10%": "20", "100−25%+5": "80", "2(3+4": "14", "−3²": "−9", "2^−1": "0.5", "10!": "3,628,800", "1÷3×3": "1",
+                             "√(16)+1": "5", "sin(30)": "0.5", "1000000.5": "1,000,000.5", "2^200": "1.606938044E60", "5÷0": "", "1+": "", "tan(90)": "", "√(−1)": "", "9^9^9^9": "", "3001!": "", "(−8)^0.5": "", "ln(0": "", "rm": ""}.items():
+            self.assertEqual(calc.work_out(text, group=","), answer, text)
+        self.assertEqual(calc.work_out("1234.5", point=",", group="."), "1.234,5")
+
     def test_every_page_in_the_sidebar_exists(self):
         main = (self.HERE / "Main.qml").read_text()
         pages = [p for p in re.findall(r'{ id: "(\w*)"', main) if p] + ["welcome"]

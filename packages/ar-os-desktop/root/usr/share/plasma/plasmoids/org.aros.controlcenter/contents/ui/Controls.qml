@@ -10,6 +10,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.brightnesscontrolplugin as Light
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.plasma.private.volume as Volume
+import "file:///usr/share/ar-os/words.js" as Words
 
 Item {
     id: root
@@ -136,14 +137,14 @@ Item {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 9 }
                     spacing: 5
                     Switch {
-                        text: "Wi-Fi"; symbol: "network-wireless-symbolic"; on: root.wifi; page: "wifi"
+                        text: Words.t("Wi-Fi"); symbol: "network-wireless-symbolic"; on: root.wifi; page: "wifi"
                         enabled: devices.wirelessDeviceAvailable && radios.wirelessHwEnabled && !root.plane
-                        state_: !devices.wirelessDeviceAvailable ? (root.wired ? "Using a cable" : "Not available") : !root.wifi ? "Off" : root.wifiName || "Not connected"
+                        state_: !devices.wirelessDeviceAvailable ? (root.wired ? Words.t("Using a cable") : Words.t("Not available")) : !root.wifi ? Words.t("Off") : root.wifiName || Words.t("Not connected")
                         onClicked: net.enableWireless(!root.wifi)
                     }
                     Switch {
                         text: "Bluetooth"; symbol: "network-bluetooth-symbolic"; on: root.blue; enabled: root.hasBlue; page: "bluetooth"
-                        state_: !root.hasBlue ? "Not available" : !root.blue ? "Off" : BluezQt.Manager.connectedDevices.length === 1 ? BluezQt.Manager.connectedDevices[0].name : BluezQt.Manager.connectedDevices.length > 1 ? BluezQt.Manager.connectedDevices.length + " devices" : "On"
+                        state_: !root.hasBlue ? Words.t("Not available") : !root.blue ? Words.t("Off") : BluezQt.Manager.connectedDevices.length === 1 ? BluezQt.Manager.connectedDevices[0].name : BluezQt.Manager.connectedDevices.length > 1 ? Words.t("%1 devices", BluezQt.Manager.connectedDevices.length) : Words.t("On")
                         onClicked: {
                             const to = !root.blue
                             BluezQt.Manager.bluetoothBlocked = !to
@@ -151,7 +152,7 @@ Item {
                         }
                     }
                     Switch {
-                        text: "Airplane"; symbol: "network-flightmode-on-symbolic"; on: root.plane; state_: root.plane ? "On" : "Off"
+                        text: Words.t("Airplane"); symbol: "network-flightmode-on-symbolic"; on: root.plane; state_: root.plane ? Words.t("On") : Words.t("Off")
                         enabled: devices.wirelessDeviceAvailable || devices.modemDeviceAvailable
                         onClicked: { const to = !root.plane; net.enableAirplaneMode(to); PlasmaNM.Configuration.airplaneModeEnabled = to }
                     }
@@ -165,7 +166,7 @@ Item {
                     implicitHeight: 60; Layout.fillHeight: true
                     Switch {
                         anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                        text: "Do Not Disturb"; symbol: "notifications-disabled-symbolic"; on: root.quiet; state_: root.quiet ? "On" : "Off"
+                        text: Words.t("Do Not Disturb"); symbol: "notifications-disabled-symbolic"; on: root.quiet; state_: root.quiet ? Words.t("On") : Words.t("Off")
                         onClicked: {
                             const d = new Date()
                             d.setFullYear(d.getFullYear() + 1)          // until it is switched off
@@ -179,7 +180,7 @@ Item {
                     implicitHeight: 60; Layout.fillHeight: true
                     Switch {
                         anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                        text: "Dark Mode"; symbol: "weather-clear-night-symbolic"; on: root.dark; state_: root.dark ? "On" : "Off"
+                        text: Words.t("Dark Mode"); symbol: "weather-clear-night-symbolic"; on: root.dark; state_: root.dark ? Words.t("On") : Words.t("Off")
                         onClicked: { shell.connectSource("setsid -f ar-look " + (root.dark ? "light" : "dark") + " >/dev/null 2>&1"); root.leave() }
                     }
                 }
@@ -189,9 +190,9 @@ Item {
             implicitHeight: 60
             Switch {
                 anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                text: "Night Light"; symbol: "redshift-status-on-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "screens"
+                text: Words.t("Night Light"); symbol: "redshift-status-on-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "screens"
                 enabled: night.available
-                state_: !night.available ? "Not available" : !night.enabled ? "Warmer colours in the evening. Click to set up" : night.inhibited ? "Off" : night.daylight ? "On, starts in the evening" : "On"
+                state_: !night.available ? Words.t("Not available") : !night.enabled ? Words.t("Warmer colours in the evening. Click to set up") : night.inhibited ? Words.t("Off") : night.daylight ? Words.t("On, starts in the evening") : Words.t("On")
                 onClicked: night.enabled ? night.toggleInhibition() : root.settings("screens")
             }
         }
@@ -203,7 +204,7 @@ Item {
                 required property int brightness
                 required property int maxBrightness
                 required property int index
-                title: index === 0 ? "Display" : label
+                title: index === 0 ? Words.t("Display") : label
                 icon: "brightness-high-symbolic"
                 value: maxBrightness > 0 ? brightness / maxBrightness : 0
                 onMoved: to => screen.setBrightness(displayName, Math.max(maxBrightness * 0.02, Math.round(to * maxBrightness)))
@@ -211,7 +212,7 @@ Item {
         }
         Slide {
             visible: root.sink !== null && root.sink !== undefined
-            title: "Sound"
+            title: Words.t("Sound")
             icon: muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
             muted: root.sink ? root.sink.muted : false
             value: root.sink ? Math.min(1, root.sink.volume / Volume.PulseAudio.NormalVolume) : 0

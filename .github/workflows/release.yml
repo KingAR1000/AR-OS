@@ -6,11 +6,11 @@ on:
     inputs:
       tag:
         description: Version tag
-        default: v1.0
+        default: v1.1
         required: true
       title:
         description: Title
-        default: AR OS 1.0 Beta
+        default: AR OS 1.1 Beta
         required: true
       publish:
         description: Make it public when finished (otherwise it stays a draft that only you can see)
@@ -39,18 +39,18 @@ jobs:
       - name: Check the ISO
         run: |
           cd out
-          sha256sum -c ar-os-1.0-amd64.iso.sha256
-          size=$(stat -c %s ar-os-1.0-amd64.iso)
+          sha256sum -c ar-os-1.1-amd64.iso.sha256
+          size=$(stat -c %s ar-os-1.1-amd64.iso)
           echo "$size bytes"
           # GitHub accepts files below 2 GiB. One that is far too small is not a complete system.
           [ "$size" -lt 2147483648 ] && [ "$size" -gt 1500000000 ]
       - name: Put it on the release
         run: |
-          sum=$(cut -d' ' -f1 out/ar-os-1.0-amd64.iso.sha256)
+          sum=$(cut -d' ' -f1 out/ar-os-1.1-amd64.iso.sha256)
           sed "s/@SHA256@/$sum/" .github/release-notes.md > notes.md
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md
           fi
-          gh release upload "$TAG" out/ar-os-1.0-amd64.iso out/ar-os-1.0-amd64.iso.sha256 --clobber
+          gh release upload "$TAG" out/ar-os-1.1-amd64.iso out/ar-os-1.1-amd64.iso.sha256 --clobber
           gh release edit "$TAG" --title "$TITLE" --notes-file notes.md
           if [ "$PUBLISH" = true ]; then gh release edit "$TAG" --draft=false --latest; fi

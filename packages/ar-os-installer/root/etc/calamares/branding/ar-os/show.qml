@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Shown while AR OS copies itself to the disk.
 import QtQuick
+import "file:///usr/share/ar-os/words.js" as Words
 
 Item {
     id: show
@@ -10,11 +11,11 @@ Item {
     function onLeave() { activatedInCalamares = false }
     readonly property string art: "file:///usr/share/ar-os/installer-art/"
     readonly property var slides: [
-        { icon: "logo.png", title: "Make yourself at home", text: "The dock at the bottom holds your apps. Press the Windows key and Space to find anything else." },
-        { icon: "ar-windows-apps.png", title: "Bring your Windows apps", text: "With Windows app support installed, double-click an .exe file and AR OS offers to run it." },
-        { icon: "plasmadiscover.png", title: "Thousands of apps, one place", text: "Software installs and updates everything. And a .deb file from a website opens with a double click." },
-        { icon: "timeshift.png", title: "Go back in time", text: "Switch on backups in Settings, and a bad update is undone in minutes." },
-        { icon: "ar-os-logo.png", title: "Everything in Settings", text: "Looks, extras, performance and protection. It opens by itself the first time you log in." }
+        { icon: "logo.png", title: Words.t("Make yourself at home"), text: Words.t("The dock at the bottom holds your apps. Press the Windows key and Space to find anything else.") },
+        { icon: "ar-windows-apps.png", title: Words.t("Bring your Windows apps"), text: Words.t("With Windows app support installed, double-click an .exe file and AR OS offers to run it.") },
+        { icon: "plasmadiscover.png", title: Words.t("Thousands of apps, one place"), text: Words.t("Software installs and updates everything. And a .deb file from a website opens with a double click.") },
+        { icon: "timeshift.png", title: Words.t("Go back in time"), text: Words.t("Switch on backups in Settings, and a bad update is undone in minutes.") },
+        { icon: "ar-os-logo.png", title: Words.t("Everything in Settings"), text: Words.t("Looks, extras, performance and protection. It opens by itself the first time you log in.") }
     ]
     Timer { interval: 7000; running: show.activatedInCalamares; repeat: true; onTriggered: fade.restart() }
     SequentialAnimation {

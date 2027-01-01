@@ -6,13 +6,26 @@ set -u
 state="${XDG_STATE_HOME:-$HOME/.local/state}/ar-os/updates"
 mkdir -p "${state%/*}"
 
+case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}" in
+  nl*) ready="Updates staan klaar"; when="Start opnieuw op wanneer het je uitkomt om ze af te ronden."; restart="Herstart…"
+       some="Updates beschikbaar"; one="1 app of onderdeel kan worden bijgewerkt."; many="%s apps en onderdelen kunnen worden bijgewerkt."; show="Updates tonen" ;;
+  de*) ready="Updates sind bereit"; when="Starten Sie neu, wenn es Ihnen passt, um sie abzuschließen."; restart="Neu starten…"
+       some="Updates verfügbar"; one="1 App oder Komponente kann aktualisiert werden."; many="%s Apps und Komponenten können aktualisiert werden."; show="Updates anzeigen" ;;
+  es*) ready="Actualizaciones listas"; when="Reinicia cuando te venga bien para terminar de instalarlas."; restart="Reiniciar…"
+       some="Actualizaciones disponibles"; one="Se puede actualizar 1 aplicación o componente."; many="Se pueden actualizar %s aplicaciones y componentes."; show="Ver actualizaciones" ;;
+  fr*) ready="Des mises à jour sont prêtes"; when="Redémarrez quand vous le souhaitez pour les terminer."; restart="Redémarrer…"
+       some="Mises à jour disponibles"; one="1 application ou composant peut être mis à jour."; many="%s applications et composants peuvent être mis à jour."; show="Voir les mises à jour" ;;
+  *)   ready="Updates are ready"; when="Restart when it suits you to finish installing them."; restart="Restart…"
+       some="Updates available"; one="1 app or component can be updated."; many="%s apps and components can be updated."; show="Show updates" ;;
+esac
+
 ask() { # title, text, button; true when the button was pressed
   [ "$(timeout 1h notify-send -a Settings -i ar-page-update -A "go=$3" "$1" "$2")" = go ]
 }
 
 if [ -e /run/reboot-required ] && [ ! -e "$XDG_RUNTIME_DIR/ar-restart-noticed" ]; then
   : >"$XDG_RUNTIME_DIR/ar-restart-noticed"
-  ask "Updates are ready" "Restart when it suits you to finish installing them." "Restart…" &&
+  ask "$ready" "$when" "$restart" &&
     exec busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot
 fi
 
@@ -24,6 +37,7 @@ count=$((debs + flatpaks))
 [ -e "$state" ] || : >"$state"
 [ -z "$(find "$state" -mtime -3)" ] || exit 0
 : >"$state"
-[ "$count" = 1 ] && text="1 app or component can be updated." || text="$count apps and components can be updated."
-ask "Updates available" "$text" "Show updates" && exec systemd-run --user --collect -q ar-center --page updates
+text=$one
+[ "$count" = 1 ] || text=$(printf '%s' "$many" | sed "s/%s/$count/")
+ask "$some" "$text" "$show" && exec systemd-run --user --collect -q ar-center --page updates
 exit 0

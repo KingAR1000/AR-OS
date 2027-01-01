@@ -6,12 +6,13 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.kicker as Kicker
+import "file:///usr/share/ar-os/words.js" as Words
 
 PlasmoidItem {
     id: root
     preferredRepresentation: fullRepresentation
     Plasmoid.icon: "ar-launchpad"
-    toolTipMainText: "Apps"
+    toolTipMainText: Words.t("Apps")
     toolTipSubText: ""
 
     property var pad: null
@@ -41,7 +42,7 @@ PlasmoidItem {
         Layout.minimumHeight: upright ? width : 0
         Layout.maximumHeight: upright ? width : Infinity
         Accessible.role: Accessible.Button
-        Accessible.name: "Apps"
+        Accessible.name: Words.t("Apps")
         onClicked: root.toggle()
         Keys.onReturnPressed: root.toggle()
         // As large as the app icons beside it, which Plasma draws at fixed sizes.
