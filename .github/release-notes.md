@@ -6,7 +6,7 @@
 - **See what you missed.** Click the clock for your calendar and earlier notifications
 - **Our own System Monitor** shows which app makes the computer slow
 - **Lighter and faster.** Less runs in the background, and changing between light and dark is quicker, most of all on slower computers
-- **XylarBlox**, a free launcher for playing Roblox, is a new optional extra
+- **XylarBlox**, a free, open-source launcher for playing Roblox, is a new optional extra
 - **Always the newest version.** The USB stick tells you when a newer AR OS is out
 
 ### What is gone

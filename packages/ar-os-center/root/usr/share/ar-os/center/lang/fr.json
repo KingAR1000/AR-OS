@@ -197,8 +197,8 @@
  "Snap windows to the edges of the screen": "Aimanter les fenêtres aux bords de l’écran",
  "Drag a window to a side to fill half of the screen": "Glissez une fenêtre sur un côté pour remplir la moitié de l’écran",
  "Open files and folders with one click": "Ouvrir fichiers et dossiers d’un seul clic",
- "Add what you need, remove what you don't. AR OS itself is free software; the few items that are not are marked.": "Ajoutez ce qu’il vous faut, retirez le reste. AR OS est un logiciel libre ; les rares éléments qui ne le sont pas sont signalés.",
- "Not free software": "Logiciel non libre",
+ "Add what you need, remove what you don't. Everything here is free to install. Apps whose source code is closed are marked as proprietary.": "Ajoutez ce qu’il vous faut, retirez le reste. Tout ici s’installe gratuitement. Les applications dont le code source est fermé sont marquées comme propriétaires.",
+ "Proprietary": "Propriétaire",
  "Installed": "Installé",
  "Remove": "Retirer",
  "Get": "Obtenir",
@@ -537,7 +537,7 @@
  "Git, compilers, Python, Node.js and Podman containers.": "Git, compilateurs, Python, Node.js et conteneurs Podman.",
  "Proprietary apps in Software": "Applications propriétaires dans Logiciels",
  "Show apps like Spotify, Discord and Zoom as well.": "Afficher aussi des applications comme Spotify, Discord et Zoom.",
- "When off, Software lists free software only.": "Si désactivé, Logiciels n’affiche que des logiciels libres.",
+ "When off, Software lists open-source apps only.": "Si désactivé, Logiciels n’affiche que des applications open source.",
  "NVIDIA proprietary driver": "Pilote propriétaire NVIDIA",
  "Best gaming performance on NVIDIA cards.": "Les meilleures performances de jeu sur cartes NVIDIA.",
  "With Secure Boot on, a blue screen asks you to approve the driver at the next start.": "Si le démarrage sécurisé est actif, un écran bleu demande d’approuver le pilote au prochain démarrage.",
@@ -565,7 +565,7 @@
  "Quit": "Quitter",
  "Force quit": "Forcer à quitter",
  "%1 of %2": "%1 sur %2",
- "Play Roblox. A free launcher that fetches Roblox for you.": "Jouez à Roblox. Un lanceur libre qui récupère Roblox pour vous.",
+ "Play Roblox. An open-source launcher that fetches Roblox for you.": "Jouez à Roblox. Un lanceur open source qui récupère Roblox pour vous.",
  "XylarBlox": "XylarBlox",
- "XylarBlox is free software (GPL-3.0). Roblox itself is not, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox est un logiciel libre (GPL-3.0). Roblox ne l’est pas et provient de Roblox au premier démarrage. XylarBlox n’a aucun lien avec Roblox. Nécessite une carte graphique compatible Vulkan."
+ "XylarBlox is open source (GPL-3.0). Roblox itself is proprietary, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox est open source (GPL-3.0). Roblox est propriétaire et provient de Roblox au premier démarrage. XylarBlox n’a aucun lien avec Roblox. Nécessite une carte graphique compatible Vulkan."
 }

@@ -3,7 +3,7 @@
 """Install, update or remove XylarBlox, the free launcher that runs Roblox on Linux.
 
 The file comes from the releases on GitHub and is checked against the SHA-256 sum published there.
-Run as root. XylarBlox itself is GPL-3.0; Roblox, which it downloads, is not free software.
+Run as root. XylarBlox itself is GPL-3.0; Roblox, which it downloads, is proprietary.
 """
 import argparse
 import hashlib

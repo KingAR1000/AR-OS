@@ -1,10 +1,10 @@
 {
   "id": "xylarblox",
   "name": "XylarBlox",
-  "summary": "Play Roblox. A free launcher that fetches Roblox for you.",
-  "details": "XylarBlox is free software (GPL-3.0). Roblox itself is not, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.",
+  "summary": "Play Roblox. An open-source launcher that fetches Roblox for you.",
+  "details": "XylarBlox is open source (GPL-3.0). Roblox itself is proprietary, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.",
   "icon": "org.xylarblox.XylarBlox",
-  "free": false,
+  "free": true,
   "default": false,
   "download_mb": 150,
   "packages": [],

@@ -197,8 +197,8 @@
  "Snap windows to the edges of the screen": "Vensters vastklikken aan de randen van het scherm",
  "Drag a window to a side to fill half of the screen": "Sleep een venster naar een kant om de helft van het scherm te vullen",
  "Open files and folders with one click": "Bestanden en mappen openen met één klik",
- "Add what you need, remove what you don't. AR OS itself is free software; the few items that are not are marked.": "Voeg toe wat je nodig hebt, verwijder wat je niet gebruikt. AR OS zelf is vrije software; de paar onderdelen die dat niet zijn, zijn gemarkeerd.",
- "Not free software": "Geen vrije software",
+ "Add what you need, remove what you don't. Everything here is free to install. Apps whose source code is closed are marked as proprietary.": "Voeg toe wat je nodig hebt, verwijder wat je niet gebruikt. Alles hier is gratis te installeren. Apps met gesloten broncode zijn gemarkeerd als propriëtair.",
+ "Proprietary": "Propriëtair",
  "Installed": "Geïnstalleerd",
  "Remove": "Verwijder",
  "Get": "Download",
@@ -537,7 +537,7 @@
  "Git, compilers, Python, Node.js and Podman containers.": "Git, compilers, Python, Node.js en Podman-containers.",
  "Proprietary apps in Software": "Niet-vrije apps in Software",
  "Show apps like Spotify, Discord and Zoom as well.": "Toon ook apps als Spotify, Discord en Zoom.",
- "When off, Software lists free software only.": "Als dit uit staat, toont Software alleen vrije software.",
+ "When off, Software lists open-source apps only.": "Als dit uit staat, toont Software alleen opensource-apps.",
  "NVIDIA proprietary driver": "NVIDIA-stuurprogramma (niet vrij)",
  "Best gaming performance on NVIDIA cards.": "De beste spelprestaties op NVIDIA-kaarten.",
  "With Secure Boot on, a blue screen asks you to approve the driver at the next start.": "Met Secure Boot aan vraagt een blauw scherm je bij de volgende start om het stuurprogramma goed te keuren.",
@@ -565,7 +565,7 @@
  "Quit": "Stop",
  "Force quit": "Forceer stoppen",
  "%1 of %2": "%1 van %2",
- "Play Roblox. A free launcher that fetches Roblox for you.": "Speel Roblox. Een vrij programma dat Roblox voor je ophaalt.",
+ "Play Roblox. An open-source launcher that fetches Roblox for you.": "Speel Roblox. Een opensourceprogramma dat Roblox voor je ophaalt.",
  "XylarBlox": "XylarBlox",
- "XylarBlox is free software (GPL-3.0). Roblox itself is not, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox is vrije software (GPL-3.0). Roblox zelf niet, en dat komt van Roblox wanneer je het de eerste keer start. XylarBlox heeft geen band met Roblox. Vereist een grafische kaart met Vulkan."
+ "XylarBlox is open source (GPL-3.0). Roblox itself is proprietary, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox is open source (GPL-3.0). Roblox zelf is propriëtair, en dat komt van Roblox wanneer je het de eerste keer start. XylarBlox heeft geen band met Roblox. Vereist een grafische kaart met Vulkan."
 }

@@ -255,7 +255,7 @@ def main():
         else:
             for d in rows:
                 mark = "installed" if d["installed"] else ("" if d["available"] else "not for this PC")
-                print(f"{d['id']:<18}{'free' if d['free'] else 'proprietary':<13}{mark:<17}{d['summary']}")
+                print(f"{d['id']:<18}{'open source' if d['free'] else 'proprietary':<13}{mark:<17}{d['summary']}")
         return 0
 
     for i in getattr(a, "ids", []):

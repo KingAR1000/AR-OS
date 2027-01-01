@@ -197,8 +197,8 @@
  "Snap windows to the edges of the screen": "Ajustar las ventanas a los bordes de la pantalla",
  "Drag a window to a side to fill half of the screen": "Arrastra una ventana a un lado para ocupar media pantalla",
  "Open files and folders with one click": "Abrir archivos y carpetas con un clic",
- "Add what you need, remove what you don't. AR OS itself is free software; the few items that are not are marked.": "Añade lo que necesites y quita lo que no. AR OS es software libre; los pocos elementos que no lo son están marcados.",
- "Not free software": "No es software libre",
+ "Add what you need, remove what you don't. Everything here is free to install. Apps whose source code is closed are marked as proprietary.": "Añade lo que necesites y quita lo que no. Todo aquí se instala gratis. Las apps de código cerrado están marcadas como propietarias.",
+ "Proprietary": "Propietario",
  "Installed": "Instalado",
  "Remove": "Quitar",
  "Get": "Obtener",
@@ -537,7 +537,7 @@
  "Git, compilers, Python, Node.js and Podman containers.": "Git, compiladores, Python, Node.js y contenedores Podman.",
  "Proprietary apps in Software": "Aplicaciones propietarias en Software",
  "Show apps like Spotify, Discord and Zoom as well.": "Muestra también aplicaciones como Spotify, Discord y Zoom.",
- "When off, Software lists free software only.": "Si está desactivado, Software solo muestra software libre.",
+ "When off, Software lists open-source apps only.": "Si está desactivado, Software solo muestra apps de código abierto.",
  "NVIDIA proprietary driver": "Controlador propietario de NVIDIA",
  "Best gaming performance on NVIDIA cards.": "El mejor rendimiento en juegos con tarjetas NVIDIA.",
  "With Secure Boot on, a blue screen asks you to approve the driver at the next start.": "Con el arranque seguro activado, una pantalla azul te pide aprobar el controlador en el próximo inicio.",
@@ -565,7 +565,7 @@
  "Quit": "Salir",
  "Force quit": "Forzar salida",
  "%1 of %2": "%1 de %2",
- "Play Roblox. A free launcher that fetches Roblox for you.": "Juega a Roblox. Un lanzador libre que descarga Roblox por ti.",
+ "Play Roblox. An open-source launcher that fetches Roblox for you.": "Juega a Roblox. Un lanzador de código abierto que descarga Roblox por ti.",
  "XylarBlox": "XylarBlox",
- "XylarBlox is free software (GPL-3.0). Roblox itself is not, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox es software libre (GPL-3.0). Roblox no lo es, y se descarga de Roblox la primera vez. XylarBlox no tiene relación con Roblox. Necesita una tarjeta gráfica con Vulkan."
+ "XylarBlox is open source (GPL-3.0). Roblox itself is proprietary, and comes from Roblox the first time you start it. XylarBlox has no ties with Roblox. Needs a graphics card that supports Vulkan.": "XylarBlox es de código abierto (GPL-3.0). Roblox es propietario, y se descarga de Roblox la primera vez. XylarBlox no tiene relación con Roblox. Necesita una tarjeta gráfica con Vulkan."
 }
