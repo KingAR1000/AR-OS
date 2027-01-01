@@ -10,3 +10,5 @@ Unattended-Upgrade::Automatic-Reboot "false";
 // On battery or a metered connection updates wait.
 Unattended-Upgrade::OnlyOnACPower "true";
 Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";
+// Remember when this computer last looked for updates. Settings > Updates shows it.
+APT::Update::Post-Invoke-Success { "touch /var/lib/apt/periodic/update-success-stamp 2>/dev/null || true"; };

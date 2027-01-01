@@ -18,11 +18,17 @@ TABLE = ROOT / "usr/share/ar-os/app-names.json"
 
 def rename(text, names):
     """The same entry with our name; languages we do not speak get the app's own word for what it is."""
+    text = text[max(text.find("[Desktop Entry]"), 0):]      # some begin with a comment
     head, sep, rest = text.partition("\n[")                 # actions below keep their names
     generic = dict(re.findall(r"^GenericName\[([^\]]+)\]=(.+)$", head, re.M))
     lines = [ln for ln in head.splitlines() if not re.match(r"Name(\[[^\]]+\])?=", ln)]
     own = [f"Name={names['en']}"] + [f"Name[{k}]={v}" for k, v in names.items() if k != "en"]
     own += [f"Name[{k}]={v}" for k, v in generic.items() if k.split("_")[0].split("@")[0] not in names]
+    # Whoever searches for "Konsole" finds it as well.
+    was = (re.search(r"^Name=(.+)$", head, re.M) or ["", ""])[1].strip()
+    if was and was != names["en"]:
+        lines = [re.sub(r"^(Keywords(?:\[[^\]]+\])?=)", lambda m: f"{m[1]}{was};", ln) for ln in lines]
+        own += [] if re.search(r"^Keywords=", head, re.M) else [f"Keywords={was};"]
     at = next((i for i, ln in enumerate(lines) if ln.strip() == "[Desktop Entry]"), 0) + 1
     return "\n".join(lines[:at] + own + lines[at:]) + "\n" + (sep.lstrip("\n") + rest if sep else "")
 

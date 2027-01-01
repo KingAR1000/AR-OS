@@ -64,8 +64,7 @@ def updates():
     try:
         checked = datetime.datetime.fromtimestamp(os.path.getmtime("/var/lib/apt/periodic/update-success-stamp")).isoformat(timespec="minutes")
     except OSError:
-        times = [p.stat().st_mtime for p in Path("/var/lib/apt/lists").glob("*Packages*")]
-        checked = datetime.datetime.fromtimestamp(max(times)).isoformat(timespec="minutes") if times else ""
+        checked = ""                            # the lists themselves carry the date of the server
     return {"waiting": len(waiting), "waitingNames": friendly(waiting), "checked": checked, "last": rows[0][0] if rows else "", "restart": os.path.exists("/run/reboot-required"),
             "history": [{"when": w, "names": friendly(n), "count": len(n)} for w, n in rows[:8]],
             "version": dict(re.findall(r'^(\w+)="?([^"\n]*)"?$', read("/etc/os-release"), re.M)).get("PRETTY_NAME", "AR OS")}

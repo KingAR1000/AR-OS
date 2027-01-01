@@ -308,6 +308,18 @@ class Look(unittest.TestCase):
         self.assertFalse([n for n in have if n.endswith("-x-generic")], "KDE would use these for status icons")
 
 
+class AppNames(unittest.TestCase):
+    def test_plain_names_and_old_names_are_both_found(self):
+        m = script(PK / "ar-os-desktop/root/usr/lib/ar-os/ar-app-names", "ar_app_names")
+        entry = "# a comment first\n\n[Desktop Entry]\nName=Haruna\nName[nl]=Haruna\n{}Exec=haruna\n\n[Desktop Action new]\nName=New Window\n"
+        for keys, want in (("", "Keywords=Haruna;"), ("Keywords=video;\nKeywords[nl]=film;\n", "Keywords=Haruna;video;\nKeywords[nl]=Haruna;film;")):
+            got = m.rename(entry.format(keys), {"en": "Player", "nl": "Speler"})
+            self.assertTrue(got.startswith("[Desktop Entry]\nName=Player\nName[nl]=Speler\n"), got)
+            self.assertNotIn("Name=Haruna", got)
+            self.assertIn(want, got)
+            self.assertIn("[Desktop Action new]\nName=New Window", got)
+
+
 class IconTiles(unittest.TestCase):
     def setUp(self):
         try:
