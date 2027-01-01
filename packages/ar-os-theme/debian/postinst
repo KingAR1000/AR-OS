@@ -5,7 +5,12 @@ case "$1" in
     if command -v plymouth-set-default-theme >/dev/null; then
       [ -n "$2" ] || plymouth-set-default-theme ar-os
     fi
-    if command -v update-initramfs >/dev/null; then update-initramfs -u; fi
+    # The start screen is part of the start file, which takes minutes to make on slow computers: only when it changed.
+    now=$(cat /usr/share/plymouth/themes/ar-os/* /etc/plymouth/plymouthd.conf 2>/dev/null | sha256sum)
+    if command -v update-initramfs >/dev/null && [ "$now" != "$(cat /var/lib/ar-os/start-screen 2>/dev/null)" ]; then
+      update-initramfs -u
+      mkdir -p /var/lib/ar-os && echo "$now" >/var/lib/ar-os/start-screen
+    fi
     ar-icon-tiles --all || true
     ;;
   triggered)
