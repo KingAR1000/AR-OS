@@ -49,7 +49,7 @@ Decoration {
         width: root.width - 2 * x
         height: root.max ? root.maximizedBorders.top : root.borders.top
         Rectangle {                                        // maximized, and below the curve of a glass bar
-            anchors { fill: parent; topMargin: root.max ? 0 : 11 }
+            anchors { fill: parent; topMargin: root.max ? 0 : 20; leftMargin: root.max ? 0 : 1; rightMargin: anchors.leftMargin }
             visible: root.max || tone.glass
             color: root.active ? tone.bar : tone.barInactive
         }

@@ -84,6 +84,7 @@ ar-os-theme
 ar-os-desktop
 ar-os-center
 ar-os-quicklook
+ar-os-effects
 ar-os-installer
 # --- Pieces Plasma only recommends, needed because recommends are off --------
 libpam-systemd

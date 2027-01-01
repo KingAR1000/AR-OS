@@ -305,7 +305,8 @@ def window_frame(t, see=1):
 
         def tile(name, x, y, w, h, grad, shape, line):
             solid = see if see == 1 or name.startswith("top") else 0      # glass: below the bar only the window itself tints
-            body.append(f'<g id="decoration-{state}{name}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{tag}{grad})"/>'
+            hole = shape if see < 1 else ""                               # the shadow would darken a see-through bar
+            body.append(f'<g id="decoration-{state}{name}"><path d="M{x} {y}h{w}v{h}h{-w}Z{hole}" fill-rule="evenodd" fill="url(#{tag}{grad})"/>'
                         f'<path d="{shape}" fill="{head}" fill-opacity="{solid}"/>' + (f'<path d="{line}" {bd}/>' if line else "") + "</g>")
         tile("topleft", 0, y0, k, k, "tl", f"M{L} {T+r}A{r} {r} 0 0 1 {L+r} {T}H{k}V{y1}H{L}Z",
              f"M{L} {y1}V{T+r}A{r} {r} 0 0 1 {L+r} {T}H{k}V{T+1}H{L+r}A{q} {q} 0 0 0 {L+1} {T+r}V{y1}Z")

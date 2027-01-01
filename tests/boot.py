@@ -27,6 +27,12 @@ sleep SETTLE
 out name "$PRETTY_NAME"
 systemctl --failed --plain --no-legend | while read -r unit _; do out failed "$unit"; done
 for p in plasmashell kwin_wayland pipewire NetworkManager; do pgrep -x "$p" >/dev/null || out missing "$p"; done
+# The round corners are a KWin plugin. It has to fit this KWin, also when it is switched off on a slow machine.
+id=$(stat -c %u "/proc/$(pgrep -xo plasmashell)")
+kwin() { setpriv --reuid "$id" --regid "$id" --init-groups env "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$id/bus" qdbus6 org.kde.KWin /Effects "$1" aros_corners; }
+kwin loadEffect
+loads=$(kwin isEffectLoaded)
+[ "$loads" = true ] || out missing "round corners ($loads)"
 journalctl -b --no-pager -q | grep -E "dumped core|segfault" | tail -5 | while read -r line; do out crash "$line"; done
 out end
 """

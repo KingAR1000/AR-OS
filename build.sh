@@ -46,7 +46,7 @@ if [ -z "${AR_SKIP_DEPS:-}" ]; then
   apt-get update -q
   DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
     build-essential debhelper live-build xorriso squashfs-tools dosfstools mtools apt-utils ca-certificates \
-    libkf6kio-dev pkgconf qt6-base-dev qt6-declarative-dev \
+    kwin-dev libepoxy-dev libkf6config-dev libkf6coreaddons-dev libkf6kio-dev pkgconf qt6-base-dev qt6-declarative-dev \
     python3-numpy python3-pil librsvg2-bin fonts-inter fonts-jetbrains-mono grub-common
 fi
 

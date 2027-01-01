@@ -88,6 +88,14 @@ Dolphin has no way to add a key of our own, but it loads "overlay icon" extensio
 is such an extension: it adds no icons, it only listens for Space in the list of files. PDF pages are
 drawn by a separate process, so a damaged file cannot take Dolphin down.
 
+## Round corners
+
+KWin only rounds the top of a window, and its blur paints a square patch behind the curve. `ar-os-effects`
+is a small KWin plugin that cuts the lower corners and keeps what is behind all four corners sharp. Windows
+that fill the screen from top to bottom are skipped, so films and games keep the direct way to the screen.
+A plugin only fits the KWin version it was made for. With another version KWin leaves it out and the lower
+corners are square again. It is off on computers without a fast graphics chip.
+
 ## App names
 
 People look for "Files", not "Dolphin". `ar-app-names` writes copies of the menu entries with plain

@@ -97,6 +97,7 @@ preselected and are labelled wherever they are offered.
 | `packages/ar-os-desktop` | Plasma defaults, performance profiles, light/dark and layout switching |
 | `packages/ar-os-center` | Settings, the calculator and the Windows app launcher |
 | `packages/ar-os-quicklook` | Quick Look for the file manager |
+| `packages/ar-os-effects` | Round window corners, a small KWin plugin |
 | `packages/ar-os-installer` | Calamares settings and helper modules, used on the USB stick only |
 | `iso` | live-build configuration and package lists |
 | `tools` | Publishing an update to everyone who uses AR OS |

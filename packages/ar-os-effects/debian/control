@@ -1,0 +1,16 @@
+Source: ar-os-effects
+Section: kde
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), kwin-dev, libepoxy-dev, libkf6config-dev, libkf6coreaddons-dev, pkgconf, qt6-base-dev
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-effects
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Round window corners for AR OS
+ Rounds the lower corners of windows, like the upper ones. Works with the
+ KWin version it was made for. With any other version KWin leaves it out and
+ windows keep square lower corners.
