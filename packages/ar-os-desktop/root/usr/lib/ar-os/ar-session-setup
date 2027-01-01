@@ -15,6 +15,12 @@ if [ ! -e "$state/clock" ]; then
   mkdir -p "$state" && : >"$state/clock"
 fi
 
+# No welcome page in Archives. Ark has a system file for this already, and two packages cannot bring the same one.
+if [ ! -e "$state/ark" ]; then
+  kwriteconfig6 --file arkrc --group General --key ShowWelcomeScreenOnStartup false
+  mkdir -p "$state" && : >"$state/ark"
+fi
+
 tier=balanced
 [ -r /run/ar-os/tier ] && tier=$(sed -n 's/^TIER=//p' /run/ar-os/tier)
 grep -qs "^LIGHT=1" /run/ar-os/tier && tier=light
