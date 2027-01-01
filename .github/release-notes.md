@@ -15,6 +15,8 @@
 - The game speed boost never switched on. Now it does
 - The start menu of the PC says "AR OS" instead of "debian"
 - The dock no longer turns black when you change to dark mode without graphics effects
+- A wrong Wi-Fi password says so and asks again, and sharing your internet as a hotspot works
+- The lock screen has a new clock that always shows 24 hours
 
 Already using AR OS 1.0? The update comes by itself. Your files, apps and settings stay.
 
