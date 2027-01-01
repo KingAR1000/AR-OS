@@ -101,9 +101,16 @@ FG = 'class="ColorScheme-Text" fill="currentColor"'
 HL = 'class="ColorScheme-Highlight" fill="currentColor"'
 
 
-def surface(r, opacity, margin, thick=None, sh=(26, .34), line=.13):
+def rim(tall):
+    """The edge of a piece of glass: light catches the top, fades along the sides and comes back a little below."""
+    stops = "".join(f'<stop offset="{at}" stop-color="#fff" stop-opacity="{see}"/>' for at, see in ((0, .62), (.34, .20), (.66, .16), (1, .36)))
+    return f'<defs><linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{tall}">{stops}</linearGradient></defs>'
+
+
+def surface(r, opacity, margin, thick=None, sh=(26, .34), glass=False):
     d, sh_tiles = shadow(r, *sh)
-    body = (d + STYLE + slices("", r, 20, f'{BG} opacity="{opacity}"', border=f'{FG} opacity="{line}"')
+    body = (d + (rim(2 * r + 20) if glass else "") + STYLE
+            + slices("", r, 20, f'{BG} opacity="{opacity}"', border='fill="url(#rim)"' if glass else f'{FG} opacity=".13"')
             + slices("mask-", r, 20, 'fill="#000"', ox=0, oy=120) + sh_tiles + hints(margin))
     if thick:
         body += hints(thick, "thick-", 360) + '<rect id="thick-center" x="200" y="360" width="8" height="8" fill="#000" opacity="0"/>'
@@ -178,10 +185,10 @@ def plasma_theme(out):
     """The shell theme. Light and dark are twins: a new name is what makes the shell load every picture again."""
     for glass in (False, True):
         files = {}
-        panel_see, popup_see = (.42, .58) if glass else (.72, .86)
+        panel_see, popup_see = (.50, .82) if glass else (.72, .86)
         for folder, panel, popup in (("", .97, 1), ("translucent/", panel_see, popup_see), ("solid/", 1, 1), ("opaque/", 1, 1)):
-            files[f"{folder}widgets/panel-background.svg"] = surface(RADIUS_DOCK, panel, (3, 3, 6, 6), (5, 5, 8, 8), sh=(22, .17), line=.20 if glass else .13)
-            files[f"{folder}dialogs/background.svg"] = surface(RADIUS_POPUP, popup, 9, sh=(34, .28), line=.20 if glass else .13)
+            files[f"{folder}widgets/panel-background.svg"] = surface(RADIUS_DOCK, panel, (3, 3, 6, 6), (5, 5, 8, 8), sh=(22, .17), glass=glass)
+            files[f"{folder}dialogs/background.svg"] = surface(RADIUS_POPUP, popup, 9, sh=(34, .28), glass=glass)
             files[f"{folder}widgets/tooltip.svg"] = surface(10, min(1, popup + .06), 8, sh=(18, .22))
         files["widgets/background.svg"] = surface(RADIUS_POPUP, .60 if glass else .90, 12, sh=(20, .28))
         files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .40 if glass else .55, 12, sh=(16, .20))
@@ -424,7 +431,7 @@ def color_scheme(out, t):
             + sec("Header", t["header"], t["window_alt"]) + sec("Header][Inactive", t["header_inactive"], t["window_alt"])
             + sec("Tooltip", t["tooltip"], t["window_alt"]) + sec("Complementary", DARK["window"], DARK["window_alt"]).replace(css(t["text"]), css(DARK["text"])).replace(css(t["text_dim"]), css(DARK["text_dim"])) + sel
             + "[ColorEffects:Disabled]\nColor=56,56,64\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n"
-              "[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.02\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n"
+              "[ColorEffects:Inactive]\nChangeSelectionColor=false\nColor=112,111,110\nColorAmount=0.02\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n"
             + f"[General]\nColorScheme={t['name']}\nName={t['title']}\nshadeSortColumn=true\n\n[KDE]\ncontrast=0\n\n"
             + f"[WM]\nactiveBackground={css(t['header'])}\nactiveBlend={css(t['header'])}\nactiveForeground={css(t['text'])}\n"
               f"inactiveBackground={css(t['header_inactive'])}\ninactiveBlend={css(t['header_inactive'])}\ninactiveForeground={css(t['text_dim'])}\n")

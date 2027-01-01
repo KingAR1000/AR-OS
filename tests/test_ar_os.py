@@ -342,6 +342,22 @@ class LookSettings(unittest.TestCase):
             self.assertEqual([m.get("A", k, "none", "kwinrc") for k in "yqx"], ["3", "5", "none"])
             self.assertEqual(os.listdir(t).count("kwinrc"), 1)
 
+    def test_glass_turns_on_what_it_needs(self):
+        m = script(PK / "ar-os-desktop/root/usr/bin/ar-look", "ar_look_glass")
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(m, "CONFIG", Path(t)), mock.patch.dict(os.environ, {"XDG_CONFIG_DIRS": f"{t}/sys"}), mock.patch.object(m, "run"):
+            def effects():
+                return [m.get("Plugins", f"{k}Enabled", file="kwinrc") for k in ("contrast", "blur")]
+            m.put("Plugins", "blurEnabled", "true", "kwinrc")
+            m.see_through(True)
+            self.assertEqual(effects(), ["true", "true"])
+            m.see_through(False)
+            self.assertEqual(effects(), ["false", "true"])
+            with mock.patch.object(m, "lines", lambda p, old=m.lines: ["TIER=eco"] if p == Path("/run/ar-os/tier") else old(p)):
+                m.see_through(True)
+                self.assertEqual(effects(), ["true", "true"])
+                m.see_through(False)
+                self.assertEqual(effects(), ["false", "false"])
+
 
 class Look(unittest.TestCase):
     @staticmethod

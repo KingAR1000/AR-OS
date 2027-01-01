@@ -192,6 +192,19 @@ def controls(style, accent):
     (mine / "kvantum.kvconfig").write_text(f"[General]\ntheme={name}\n")
 
 
+def see_through(glass):
+    """Plasma takes its see-through panels only while KWin runs "contrast", and without "blur" they would be hard to read."""
+    effects = {"contrast": glass}
+    if glass:
+        effects["blur"] = True
+    elif "TIER=eco" in lines(Path("/run/ar-os/tier")):
+        effects["blur"] = False
+    for name, on in effects.items():
+        put("Plugins", f"{name}Enabled", str(on).lower(), "kwinrc")
+        run("dbus-send", "--session", "--print-reply", "--dest=org.kde.KWin", "/Effects",        # a running KWin has to be told
+            f"org.kde.kwin.Effects.{'load' if on else 'unload'}Effect", f"string:{name}")
+
+
 def dress(now, style, accent, full=True):
     with dock_down():
         _dress(now, style, accent, full)
@@ -231,6 +244,7 @@ def _dress(now, style, accent, full):
         put("Theme", "name", panels, "plasmarc")
     put("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae", "kwinrc")
     put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_glass" if style == "glass" else "") + ("_dark" if dark else ""), "kwinrc")
+    see_through(style == "glass")
     buttons(get("Desktop", "Layout", "ar"))                # applying a theme resets their order
     for name in ("Fusion", "kvantum-dark" if dark else "kvantum"):      # running programs load the controls again when the style changes
         put("KDE", "widgetStyle", name, "kdeglobals")
@@ -295,7 +309,9 @@ def main(a):
         # AR OS 1.0 drew windows and controls another way: its users move over at their first login.
         old = get("org.kde.kdecoration2", "theme", file="kwinrc").startswith("__aurorae__svg__AROS")
         now = wanted() if s["mode"] == "auto" else s["now"]
-        if old or now != s["now"]:
+        # Before 1.2 the glass style left the panels solid.
+        solid = s["style"] == "glass" and get("Plugins", "contrastEnabled", file="kwinrc") != "true"
+        if old or solid or now != s["now"]:
             dress(now, s["style"], s["accent"])
     elif a[:1] == ["style"] and a[1:] in (["classic"], ["glass"]):
         if a[1] == "glass" and not s["canGlass"]:

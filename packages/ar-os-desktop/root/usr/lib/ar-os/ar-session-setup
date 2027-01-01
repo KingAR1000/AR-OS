@@ -36,7 +36,8 @@ case "$tier" in
     w ksplashrc KSplash Engine none
     w baloofilerc 'Basic Settings' Indexing-Enabled false ;;
   eco)
-    w kwinrc Plugins blurEnabled false
+    # Glass is a choice, and it needs this.
+    [ "$(kreadconfig6 --file ar-osrc --group Look --key Style)" = glass ] || w kwinrc Plugins blurEnabled false
     w kwinrc Plugins aros_cornersEnabled false
     w kwinrc Plugins magiclampEnabled false
     w kwinrc Plugins squashEnabled true
