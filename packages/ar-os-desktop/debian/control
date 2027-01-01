@@ -9,8 +9,8 @@ Rules-Requires-Root: no
 
 Package: ar-os-desktop
 Architecture: all
-Depends: ${misc:Depends}, ar-os-base, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
-Recommends: ar-os-center, ar-os-effects, ar-os-quicklook, dolphin, firefox-esr, konsole, plasma-discover
+Depends: ${misc:Depends}, ar-os-base, ar-os-effects, ar-os-quicklook, ar-os-theme, dbus-bin, libnotify-bin, plasma-desktop, plasma-nm, plasma-pa, plasma-workspace, qml6-module-qt-labs-folderlistmodel, sddm
+Recommends: ar-os-center, dolphin, firefox-esr, konsole, plasma-discover
 Description: AR OS desktop defaults
  Settings that turn KDE Plasma into the AR OS desktop, performance profiles for
  visual effects, and the ar-look command. Everything here is a default that

@@ -9,8 +9,8 @@ Rules-Requires-Root: no
 
 Package: ar-os-base
 Architecture: all
-Depends: ${misc:Depends}, python3:any, python3-dbus, pkexec, polkitd, flatpak, ufw, unattended-upgrades, systemd-zram-generator
-Recommends: dnsmasq-base, earlyoom, power-profiles-daemon, apparmor
+Depends: ${misc:Depends}, python3:any, python3-dbus, pkexec, polkitd, dnsmasq-base, flatpak, ufw, unattended-upgrades, systemd-zram-generator
+Recommends: earlyoom, power-profiles-daemon, apparmor
 Description: AR OS base system
  Identity, security defaults, hardware-aware tuning and the ar-feature tool that
  installs optional extras such as Windows app support, gaming and drivers.
