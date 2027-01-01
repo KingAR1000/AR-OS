@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Put our clock on the lock screen. KDE's own file stays next to it, and every update of it is used again.
+# Put our clock on the lock screen, with a wide soft glow instead of a hard black edge. KDE's own file stays next to it, and every update of it is used again.
 set -eu
 f=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml
 [ -e $f.kde ] || exit 0
-sed 's/^\( *\)Clock {$/\1ArClock {/' $f.kde >$f.new
+sed 's/^\( *\)Clock {$/\1ArClock { shaded: lockScreenRoot.uiVisible/; /id: clockShadow/,/color *:/{s/radius: 6/radius: 32/; s/samples: 14/samples: 65/; s/spread: 0.3/spread: 0/; s/color : "black"/color: clock.glow/}' $f.kde >$f.new
 chmod 644 $f.new
 mv $f.new $f
