@@ -29,6 +29,8 @@ system, the exact licence and authors of each package are in
 | [Calamares](https://calamares.io) | Installer framework | GPL-3.0+ |
 | [Kvantum](https://github.com/tsujan/Kvantum) by Pedram Pourang | Draws the AR OS controls in Qt apps | GPL-3.0+ |
 | [Breeze](https://invent.kde.org/plasma/breeze) | Some status icons, and styles for older apps | LGPL-3.0+, GPL-2.0+ |
+| [Plasma](https://invent.kde.org/plasma/plasma-workspace) | The logic below our lock screen, notifications and menus | GPL-2.0+ |
+| Breeze Dark by Volker Krause and Dominik Haumann | Base of the text editor colours | MIT |
 | [Bibata](https://github.com/ful1e5/Bibata_Cursor) | Mouse cursors | GPL-3.0 |
 | [Inter](https://rsms.me/inter/) by Rasmus Andersson | Interface typeface | SIL OFL 1.1 |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Monospaced typeface | SIL OFL 1.1 |
@@ -39,7 +41,6 @@ system, the exact licence and authors of each package are in
 [Firefox ESR](https://www.mozilla.org/firefox/) (MPL-2.0),
 [uBlock Origin](https://github.com/gorhill/uBlock) (GPL-3.0+),
 [Haruna](https://haruna.kde.org) (GPL-3.0+),
-[Timeshift](https://github.com/linuxmint/timeshift) by Tony George and Linux Mint (GPL-3.0+),
 [Flatpak](https://flatpak.org) (LGPL-2.1+),
 [CUPS](https://openprinting.github.io/cups/) (Apache-2.0),
 [PipeWire](https://pipewire.org) (MIT),
@@ -51,6 +52,7 @@ system, the exact licence and authors of each package are in
 | Project | Licence |
 | --- | --- |
 | [Wine](https://www.winehq.org) | LGPL-2.1+ |
+| [XylarBlox](https://github.com/XylarBloxHQ/XylarBlox), which downloads Roblox (proprietary) | GPL-3.0 |
 | [keyd](https://github.com/rvaiya/keyd) | MIT |
 | [Winetricks](https://github.com/Winetricks/winetricks) | LGPL-2.1+ |
 | [DXVK](https://github.com/doitsujin/dxvk) | Zlib |

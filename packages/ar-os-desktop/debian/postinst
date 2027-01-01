@@ -1,4 +1,4 @@
 #!/bin/sh
 set -e
-case "$1" in configure | triggered) /usr/lib/ar-os/ar-app-names || true; /usr/lib/ar-os/ar-lock-clock || true ;; esac
+case "$1" in configure | triggered) /usr/lib/ar-os/ar-app-names || true; /usr/lib/ar-os/ar-kde-parts || true ;; esac
 #DEBHELPER#

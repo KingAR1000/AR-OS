@@ -1,10 +1,20 @@
 #!/bin/sh
 set -e
-# Our copies of two KDE files. The phone sign in the menu bar would start KDE Connect at every login, also without a
-# phone; ours appears when KDE Connect is running. And the lock screen gets our clock, see ar-lock-clock.
+# Our copies of some KDE files. The phone sign in the menu bar would start KDE Connect at every login, also without a
+# phone; ours appears when KDE Connect is running. All others are made by ar-kde-parts.
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
   for f in /usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json \
-           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml; do
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/applet/CompactApplet.qml \
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml \
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/osd/OsdItem.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/main.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/items/PlasmoidItem.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/ExpandedRepresentation.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/PopupDialog.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/PopupDialog.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/main.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/global/Globals.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/delegates/DelegatePopup.qml; do
     if [ "$(dpkg-divert --listpackage $f)" != ar-os-desktop ]; then
       [ ! -e $f ] || cp -p $f $f.kde
       dpkg-divert --package ar-os-desktop --no-rename --divert $f.kde --add $f >/dev/null

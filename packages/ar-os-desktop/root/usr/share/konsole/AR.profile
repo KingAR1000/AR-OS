@@ -8,6 +8,7 @@ Parent=FALLBACK/
 TerminalColumns=100
 TerminalRows=28
 TerminalMargin=14
+ShowTerminalSizeHint=false
 
 [Interaction Options]
 AutoCopySelectedText=false

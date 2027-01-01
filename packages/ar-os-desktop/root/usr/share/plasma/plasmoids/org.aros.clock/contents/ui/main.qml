@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The clock of AR OS: always 09:05 and never 9:5, in every language. A click opens the calendar.
+// The clock of AR OS: always 09:05 and never 9:5, in every language. A click opens the calendar and what you missed.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -70,10 +70,10 @@ PlasmoidItem {
         }
     }
     fullRepresentation: Item {
-        Layout.preferredWidth: 276; Layout.minimumWidth: 276; Layout.maximumWidth: 276
+        Layout.preferredWidth: 320; Layout.minimumWidth: 320; Layout.maximumWidth: 320
         Layout.preferredHeight: month.item ? month.item.implicitHeight : 330
         Layout.minimumHeight: Layout.preferredHeight; Layout.maximumHeight: Layout.preferredHeight
-        Loader { id: month; anchors.fill: parent; active: root.expanded; source: "Month.qml"; onLoaded: { item.today = Qt.binding(() => root.now); item.forceActiveFocus() } }
+        Loader { id: month; anchors.fill: parent; active: root.expanded; source: "Month.qml"; onLoaded: { item.today = Qt.binding(() => root.now); item.done.connect(() => root.expanded = false); item.forceActiveFocus() } }
     }
     Plasmoid.contextualActions: [
         PlasmaCore.Action { text: Words.t("Date and time settings…"); icon.name: "configure"; onTriggered: Qt.openUrlExternally("systemsettings:kcm_clock") }

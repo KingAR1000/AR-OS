@@ -15,7 +15,6 @@ Page {
         Entry { go: true; iconSize: 40; icon: "ar-page-check"; strong: true; title: qsTr("Check my computer"); text: qsTr("See whether every part works"); onClicked: page.app.page = "check" }
         Entry { go: true; iconSize: 40; icon: "ar-windows-apps"; strong: true; title: qsTr("Windows apps, games and Office"); text: qsTr("Run .exe files, get Steam or LibreOffice"); onClicked: page.app.page = "extras" }
         Entry { go: true; iconSize: 40; icon: "plasmadiscover"; strong: true; title: qsTr("Get apps"); text: qsTr("Browse thousands in Software"); onClicked: page.center.open("software") }
-        Entry { go: true; iconSize: 40; icon: "timeshift"; strong: true; title: qsTr("Set up backups"); text: qsTr("Undo a bad update in minutes"); onClicked: page.center.open("backup") }
         Entry { go: true; iconSize: 40; icon: "kdeconnect"; strong: true; title: qsTr("Connect your phone"); text: qsTr("Share files and notifications"); onClicked: page.app.page = "protection" }
         Entry { go: true; iconSize: 40; icon: "ar-tips"; strong: true; title: qsTr("Learn the basics"); text: qsTr("From Windows or a Mac"); onClicked: page.app.page = "tips" }
     }

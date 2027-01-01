@@ -23,7 +23,6 @@ Page {
         Entry { go: true; icon: "preferences-system-session-services"; title: qsTr("Start with the computer"); text: qsTr("Apps that open when you log in"); onClicked: page.center.kcm("kcm_autostart") }
         Entry { go: true; icon: "preferences-desktop-search"; title: qsTr("File search"); onClicked: page.center.kcm("kcm_baloofile") }
         Entry { go: true; icon: "preferences-system-disks"; title: qsTr("Disks"); onClicked: page.center.open("disks") }
-        Entry { go: true; icon: "timeshift"; title: qsTr("Backups"); text: qsTr("Go back to yesterday if an update misbehaves"); onClicked: page.center.open("backup") }
     }
     Card {
         Entry { go: true; icon: "ar-page-tips"; title: qsTr("Welcome and first steps"); onClicked: page.app.page = "welcome" }

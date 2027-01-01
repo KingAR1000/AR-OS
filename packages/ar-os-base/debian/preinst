@@ -1,5 +1,10 @@
 #!/bin/sh
 set -e
+# An older AR OS would bring back holes that were closed since.
+if [ "$1" = upgrade ] && [ -n "$3" ] && dpkg --compare-versions "$3" lt "$2"; then
+  echo "AR OS $2 is installed. Going back to $3 is not possible, because older versions miss security fixes." >&2
+  exit 1
+fi
 # Keep Debian's own identity file next to ours; base-files keeps updating that copy.
 f=/usr/lib/os-release
 if [ "$1" = install ] || [ "$1" = upgrade ]; then

@@ -1,0 +1,97 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install, update or remove XylarBlox, the free launcher that runs Roblox on Linux.
+
+The file comes from the releases on GitHub and is checked against the SHA-256 sum published there.
+Run as root. XylarBlox itself is GPL-3.0; Roblox, which it downloads, is not free software.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com/repos/XylarBloxHQ/XylarBlox/releases/latest"
+HOME = Path("/usr/local/lib/xylarblox")
+MENU = Path("/usr/local/share/applications/org.xylarblox.XylarBlox.desktop")
+ENTRY = """[Desktop Entry]
+Type=Application
+Name=XylarBlox
+Comment=Play Roblox
+Comment[nl]=Speel Roblox
+Comment[de]=Roblox spielen
+Comment[es]=Juega a Roblox
+Comment[fr]=Jouer à Roblox
+Exec={app}
+Icon=org.xylarblox.XylarBlox
+Keywords=roblox;game;
+Categories=Game;
+StartupNotify=true
+StartupWMClass=org.xylarblox.XylarBlox
+"""
+TAG = re.compile(r"v\d+(\.\d+){1,3}")
+
+
+def get(url):
+    if not url.startswith("https://"):
+        raise SystemExit("Refusing a download that is not encrypted")
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ar-xylarblox"}), timeout=60)
+
+
+def install(home=HOME, menu=MENU):
+    with get(API) as r:
+        rel = json.load(r)
+    tag = rel["tag_name"]
+    if not TAG.fullmatch(tag):
+        raise SystemExit(f"Unexpected release name: {tag!r}")
+    app, mark = home / "XylarBlox.AppImage", home / "version"
+    if app.is_file() and mark.is_file() and mark.read_text() == tag:
+        print(f"XylarBlox {tag} is already installed")
+        return
+    name = f"XylarBlox-{tag}-x86_64.AppImage"
+    files = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
+    if name not in files or "SHA256SUMS" not in files:
+        raise SystemExit("This release of XylarBlox has no file for this computer yet")
+    with get(files["SHA256SUMS"]) as r:
+        sums = dict(reversed(x.split(None, 1)) for x in r.read(65536).decode().splitlines() if " " in x)
+    want = {k.strip().lstrip("*"): v for k, v in sums.items()}.get(name, "").lower()
+    home.mkdir(parents=True, exist_ok=True)
+    h, part = hashlib.sha256(), None
+    try:
+        with get(files[name]) as r, tempfile.NamedTemporaryFile(dir=home, prefix=".download-", delete=False) as out:
+            part = Path(out.name)
+            while chunk := r.read(1 << 20):
+                h.update(chunk)
+                out.write(chunk)
+        if h.hexdigest() != want:
+            raise SystemExit("The download is damaged (checksum mismatch). Nothing was installed.")
+        part.chmod(0o755)
+        os.replace(part, app)       # a running copy keeps the old file until it is closed
+    finally:
+        if part:
+            part.unlink(missing_ok=True)
+    mark.write_text(tag)
+    menu.parent.mkdir(parents=True, exist_ok=True)
+    menu.write_text(ENTRY.format(app=app))
+    menu.chmod(0o644)
+    print(f"XylarBlox {tag} installed")
+
+
+def remove(home=HOME, menu=MENU):
+    for p in (menu, home / "XylarBlox.AppImage", home / "version", *home.glob(".download-*")):
+        p.unlink(missing_ok=True)
+    if home.is_dir() and not any(home.iterdir()):
+        home.rmdir()
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(prog="ar-xylarblox", description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["install", "update", "remove"])
+    cmd = ap.parse_args().cmd
+    if cmd == "update" and not (HOME / "XylarBlox.AppImage").is_file():
+        sys.exit(0)
+    remove() if cmd == "remove" else install()

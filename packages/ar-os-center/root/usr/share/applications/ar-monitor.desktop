@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Name[nl]=Systeemmonitor
+Name[de]=Systemmonitor
+Name[es]=Monitor del sistema
+Name[fr]=Moniteur système
+Comment=See what makes the computer slow, and stop it
+Comment[nl]=Zie wat de computer traag maakt, en stop het
+Comment[de]=Zeigt, was den Computer bremst, und beendet es
+Comment[es]=Mira qué ralentiza el ordenador y detenlo
+Comment[fr]=Voir ce qui ralentit l’ordinateur et l’arrêter
+Exec=ar-monitor
+Icon=utilities-system-monitor
+Categories=Qt;KDE;System;Monitor;
+Keywords=task manager;process;memory;cpu;kill;taakbeheer;proces;geheugen;prozess;speicher;proceso;memoria;processus;mémoire;
+StartupNotify=true
+StartupWMClass=ar-monitor
+SingleMainWindow=true
+X-KDE-Shortcuts=Meta+Esc,Ctrl+Shift+Esc

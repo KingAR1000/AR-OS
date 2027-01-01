@@ -1,5 +1,53 @@
 [
  {
+  "version": "1.2 Beta",
+  "date": "2027-01",
+  "points": [
+   {
+    "en": "Much more polished: a new lock screen, notifications, network and battery menus, volume pop-up and shut-down window, all our own.",
+    "nl": "Nog mooier: een nieuw vergrendelscherm, nieuwe meldingen, netwerk- en batterijmenu's, volumemelding en uitzetvenster, allemaal van onszelf.",
+    "de": "Noch schöner: neuer Sperrbildschirm, neue Mitteilungen, Netzwerk- und Batteriemenüs, Lautstärkeanzeige und Ausschaltfenster, alles selbst gemacht.",
+    "es": "Más bonito: nueva pantalla de bloqueo, notificaciones, menús de red y batería, aviso de volumen y ventana de apagado, todo propio.",
+    "fr": "Plus beau : nouvel écran de verrouillage, notifications, menus réseau et batterie, indicateur de volume et fenêtre d’extinction, tous maison."
+   },
+   {
+    "en": "Click the clock to see what you missed.",
+    "nl": "Klik op de klok om te zien wat je gemist hebt.",
+    "de": "Klicke auf die Uhr, um zu sehen, was du verpasst hast.",
+    "es": "Haz clic en el reloj para ver lo que te perdiste.",
+    "fr": "Cliquez sur l’horloge pour voir ce que vous avez manqué."
+   },
+   {
+    "en": "Our own System Monitor shows which app makes the computer slow.",
+    "nl": "Onze eigen Systeemmonitor laat zien welke app de computer traag maakt.",
+    "de": "Unser eigener Systemmonitor zeigt, welche App den Computer bremst.",
+    "es": "Nuestro propio Monitor del sistema muestra qué app ralentiza el ordenador.",
+    "fr": "Notre propre Moniteur système montre quelle app ralentit l’ordinateur."
+   },
+   {
+    "en": "Lighter and faster, most of all on older computers.",
+    "nl": "Lichter en sneller, vooral op oudere computers.",
+    "de": "Leichter und schneller, vor allem auf älteren Computern.",
+    "es": "Más ligero y rápido, sobre todo en ordenadores antiguos.",
+    "fr": "Plus léger et plus rapide, surtout sur les anciens ordinateurs."
+   },
+   {
+    "en": "XylarBlox, for playing Roblox, is a new extra in Apps and extras.",
+    "nl": "XylarBlox, om Roblox te spelen, is een nieuwe extra bij Apps en extra's.",
+    "de": "XylarBlox zum Spielen von Roblox ist ein neues Extra unter Apps und Extras.",
+    "es": "XylarBlox, para jugar a Roblox, es un nuevo extra en Apps y extras.",
+    "fr": "XylarBlox, pour jouer à Roblox, est un nouvel extra dans Apps et extras."
+   },
+   {
+    "en": "Backups with Timeshift are gone: everyone stays on the newest, safest version. Backups you already have are kept.",
+    "nl": "Back-ups met Timeshift zijn weg: iedereen blijft op de nieuwste, veiligste versie. Back-ups die je al hebt blijven.",
+    "de": "Sicherungen mit Timeshift sind weg: Alle bleiben auf der neuesten, sichersten Version. Vorhandene Sicherungen bleiben erhalten.",
+    "es": "Ya no hay copias con Timeshift: todos siguen en la versión más nueva y segura. Las copias que ya tengas se conservan.",
+    "fr": "Plus de sauvegardes Timeshift : tout le monde reste sur la version la plus récente et sûre. Vos sauvegardes existantes sont conservées."
+   }
+  ]
+ },
+ {
   "version": "1.1 Beta",
   "date": "2027-01",
   "points": [

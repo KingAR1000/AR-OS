@@ -10,6 +10,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.brightnesscontrolplugin as Light
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.plasma.private.volume as Volume
+import "file:///usr/share/ar-os/kde/bits"
 import "file:///usr/share/ar-os/words.js" as Words
 
 Item {
@@ -180,7 +181,7 @@ Item {
                     implicitHeight: 60; Layout.fillHeight: true
                     Switch {
                         anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                        text: Words.t("Dark Mode"); symbol: "weather-clear-night-symbolic"; on: root.dark; state_: root.dark ? Words.t("On") : Words.t("Off")
+                        text: Words.t("Dark Mode"); symbol: "redshift-status-on-symbolic"; on: root.dark; state_: root.dark ? Words.t("On") : Words.t("Off")
                         onClicked: { shell.connectSource("setsid -f ar-look " + (root.dark ? "light" : "dark") + " >/dev/null 2>&1"); root.leave() }
                     }
                 }
@@ -190,7 +191,7 @@ Item {
             implicitHeight: 60
             Switch {
                 anchors { left: parent.left; right: parent.right; margins: 9; verticalCenter: parent.verticalCenter }
-                text: Words.t("Night Light"); symbol: "redshift-status-on-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "screens"
+                text: Words.t("Night Light"); symbol: "weather-clear-night-symbolic"; on: night.enabled && night.running && !night.inhibited; page: "screens"
                 enabled: night.available
                 state_: !night.available ? Words.t("Not available") : !night.enabled ? Words.t("Warmer colours in the evening. Click to set up") : night.inhibited ? Words.t("Off") : night.daylight ? Words.t("On, starts in the evening") : Words.t("On")
                 onClicked: night.enabled ? night.toggleInhibition() : root.settings("screens")
@@ -218,6 +219,28 @@ Item {
             value: root.sink ? Math.min(1, root.sink.volume / Volume.PulseAudio.NormalVolume) : 0
             onMoved: to => { root.sink.volume = Math.round(to * Volume.PulseAudio.NormalVolume); root.sink.muted = to <= 0 }
             onPressedIcon: root.sink.muted = !root.sink.muted
+        }
+        Card {          // with more than one speaker: which one plays
+            visible: speakers.count > 1
+            implicitHeight: outs.implicitHeight + 16
+            ColumnLayout {
+                id: outs
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                spacing: 1
+                Head { small: true; text: Words.t("Play sound on") }
+                Repeater {
+                    id: speakers
+                    model: Volume.PulseObjectFilterModel { filterOutInactiveDevices: true; sourceModel: Volume.SinkModel {} }
+                    Line {
+                        required property var model
+                        readonly property var out: model.PulseObject
+                        sign: /head|ear/i.test(out?.formFactor ?? "") ? "audio-headphones-symbolic" : "audio-speakers-symbolic"
+                        text: out?.description ?? ""
+                        on: out?.default ?? false
+                        onClicked: out.default = true
+                    }
+                }
+            }
         }
         Card {
             visible: root.player !== null && root.player !== undefined && (root.player.track ?? "") !== ""

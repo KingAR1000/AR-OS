@@ -26,7 +26,6 @@ Page {
     }
     Card {
         Entry { icon: "kdeconnect"; title: qsTr("Phone connection"); text: qsTr("Share files and notifications with your phone on home networks"); Toggle { on: page.sec.phone; enabled: page.center.busy === ""; onAsked: to => page.center.setPhone(to) } Push { text: qsTr("Pair…"); enabled: page.sec.phone; onClicked: page.center.open("phone") } }
-        Entry { icon: "timeshift"; title: qsTr("Backups"); text: qsTr("Go back to yesterday if an update misbehaves"); Push { text: qsTr("Set up…"); onClicked: page.center.open("backup") } }
     }
     Card {
         Entry { go: true; title: qsTr("Recently opened files"); text: qsTr("How long they are remembered, and forget them now"); onClicked: page.center.kcm("kcm_recentFiles") }

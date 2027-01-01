@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Puts the installer on the desktop of the "Try AR OS" session.
+# Puts the installer on the desktop of the "Try AR OS" session, and says so when a newer AR OS is out.
 d=$(xdg-user-dir DESKTOP)
 mkdir -p "$d" && cp -n /usr/share/applications/ar-install.desktop "$d/" && chmod +x "$d/ar-install.desktop"
-exit 0
+exec /usr/lib/ar-os/ar-newer watch

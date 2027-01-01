@@ -1,5 +1,5 @@
 [Unit]
-Description=Update the apps from Flathub
+Description=Update the apps from Flathub and GitHub
 ConditionPathExists=!/run/live/medium
 ConditionACPower=true
 Wants=network-online.target
@@ -11,6 +11,8 @@ Type=oneshot
 ExecCondition=/bin/sh -c 'nm-online -q -t 60 && ! nmcli -t -f GENERAL.METERED device show | grep -q ":yes"'
 # The same switch as for all other updates.
 ExecCondition=/bin/sh -c 'eval "$(apt-config shell on APT::Periodic::Unattended-Upgrade)"; [ "$${on:-0}" != 0 ]'
+ExecStart=-/usr/lib/ar-os/ar-retire
+ExecStart=-/usr/bin/ar-xylarblox update
 ExecStart=/usr/bin/flatpak update --system --noninteractive --assumeyes
 Nice=15
 IOSchedulingClass=idle

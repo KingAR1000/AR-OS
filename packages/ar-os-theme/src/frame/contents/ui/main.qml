@@ -3,6 +3,7 @@
 import QtQuick
 import org.kde.kwin.decoration
 import org.kde.ksvg as KSvg
+import "file:///usr/share/ar-os/words.js" as Words
 
 Decoration {
     id: root
@@ -73,7 +74,11 @@ Decoration {
             font: options.titleFont
             color: root.active ? tone.ink : tone.inkInactive
             // "Home — Files" becomes "Home": the menu bar already names the program
-            text: decoration.client.caption.replace(/^(.+\S)\s+[—–]\s+[^—–]{1,40}$/, "$1")
+            // and nothing open gives "Okular", which is the name people do not see anywhere else
+            readonly property var plain: ({ "Okular": "Documents", "Haruna": "Player", "Ark": "Archives", "Dolphin": "Files", "Gwenview": "Photos", "KWrite": "Text Editor", "Discover": "Software" })
+            // Files says where you are below this line already.
+            readonly property string said: /\s[—–]\sDolphin$/.test(decoration.client.caption) ? "" : decoration.client.caption.replace(/^(.+\S)\s+[—–]\s+[^—–]{1,40}$/, "$1")
+            text: plain[said] ? Words.t(plain[said]) : said
         }
     }
     Component {

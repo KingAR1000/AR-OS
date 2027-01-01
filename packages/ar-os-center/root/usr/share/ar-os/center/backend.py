@@ -25,7 +25,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 # Everything the interface may open, by name. Nothing else can be launched.
 OPEN = {
     "software": ["plasma-discover"], "updates": ["plasma-discover", "--mode", "update"], "advanced": ["systemsettings"],
-    "phone": ["kdeconnect-app"], "backup": ["timeshift-launcher"], "monitor": ["plasma-systemmonitor"], "pair": ["bluedevil-wizard"],
+    "phone": ["kdeconnect-app"], "monitor": ["ar-monitor"], "pair": ["bluedevil-wizard"],
     "portal": ["xdg-open", "http://networkcheck.kde.org"], "cleanup": ["xdg-open", str(Path.home())], "disks": ["partitionmanager"],
     "testsound": ["pw-play", "/usr/share/sounds/ocean/stereo/completion-success.oga"],
     "source": ["xdg-open", "https://github.com/KingAR1000/AR-OS"],

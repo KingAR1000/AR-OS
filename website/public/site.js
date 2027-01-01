@@ -159,7 +159,7 @@ if (fine.matches) {
   dock.addEventListener("pointerleave", () => tabs.forEach(a => a.style.setProperty("--grow", 0)));
 }
 {
-  const names = ["dolphin ar-look ar-tips ar-shield gwenview konsole ar-games kcalc okular ar-chip kdeconnect timeshift",
+  const names = ["dolphin ar-look ar-tips ar-shield gwenview konsole ar-games kcalc okular ar-chip kdeconnect ar-lock",
     "ar-mail systemsettings ar-windows-apps haruna spectacle ar-creative plasmadiscover kate ar-lock ar-launchpad printer",
     "ar-tips ark ar-dev utilities-system-monitor ar-access ar-install printer dolphin gwenview ar-shield"];
   rows.forEach((r, i) => { for (const n of names[i].split(" ")) { const im = new Image(144, 144); im.src = `/img/icons/${n}.webp`; im.alt = ""; im.loading = "lazy"; r.append(im); } });

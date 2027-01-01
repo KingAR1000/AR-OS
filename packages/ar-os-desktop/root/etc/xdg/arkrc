@@ -1,0 +1,6 @@
+[General]
+ShowWelcomeScreenOnStartup=false
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

@@ -1,0 +1,132 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The system monitor of AR OS: which app makes the computer slow, and a way to stop it."""
+import os
+import signal
+import sys
+from pathlib import Path
+
+sys.path[:0] = ["/usr/share/ar-os/monitor", "/usr/share/ar-os/center"]
+sys.dont_write_bytecode = True
+
+from PySide6.QtCore import Property, QLocale, QObject, QTimer, QUrl, Signal, Slot  # noqa: E402
+from PySide6.QtGui import QIcon  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+import lang  # noqa: E402
+from load import PROC, Load, gather, memory, stat  # noqa: E402
+
+# Parts of the desktop that start like an app. Stopping them would only hurt.
+OURS = ("org.kde.plasmashell", "org.kde.kwin", "org.kde.ActivityManager", "org.kde.kded", "ksmserver", "org.kde.xwaylandvideobridge",
+        "org.freedesktop.portal", "xdg-desktop-portal", "at-spi", "dbus", "geoclue", "pam_kwallet", "ar-monitor", "kaccess", "org.kde.discover.notifier", "powerdevil", "baloo", "polkit")
+
+
+def entries():
+    """Name and picture of every app in the menu, by the name of its file."""
+    found, want = {}, lang.chosen()
+    for base in ["/var/lib/ar-os/xdg", str(Path.home() / ".local/share"), "/usr/local/share", "/usr/share",
+                 "/var/lib/flatpak/exports/share", str(Path.home() / ".local/share/flatpak/exports/share")]:
+        for p in Path(base, "applications").glob("*.desktop"):
+            if p.stem in found:
+                continue
+            row = {}
+            try:
+                for line in p.read_text(errors="replace").splitlines():
+                    if line.startswith("[") and row:
+                        break
+                    key, sep, value = line.partition("=")
+                    if sep:
+                        row[key.strip()] = value.strip()
+            except OSError:
+                continue
+            found[p.stem] = (row.get(f"Name[{want}]") or row.get("Name", p.stem), row.get("Icon", ""))
+    return found
+
+
+class Monitor(QObject):
+    changed = Signal()
+    setChanged = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._load, self._rows, self._cpu, self._mem, self._full = Load(), [], 0.0, 0, 1
+        self._apps, self._sort, self._everything, self._search = entries(), "cpu", False, ""
+        self._trend = [0.0] * 60
+        self._timer = QTimer(self, interval=2000, timeout=self.look)
+        self.look()
+        QTimer.singleShot(500, self.look)
+        self._timer.start()
+
+    @Slot(bool)
+    def watch(self, on):
+        """A window that is not seen does not have to measure."""
+        self._timer.start() if on else self._timer.stop()
+
+    def look(self):
+        self._cpu, rows = self._load.look()
+        self._mem, self._full = memory((PROC / "meminfo").read_text())
+        self._trend = self._trend[1:] + [self._cpu]
+        me, out = os.getuid(), []
+        if self._everything:
+            for r in rows:
+                out.append({"name": r["name"], "icon": self._apps.get(r["app"], ("", ""))[1], "cpu": r["cpu"], "mem": r["mem"], "ids": [[r["pid"], r["start"]]], "mine": r["uid"] == me})
+        else:
+            for a in gather(r for r in rows if r["uid"] == me):
+                if a["app"].startswith(OURS) or a["app"] not in self._apps:
+                    continue
+                name, icon = self._apps[a["app"]]
+                out.append({**a, "name": name, "icon": icon, "mine": True})
+        word = self._search.casefold()
+        out = [o for o in out if word in o["name"].casefold()]
+        out.sort(key=(lambda o: o["name"].casefold()) if self._sort == "name" else (lambda o: (-o[self._sort], o["name"].casefold())))
+        where = QLocale.system()
+        for o in out:
+            o["cpuText"] = f"{o['cpu']:.1f}%".replace(".", where.decimalPoint())
+            o["memText"] = where.formattedDataSize(int(o["mem"]), 1 if o["mem"] >= 1e9 else 0, QLocale.DataSizeFormat.DataSizeTraditionalFormat)
+            o["key"] = "-".join(map(str, o["ids"][0]))
+        self._rows = out
+        self.changed.emit()
+
+    rows = Property("QVariantList", lambda self: self._rows, notify=changed)
+    cpu = Property(float, lambda self: self._cpu, notify=changed)
+    trend = Property("QVariantList", lambda self: self._trend, notify=changed)
+    used = Property(float, lambda self: self._mem / self._full, notify=changed)
+    memText = Property(str, lambda self: lang.tr("%1 of %2", *(QLocale.system().formattedDataSize(int(x), 1, QLocale.DataSizeFormat.DataSizeTraditionalFormat) for x in (self._mem, self._full))), notify=changed)
+
+    def _put(name):                                                                            # noqa: N805
+        def put(self, value):
+            if getattr(self, name) != value:
+                setattr(self, name, value)
+                self.setChanged.emit()
+                self.look()
+        return put
+
+    sort = Property(str, lambda self: self._sort, _put("_sort"), notify=setChanged)
+    everything = Property(bool, lambda self: self._everything, _put("_everything"), notify=setChanged)
+    search = Property(str, lambda self: self._search, _put("_search"), notify=setChanged)
+
+    @Slot("QVariantList", bool)
+    def stop(self, ids, hard):
+        for pid, start in ids:
+            try:                                        # the number could belong to something else by now
+                if stat((PROC / str(int(pid)) / "stat").read_text())[3] == int(start):
+                    os.kill(int(pid), signal.SIGKILL if hard else signal.SIGTERM)
+            except (OSError, ValueError):
+                pass
+        QTimer.singleShot(400, self.look)
+
+
+os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+app = QApplication(sys.argv[:1])
+app.setApplicationName("ar-monitor")
+lang.start(app)
+app.setApplicationDisplayName(lang.tr("System Monitor"))
+app.setDesktopFileName("ar-monitor")
+app.setWindowIcon(QIcon.fromTheme("utilities-system-monitor"))
+monitor = Monitor()
+engine = QQmlApplicationEngine()
+engine.setInitialProperties({"monitor": monitor})
+engine.load(QUrl.fromLocalFile("/usr/share/ar-os/monitor/Monitor.qml"))
+sys.exit(app.exec() if engine.rootObjects() else 1)

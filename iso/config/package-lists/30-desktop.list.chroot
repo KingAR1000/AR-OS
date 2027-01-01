@@ -6,7 +6,6 @@ xwayland
 mesa-vulkan-drivers
 mesa-va-drivers
 libgl1-mesa-dri
-vulkan-tools
 # --- Audio ------------------------------------------------------------------
 pipewire
 pipewire-audio
@@ -30,7 +29,6 @@ sddm
 kde-config-sddm
 kde-config-gtk-style
 kde-config-screenlocker
-kde-config-plymouth
 breeze
 breeze-gtk-theme
 librsvg2-common
@@ -40,8 +38,6 @@ plasma-pa
 plasma-firewall
 plasma-disks
 plasma-thunderbolt
-plasma-browser-integration
-plasma-systemmonitor
 plasma-discover
 plasma-discover-backend-flatpak
 plasma-discover-backend-fwupd
@@ -99,7 +95,6 @@ switcheroo-control
 colord
 kde-config-flatpak
 kde-config-tablet
-kwayland-integration
 plasma-integration
 x11-xserver-utils
 xdg-desktop-portal

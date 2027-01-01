@@ -179,6 +179,71 @@ class Proton(unittest.TestCase):
             self.m.get("http://example.com/x")
 
 
+class XylarBlox(unittest.TestCase):
+    def setUp(self):
+        self.m = script(BASE / "usr/bin/ar-xylarblox", "ar_xylarblox")
+
+    def install(self, good):
+        import contextlib
+        import hashlib
+        import io
+        name, data = "XylarBlox-v0.54.7-x86_64.AppImage", b"app"
+        digest = hashlib.sha256(data).hexdigest() if good else "0" * 64
+        rel = {"tag_name": "v0.54.7", "assets": [{"name": name, "browser_download_url": "https://x/app"}, {"name": "SHA256SUMS", "browser_download_url": "https://x/sums"}]}
+        web = {self.m.API: json.dumps(rel).encode(), "https://x/app": data, "https://x/sums": f"{'1' * 64}  other.deb\n{digest}  {name}\n".encode()}
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(self.m, "get", lambda url: contextlib.closing(io.BytesIO(web[url]))), mock.patch("sys.stdout"):
+            home, menu = Path(t, "app"), Path(t, "menu/x.desktop")
+            try:
+                self.m.install(home, menu)
+            except SystemExit as e:
+                return str(e), sorted(os.listdir(home)), menu.exists()
+            have = sorted(os.listdir(home)), menu.exists()
+            self.m.remove(home, menu)
+            self.assertFalse(home.exists() or menu.exists())
+            return "", *have
+
+    def test_verified_download_installs_and_goes_away_again(self):
+        self.assertEqual(self.install(True), ("", ["XylarBlox.AppImage", "version"], True))
+
+    def test_damaged_download_is_refused(self):
+        msg, left, menu = self.install(False)
+        self.assertIn("damaged", msg)
+        self.assertEqual((left, menu), ([], False))
+
+
+class Newer(unittest.TestCase):
+    def setUp(self):
+        self.m = script(ROOT / "packages/ar-os-installer/root/usr/lib/ar-os/ar-newer", "ar_newer")
+
+    def ask(self, have, tags):
+        import contextlib
+        import io
+        with mock.patch.object(self.m, "own", lambda: have), mock.patch.object(self.m, "look", lambda: self.m.newest([{"tag_name": t} for t in tags])), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.m.main("")
+        return out.getvalue().strip()
+
+    def test_only_a_newer_version_is_told(self):
+        self.assertEqual(self.ask("1.2", ["v1.3", "v1.10", "nightly"]), "1.10")
+        self.assertEqual(self.ask("1.2", ["v1.2", "v1.1"]), "")
+        self.assertEqual(self.ask("1.3", []), "")
+
+    def test_every_language_is_complete(self):
+        self.assertEqual({len(t) for t in self.m.TEXT.values()}, {5})
+
+
+class Monitor(unittest.TestCase):
+    def test_processes_are_put_with_their_app(self):
+        sys.path.insert(0, str(CENTER / "usr/share/ar-os/monitor"))
+        import load
+        for line, app in (("0::/a/app.slice/app-org.kde.konsole-1234.scope", "org.kde.konsole"), ("0::/a/app-firefox\\x2desr@0f3ab.service", "firefox-esr"),
+                          ("0::/a/app-flatpak-org.videolan.VLC-99.scope", "org.videolan.VLC"), ("0::/a/session.slice/plasma.service", "")):
+            self.assertEqual(load.app_of(line), app)
+        self.assertEqual(load.stat("12 (a (b) c) S 7 " + "0 " * 9 + "30 12 0 0 20 0 1 0 555 1")[:3], ("a (b) c", 7, 42))
+        rows = [{"app": "x", "pid": 1, "start": 1, "cpu": 2, "mem": 10}, {"app": "x", "pid": 2, "start": 1, "cpu": 3, "mem": 5}, {"app": "", "pid": 3, "start": 1, "cpu": 9, "mem": 9}]
+        self.assertEqual([(a["cpu"], a["mem"], len(a["ids"])) for a in load.gather(rows)], [(5, 15, 2)])
+
+
 class WindowsApps(unittest.TestCase):
     def setUp(self):
         self.m = script(CENTER / "usr/bin/ar-run-windows-app", "ar_run")
@@ -306,7 +371,7 @@ class Look(unittest.TestCase):
             want |= set(re.findall(r"^Icon=(.+)$", f.read_text(), re.M))
         for f in PK.glob("*/root/**/*.qml"):
             want |= {n for n in re.findall(r'icon(?:Name)?: "([a-z][\w.-]+)"', f.read_text()) if not n.endswith(".png")}
-        self.assertEqual(want - have - {"steam", "search", "brightness-high-symbolic"}, set())
+        self.assertEqual(want - have - {"steam", "search", "brightness-high-symbolic", "org.xylarblox.XylarBlox"}, set())
         self.assertFalse([n for n in have if n.endswith("-x-generic")], "KDE would use these for status icons")
 
 

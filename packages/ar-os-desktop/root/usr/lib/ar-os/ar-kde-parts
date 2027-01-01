@@ -1,0 +1,76 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Put our lock screen, pop-ups and notifications in the place of KDE's. KDE's own files stay next to them as *.kde
+# (see debian/preinst), and this runs again after every update of them.
+#   take    our own file
+#   change  a few lines of KDE's file. If a line is not there any more, KDE's file is used as it is.
+set -u
+ours=/usr/share/ar-os/kde
+shell=/usr/share/plasma/shells/org.kde.plasma.desktop/contents
+apps=/usr/share/plasma/plasmoids
+note=$apps/org.kde.plasma.notifications/contents/ui
+tray=$apps/org.kde.plasma.private.systemtray/contents/ui
+
+put() { chmod 644 "$1.new" && mv "$1.new" "$1"; }
+take() { # OUR-FILE TARGET
+  [ -e "$2.kde" ] && cp "$ours/$1" "$2.new" && put "$2"
+}
+change() { # TARGET, then pairs of: text that must be there, sed command
+  f=$1; shift
+  [ -e "$f.kde" ] || return 0
+  cp "$f.kde" "$f.new"
+  while [ $# -gt 1 ]; do
+    if ! grep -qF -- "$1" "$f.new" || ! sed -i "$2" "$f.new"; then echo "ar-kde-parts: $f has changed, KDE's own is used" >&2; cp "$f.kde" "$f.new"; break; fi
+    shift 2
+  done
+  put "$f"
+}
+
+cp $ours/shell/lockscreen/ArClock.qml $shell/lockscreen/ArClock.qml 2>/dev/null
+take shell/lockscreen/LockScreenUi.qml $shell/lockscreen/LockScreenUi.qml
+take shell/osd/OsdItem.qml $shell/osd/OsdItem.qml
+take network/PopupDialog.qml $apps/org.kde.plasma.networkmanagement/contents/ui/PopupDialog.qml
+take battery/PopupDialog.qml $apps/org.kde.plasma.battery/contents/ui/PopupDialog.qml
+take notifications/delegates/DelegatePopup.qml $note/delegates/DelegatePopup.qml
+
+# Pop-ups of the menu bar float below it, with all corners round, and keep clear of the edge of the screen.
+float='s/^\( *\)margin: (Plasmoid.containmentDisplayHints.*/\1margin: 7/'
+round='/removeBorderStrategy:/,/AtPanelEdges/c\        removeBorderStrategy: PlasmaCore.AppletPopup.Never'
+# shellcheck disable=SC2016
+aside='visualParent: Item {\
+            parent: PARENT; width: root.vertical \&\& parent ? parent.width : 1; height: parent ? parent.height : 1\
+            readonly property real edge: dialog.visible \&\& parent ? parent.mapToGlobal(0, 0).x - Screen.virtualX : 0\
+            readonly property real half: dialog.width * .5 + 8\
+            x: !parent || root.vertical ? 0 : Math.round(Math.max(half, Math.min(Screen.width - half, edge + parent.width * .5)) - edge)\
+        }'
+change $shell/applet/CompactApplet.qml \
+  'margin: (Plasmoid.containmentDisplayHints' "$float" \
+  'removeBorderStrategy: Plasmoid.location' "$round" \
+  'visualParent: root.compactRepresentation' "s/visualParent: root.compactRepresentation/$(echo "$aside" | sed 's/PARENT/root/')/"
+# The menu bar has no drawer with KDE's own tools: each of them is in Settings or Control Center.
+change $tray/main.qml \
+  'margin: (Plasmoid.containmentDisplayHints' "$float" \
+  'removeBorderStrategy: Plasmoid.location' "$round" \
+  'visualParent: root' "s/visualParent: root\$/$(echo "$aside" | sed 's/PARENT/systemTrayState.activeApplet ? (systemTrayState.activeApplet.compactRepresentationItem ?? root) : root/')/" \
+  'visible: root.hiddenLayout.itemCount > 0' 's/visible: root.hiddenLayout.itemCount > 0/visible: false/'
+# No label on top of an open pop-up.
+change $tray/items/PlasmoidItem.qml \
+  'active: inVisibleLayout || (systemTray' 's/active: inVisibleLayout || (systemTray/active: !(applet?.expanded ?? false) \&\& inVisibleLayout || (systemTray/'
+# Our pop-ups say how large they are (tidyWidth, tidyHeight) and have their own title. Other apps keep KDE's frame.
+change $tray/ExpandedRepresentation.qml \
+  'Layout.minimumWidth: Kirigami.Units.gridUnit * 24' 's/Layout.minimumWidth: Kirigami.Units.gridUnit \* 24/readonly property var ours: systemTrayState.activeApplet?.fullRepresentationItem ?? null\n    readonly property bool tidy: (ours?.tidyWidth ?? 0) > 0\n    Layout.minimumWidth: tidy ? ours.tidyWidth : Kirigami.Units.gridUnit * 20; Layout.maximumWidth: tidy ? ours.tidyWidth : -1/' \
+  'Layout.minimumHeight: Kirigami.Units.gridUnit * 24' 's/Layout.minimumHeight: Kirigami.Units.gridUnit \* 24/Layout.minimumHeight: tidy ? ours.tidyHeight : Kirigami.Units.gridUnit * 20; Layout.maximumHeight: tidy ? ours.tidyHeight : -1/' \
+  'id: plasmoidHeading' 's/id: plasmoidHeading/id: plasmoidHeading; visible: !popup.tidy/' \
+  'id: trayHeading' 's/id: trayHeading/id: trayHeading; visible: !popup.tidy/' \
+  'mergeHeadings ? 0' 's/mergeHeadings ? 0/mergeHeadings || popup.tidy ? 0/' \
+  'level: 1' 's/level: 1/level: 3; font.weight: Font.Bold/' \
+  '&& (hiddenLayout.itemCount > 0)' 's/&& (hiddenLayout.itemCount > 0)/\&\& false/' \
+  'id: pinButton' 's/id: pinButton/id: pinButton; visible: false/'
+# Notifications sit close to the corner. What was missed waits behind the clock, so their own sign only shows while
+# files are copied or Do Not Disturb is on.
+change $note/global/Globals.qml \
+  'popupEdgeDistance: Kirigami.Units.gridUnit * 2' 's/popupEdgeDistance: Kirigami.Units.gridUnit \* 2/popupEdgeDistance: 10/' \
+  'Kirigami.Units.smallSpacing : Kirigami.Units.gridUnit' 's/Kirigami.Units.smallSpacing : Kirigami.Units.gridUnit$/8 : 8/'
+change $note/main.qml \
+  '|| historyModel.unreadNotificationsCount > 0' '/^ *|| historyModel.unreadNotificationsCount > 0$/d'
+exit 0

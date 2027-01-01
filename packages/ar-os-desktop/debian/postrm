@@ -2,12 +2,23 @@
 set -e
 if [ "$1" = remove ] || [ "$1" = abort-install ]; then
   for f in /usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json \
-           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml; do
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/applet/CompactApplet.qml \
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml \
+           /usr/share/plasma/shells/org.kde.plasma.desktop/contents/osd/OsdItem.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/main.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/items/PlasmoidItem.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/ExpandedRepresentation.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/PopupDialog.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/PopupDialog.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/main.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/global/Globals.qml \
+           /usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/delegates/DelegatePopup.qml; do
     if [ "$(dpkg-divert --listpackage $f)" = ar-os-desktop ]; then
       dpkg-divert --package ar-os-desktop --no-rename --divert $f.kde --remove $f >/dev/null
       [ ! -e $f.kde ] || mv $f.kde $f
     fi
   done
+  rm -f /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/ArClock.qml
 fi
 if [ "$1" = purge ]; then rm -rf /var/lib/ar-os/xdg; fi
 #DEBHELPER#

@@ -1,6 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start the AR OS installer from the live desktop.
+# First ask, if a newer AR OS is out.
+/usr/lib/ar-os/ar-newer ask || exit 0
 if [ "$XDG_SESSION_TYPE" != wayland ] && command -v xhost >/dev/null; then
   xhost +si:localuser:root >/dev/null 2>&1
   trap 'xhost -si:localuser:root >/dev/null 2>&1' EXIT

@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: ar-os-installer
 Architecture: all
-Depends: ${misc:Depends}, ar-os-base, ar-os-theme, calamares, pkexec, python3:any, squashfs-tools, util-linux-extra, x11-xserver-utils
+Depends: ${misc:Depends}, ar-os-base, ar-os-theme, calamares, kdialog, libnotify-bin, pkexec, python3:any, squashfs-tools, util-linux-extra, xdg-utils, x11-xserver-utils
 Conflicts: calamares-settings-debian
 Description: graphical installer for the live USB stick
  Calamares settings, artwork and helper modules. Used on the live USB stick

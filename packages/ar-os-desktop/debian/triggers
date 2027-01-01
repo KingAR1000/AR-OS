@@ -1,2 +1,6 @@
 interest-noawait /usr/share/applications
-interest-noawait /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+interest-noawait /usr/share/plasma/shells/org.kde.plasma.desktop/contents
+interest-noawait /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray
+interest-noawait /usr/share/plasma/plasmoids/org.kde.plasma.notifications
+interest-noawait /usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement
+interest-noawait /usr/share/plasma/plasmoids/org.kde.plasma.battery

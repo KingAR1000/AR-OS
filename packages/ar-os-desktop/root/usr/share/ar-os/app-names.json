@@ -12,11 +12,11 @@
     "org.kde.partitionmanager": {"en": "Disks", "nl": "Schijven", "de": "Laufwerke", "es": "Discos", "fr": "Disques"},
     "org.kde.kdeconnect.app": {"en": "Phone", "nl": "Telefoon", "de": "Telefon", "es": "Teléfono", "fr": "Téléphone"},
     "org.kde.plasma.emojier": {"en": "Emoji", "nl": "Emoji", "de": "Emoji", "es": "Emoji", "fr": "Emoji"},
-    "timeshift-gtk": {"en": "Backups", "nl": "Reservekopieën", "de": "Backups", "es": "Copias de seguridad", "fr": "Sauvegardes"},
     "firefox-esr": {"en": "Firefox", "nl": "Firefox", "de": "Firefox", "es": "Firefox", "fr": "Firefox"},
     "systemsettings": {"en": "Advanced Settings", "nl": "Geavanceerde instellingen", "de": "Erweiterte Einstellungen", "es": "Ajustes avanzados", "fr": "Réglages avancés"}
   },
   "hide": ["kvantummanager", "kdesystemsettings", "org.kde.kinfocenter", "org.kde.kdeconnect-settings", "org.kde.kdeconnect.nonplasma", "org.kde.kdeconnect.sms",
-           "org.kde.drkonqi.coredump.gui", "system-config-printer", "org.kde.kmenuedit", "htop", "vim", "calamares", "org.kde.kwalletmanager", "kwalletmanager5-kwalletd"],
+           "org.kde.drkonqi.coredump.gui", "system-config-printer", "org.kde.kmenuedit", "htop", "org.kde.plasma-systemmonitor", "vim", "calamares", "org.kde.kwalletmanager", "kwalletmanager5-kwalletd"],
+  "real3d": ["org.kde.haruna"],
   "hideUnless": {"org.kde.kate": "usr/bin/cmake"}
 }

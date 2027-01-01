@@ -13,12 +13,12 @@ bar.addWidget("org.aros.menu");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 
-// The menu bar shows what changes by itself. Brightness, media and the clipboard are one click away.
+// The menu bar shows what changes by itself. Brightness, sound, media and the clipboard are in Control Center or one key away.
 var tray = bar.addWidget("org.kde.plasma.systemtray");
 var inner = desktopById(tray.readConfig("SystrayContainmentId"));
 if (inner) {
     inner.currentConfigGroup = ["General"];
-    inner.writeConfig("hiddenItems", ["org.kde.plasma.brightness", "org.kde.plasma.mediacontroller", "org.kde.plasma.clipboard"]);
+    inner.writeConfig("hiddenItems", ["org.kde.plasma.brightness", "org.kde.plasma.volume", "org.kde.plasma.mediacontroller", "org.kde.plasma.clipboard"]);
 }
 var search = bar.addWidget("org.aros.search");
 search.currentConfigGroup = ["Shortcuts"];

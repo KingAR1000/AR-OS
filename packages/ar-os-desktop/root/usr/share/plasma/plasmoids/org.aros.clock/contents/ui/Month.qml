@@ -8,6 +8,8 @@ import "file:///usr/share/ar-os/words.js" as Words
 FocusScope {
     id: page
     property date today: new Date()
+    signal done()
+    readonly property real cellWidth: Math.floor((width - 24) / 7)
     property int ahead: 0                                          // months from now
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + ahead, 1)
     readonly property int start: Qt.locale().firstDayOfWeek % 7     // Sunday is 0
@@ -49,6 +51,7 @@ FocusScope {
         id: body
         x: 12; y: 12; width: parent.width - 24
         spacing: 0
+        Missed { Layout.fillWidth: true; Layout.bottomMargin: 10; now: page.today; onDone: page.done() }
         Label { text: page.big(page.today.toLocaleDateString(Qt.locale(), "dddd")); font.pixelSize: 12; font.weight: Font.DemiBold; color: Kirigami.Theme.highlightColor; Layout.leftMargin: 8 }
         Label { text: page.today.toLocaleDateString(Qt.locale(), "d MMMM"); font.pixelSize: 22; font.weight: Font.DemiBold; Layout.leftMargin: 8; Layout.bottomMargin: 10 }
         Rectangle { Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8; implicitHeight: 1; color: page.ink; opacity: .12 }
@@ -67,7 +70,7 @@ FocusScope {
             columns: 7
             Repeater {
                 model: 7
-                Label { required property int index; width: 36; height: 24; font.pixelSize: 11; opacity: .55; text: Qt.locale().dayName((page.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
+                Label { required property int index; width: page.cellWidth; height: 24; font.pixelSize: 11; opacity: .55; text: Qt.locale().dayName((page.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
             }
             Repeater {
                 model: page.rows * 7
@@ -77,7 +80,7 @@ FocusScope {
                     readonly property date day: new Date(page.first.getFullYear(), page.first.getMonth(), 1 - page.skip + index)
                     readonly property bool mine: day.getMonth() === page.first.getMonth()
                     readonly property bool now: day.toDateString() === page.today.toDateString()
-                    width: 36; height: 32
+                    width: page.cellWidth; height: 32
                     Rectangle { anchors.centerIn: parent; width: 28; height: 28; radius: 14; color: Kirigami.Theme.highlightColor; visible: cell.now }
                     Label {
                         anchors.fill: parent; text: cell.day.getDate()

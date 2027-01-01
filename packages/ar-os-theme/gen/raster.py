@@ -59,7 +59,7 @@ def main(share):
     png(logo(), share / "pixmaps/ar-os-logo.png", 256)
     png(logo(), inst / "logo.png", 256)
     dark.resize((1280, 720), Image.LANCZOS).save(inst / "backdrop.jpg", quality=92)
-    for key in ("ar-windows-apps", "ar-os-logo", "timeshift", "plasmadiscover"):
+    for key in ("ar-windows-apps", "ar-os-logo", "ar-shield", "plasmadiscover"):
         png(icons[key](), inst / f"{key}.png", 256)
 
 

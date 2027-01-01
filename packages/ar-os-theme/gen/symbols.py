@@ -109,7 +109,7 @@ def actions():
         "go-jump go-jump-definition": l("M4 11H17.500M12.500 6L17.500 11L12.500 16"), "go-jump-today": l(r(3.500, 4.500, 15, 14, 2.500)) + l("M3.800 8.700H18.200M7.300 2.800V5.500M14.700 2.800V5.500") + dot(11, 13.500, 2),
         # Files
         "document-new": DOC + l("M11 10.300V15.700M8.300 13H13.700"), "document-open document-open-folder": FOLDER, "folder-new folder-add": FOLDER + l("M11 10.700V15.700M8.500 13.200H13.500"),
-        "folder-open-recent document-open-recent-symbolic view-history edit-history": CLOCK, "document-save": SAVE, "document-save-as document-save-all document-export archive-extract": SAVE + dot(18.300, 5, 1.500),
+        "document-open-recent-symbolic view-history edit-history": CLOCK, "document-save": SAVE, "document-save-as document-save-all document-export archive-extract": SAVE + dot(18.300, 5, 1.500),
         "document-import archive-insert": l("M11 13.500V3M7 6.800L11 2.800L15 6.800M3.500 13.500V16.700A2 2 0 0 0 5.500 18.700H16.500A2 2 0 0 0 18.500 16.700V13.500"), "document-share emblem-shared": SHARE,
         "document-close": DOC + l("M8.900 11L13.100 15.200M13.100 11L8.900 15.200"), "document-edit edit-entry story-editor editor edit-rename": PEN, "document-properties configure-symbolic-info": RING + l("M11 10V15.500") + dot(11, 6.900),
         "document-preview view-preview document-print-preview document-preview-archive": EYE, "document-print printer": l("M6.500 7.500V3H15.500V7.500M6.500 15.500H4.800A2 2 0 0 1 2.800 13.500V9.500A2 2 0 0 1 4.800 7.500H17.200A2 2 0 0 1 19.200 9.500V13.500A2 2 0 0 1 17.200 15.500H15.500M6.500 12.500H15.500V19H6.500Z") + dot(16, 10, .9),
@@ -254,7 +254,7 @@ def places():
         "folder-documents folder-text": DOC + l("M8.300 11H13.700M8.300 14.300H12"), "folder-download folder-downloads": RING + l("M11 6.500V14.500M7.800 11.500L11 14.700L14.200 11.500"),
         "folder-pictures folder-images": PICTURE, "folder-music folder-sound": note, "folder-videos folder-video": l(r(2.800, 4, 16.400, 14, 2.500)) + l("M6.800 4V18M15.200 4V18M2.800 8.700H6.800M2.800 13.300H6.800M15.200 8.700H19.200M15.200 13.300H19.200"),
         "folder inode-directory folder-blue folder-open": FOLDER, "folder-network folder-remote network-workgroup folder-publicshare": GLOBE, "user-trash user-trash-full trash-empty trash-full": TRASH,
-        "folder-recent document-open-recent": CLOCK, "folder-templates": a["document-multiple edit-copy"], "folder-games": status()["input-gaming input-gamepad"], "folder-favorites folder-bookmark": l(STAR), "folder-cloud": l("M6.300 17A4 4 0 0 1 5.800 9A5.500 5.500 0 0 1 16.300 9.500A3.800 3.800 0 0 1 15.800 17Z"),
+        "folder-recent document-open-recent folder-open-recent": CLOCK, "folder-templates": a["document-multiple edit-copy"], "folder-games": status()["input-gaming input-gamepad"], "folder-favorites folder-bookmark": l(STAR), "folder-cloud": l("M6.300 17A4 4 0 0 1 5.800 9A5.500 5.500 0 0 1 16.300 9.500A3.800 3.800 0 0 1 15.800 17Z"),
     }
 
 

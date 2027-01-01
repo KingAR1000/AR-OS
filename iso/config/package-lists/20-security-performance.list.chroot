@@ -6,10 +6,8 @@ apparmor-profiles
 unattended-upgrades
 libpam-pwquality
 needrestart
-debsecan
 # --- Performance ------------------------------------------------------------
 systemd-zram-generator
 earlyoom
 power-profiles-daemon
 # --- Backup -----------------------------------------------------------------
-timeshift

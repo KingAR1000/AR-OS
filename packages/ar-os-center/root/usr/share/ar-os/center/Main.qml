@@ -30,7 +30,7 @@ QQC.ApplicationWindow {
         { id: "sound", name: qsTr("Sound"), icon: "preferences-desktop-sound", words: [qsTr("Volume"), qsTr("Microphone"), qsTr("Speakers")] },
         { id: "screens", name: qsTr("Displays"), icon: "preferences-desktop-display", words: [qsTr("Brightness"), qsTr("Resolution"), qsTr("Night Light"), qsTr("Refresh rate"), qsTr("Size of everything")] },
         { id: "" },
-        { id: "general", name: qsTr("General"), icon: "preferences-system-session-services", words: [qsTr("Language and region"), qsTr("Date and time"), qsTr("Users"), qsTr("Printers"), qsTr("Default apps"), qsTr("Start with the computer"), qsTr("Backups"), qsTr("Disks"), qsTr("Advanced settings")] },
+        { id: "general", name: qsTr("General"), icon: "preferences-system-session-services", words: [qsTr("Language and region"), qsTr("Date and time"), qsTr("Users"), qsTr("Printers"), qsTr("Default apps"), qsTr("Start with the computer"), qsTr("Disks"), qsTr("Advanced settings")] },
         { id: "updates", name: qsTr("Updates"), icon: "ar-page-update", words: [qsTr("Version"), qsTr("What's new")] },
         { id: "check", name: qsTr("Check my computer"), icon: "ar-page-check", words: [qsTr("Drivers"), qsTr("Problem"), qsTr("Report"), qsTr("Get help")] },
         { id: "" },

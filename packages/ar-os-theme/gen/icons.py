@@ -176,10 +176,10 @@ def dialogs():
 
 
 def small_drives(col):
-    """Line icons in the text colour, for the status area and sidebars."""
+    """Line icons in the accent colour, like the other places in a sidebar."""
     def icon(body):
-        return (f'<svg {NS} viewBox="0 0 22 22" width="22" height="22"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{{color:{col};}}</style>'
-                f'<g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{body}</g></svg>')
+        return (f'<svg {NS} viewBox="0 0 22 22" width="22" height="22"><style id="current-color-scheme" type="text/css">.ColorScheme-Accent{{color:{col};}}</style>'
+                f'<g class="ColorScheme-Accent" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{body}</g></svg>')
     dot = '<circle cx="{}" cy="{}" r=".9" fill="currentColor" stroke="none"/>'.format
     art = [icon('<path d="M3.500 13.500 6 5.800Q6.300 5 7.200 5H14.800Q15.700 5 16 5.800L18.500 13.500V16Q18.500 17.500 17 17.500H5Q3.500 17.500 3.500 16ZM3.500 13.500H18.500"/>' + dot(15.8, 15.5)),
            icon('<rect x="3.500" y="6" width="15" height="10" rx="2"/><path d="M6.500 13H11"/>' + dot(15.5, 13)),
@@ -234,7 +234,7 @@ def main(out):
             write(root / "apps", names, svg)
         write(root / "apps", start, logo_mono(ink))
         write(root / "apps", "ar-controls-symbolic", controls_mono(ink))
-        for group, icons in (("places", folders()), ("mimetypes", documents()), ("devices", drives()), ("status", dialogs()), ("devices/22", small_drives(ink))):
+        for group, icons in (("places", folders()), ("mimetypes", documents()), ("devices", drives()), ("status", dialogs()), ("devices/22", small_drives(accent))):
             for names, svg in icons.items():
                 write(root / group, names, svg)
         symbols.write(root, ink, accent)

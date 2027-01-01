@@ -44,6 +44,9 @@ def main():
         p = APPS / f"{name}.desktop"
         if p.exists():
             want[p.name] = rename(p.read_text(), words)
+    for name in table["real3d"]:            # a film player cannot draw with the simple painter that computers without 3D get
+        if f"{name}.desktop" in want:
+            want[f"{name}.desktop"] = re.sub(r"^Exec=(?!env )", "Exec=env -u QT_QUICK_BACKEND ", want[f"{name}.desktop"], flags=re.M)
     hidden = list(table["hide"])
     if (APPS / "org.kde.kwrite.desktop").exists():
         hidden += [app for app, file in table["hideUnless"].items() if not (ROOT / file).exists()]

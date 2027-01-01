@@ -137,6 +137,11 @@ def act_proton(rep):
     subprocess.run(["/usr/bin/ar-proton", "install"], check=True)
 
 
+def act_xylarblox(rep):
+    rep.emit("status", text="Downloading XylarBlox")
+    subprocess.run(["/usr/bin/ar-xylarblox", "install"], check=True)
+
+
 def flathub(all_apps):
     """Free software only by default; the full catalogue is an explicit choice."""
     # Flatpak cannot clear a subset in place, so the remote is added again.
@@ -164,8 +169,9 @@ def undo_mac_keys():
         KEYD.unlink()
 
 
-ACTIONS = {"mac-keys": act_mac_keys, "proton-ge": act_proton, "flathub-all": lambda rep: flathub(True)}
-UNDO = {"mac-keys": undo_mac_keys, "flathub-all": lambda: flathub(False)}
+ACTIONS = {"mac-keys": act_mac_keys, "proton-ge": act_proton, "flathub-all": lambda rep: flathub(True), "xylarblox": act_xylarblox}
+UNDO = {"mac-keys": undo_mac_keys, "flathub-all": lambda: flathub(False),
+        "xylarblox": lambda: subprocess.run(["/usr/bin/ar-xylarblox", "remove"], check=True)}
 
 
 def install(ids, rep):

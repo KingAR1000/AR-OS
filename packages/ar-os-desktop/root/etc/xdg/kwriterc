@@ -1,0 +1,14 @@
+[General]
+Show welcome view for new window=false
+Show Status Bar=false
+
+[KTextEditor Renderer]
+Auto Color Theme Selection=true
+
+[KTextEditor View]
+Dynamic Word Wrap=true
+Folding Bar=false
+Icon Bar=false
+Line Numbers=false
+Scroll Bar Marks=false
+Scroll Bar MiniMap=false

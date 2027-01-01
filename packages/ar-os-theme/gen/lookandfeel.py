@@ -47,9 +47,11 @@ def main(share, src):
         d = share / "plasma/look-and-feel" / id_
         (d / "contents/splash/images").mkdir(parents=True, exist_ok=True)
         (d / "contents/layouts").mkdir(exist_ok=True)
+        (d / "contents/logout").mkdir(exist_ok=True)
         (d / "contents/previews").mkdir(exist_ok=True)
         (d / "contents/defaults").write_text(DEFAULTS.format(scheme=scheme, icons=icons, cursor=cursor, style=style, shell=shell, frame=shell.replace("-", "_"), id=id_))
         shutil.copy(src / "Splash.qml", d / "contents/splash/Splash.qml")
+        shutil.copy(src / "Logout.qml", d / "contents/logout/Logout.qml")
         (d / "contents/splash/images/logo.svg").write_text(logo())
         shutil.copy(src / "layout-ar.js", d / "contents/layouts/org.kde.plasma.desktop-layout.js")
         for name in ("preview.png", "fullscreenpreview.jpg"):

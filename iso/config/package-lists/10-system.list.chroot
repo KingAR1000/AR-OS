@@ -32,7 +32,6 @@ vim-tiny
 bash-completion
 man-db
 manpages
-htop
 fastfetch
 file
 unzip
@@ -41,7 +40,6 @@ zip
 rsync
 usbutils
 pciutils
-lshw
 dmidecode
 hdparm
 smartmontools

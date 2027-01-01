@@ -1,0 +1,86 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Say when the AR OS on this USB stick is not the newest one.
+
+  ar-newer         print the newest version if this one is older, otherwise nothing
+  ar-newer watch   wait for internet, then tell it once in a notification
+  ar-newer ask     ask before installing; 1 means: do not install this one
+"""
+import json
+import locale
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com/repos/KingAR1000/AR-OS/releases?per_page=5"
+SITE = "https://os.kingar1000.xyz/#download"
+TEXT = {
+    "en": ("AR OS {0} is out", "This USB stick has AR OS {1}. Download the new version for the latest fixes and security updates.", "Download AR OS {0}", "Install {1} anyway", "Later"),
+    "nl": ("AR OS {0} is uit", "Op deze USB-stick staat AR OS {1}. Download de nieuwe versie voor de laatste reparaties en beveiligingsupdates.", "Download AR OS {0}", "Installeer toch {1}", "Later"),
+    "de": ("AR OS {0} ist da", "Auf diesem USB-Stick ist AR OS {1}. Lade die neue Version mit den neuesten Korrekturen und Sicherheitsupdates.", "AR OS {0} laden", "Trotzdem {1} installieren", "Später"),
+    "es": ("Ya está AR OS {0}", "Esta memoria USB tiene AR OS {1}. Descarga la nueva versión con las últimas correcciones y actualizaciones de seguridad.", "Descargar AR OS {0}", "Instalar {1} igualmente", "Más tarde"),
+    "fr": ("AR OS {0} est sorti", "Cette clé USB contient AR OS {1}. Téléchargez la nouvelle version, avec les derniers correctifs et mises à jour de sécurité.", "Télécharger AR OS {0}", "Installer {1} quand même", "Plus tard"),
+}
+
+
+def numbers(text):
+    return tuple(int(x) for x in text.split("."))
+
+
+def own(path="/usr/lib/os-release"):
+    return re.search(r'^VERSION_ID="?([\d.]+)', Path(path).read_text(), re.M)[1]
+
+
+def newest(releases):
+    """The highest version number among the releases people can download."""
+    tags = [m[1] for r in releases if not r.get("draft") and (m := re.fullmatch(r"v(\d+(?:\.\d+)+)", r.get("tag_name", "")))]
+    return max(tags, key=numbers, default="")
+
+
+def look(timeout=6):
+    with urllib.request.urlopen(urllib.request.Request(API, headers={"User-Agent": "ar-os"}), timeout=timeout) as r:
+        return newest(json.load(r))
+
+
+def words(new, old):
+    lang = (locale.setlocale(locale.LC_MESSAGES, "") or "en")[:2]
+    return [t.format(new, old) for t in TEXT.get(lang, TEXT["en"])]
+
+
+def main(how):
+    old = own()
+    tries = 60 if how == "watch" else 1
+    for n in range(tries):
+        try:
+            new = look()
+            break
+        except (OSError, ValueError, KeyError):
+            if n + 1 < tries:
+                time.sleep(30)
+    else:
+        return 0                            # no internet: nothing to compare with
+    if not new or numbers(new) <= numbers(old):
+        return 0
+    title, text, get, anyway, later = words(new, old)
+    if how == "watch":
+        said = subprocess.run(["notify-send", "-a", "AR OS", "-i", "ar-os-logo", "-u", "critical", "-A", f"get={get}", "-A", f"later={later}", title, text], capture_output=True, text=True).stdout
+        if "get" in said:
+            subprocess.Popen(["xdg-open", SITE])
+    elif how == "ask":
+        said = subprocess.run(["kdialog", "--icon", "ar-os-logo", "--title", title, "--yes-label", get, "--no-label", anyway, "--yesno", text]).returncode
+        if said == 0:
+            subprocess.Popen(["xdg-open", SITE])
+        return 0 if said == 1 else 1        # closing the question is not a yes
+    else:
+        print(new)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ""))
+    except locale.Error:
+        sys.exit(0)

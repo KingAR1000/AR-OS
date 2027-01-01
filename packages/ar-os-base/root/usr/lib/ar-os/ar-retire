@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Take away what AR OS used to come with and does not any more. Runs once per list, on the daily round for updates.
+#  timeshift: going back would bring back old security holes. Who made backups with it keeps it.
+#  plasma-systemmonitor: AR OS has its own System Monitor.
+set -u
+done=/var/lib/ar-os/retired-1.2
+[ -e $done ] && exit 0
+drop=plasma-systemmonitor
+grep -qs '"backup_device_uuid" *: *"[^"]' /etc/timeshift/timeshift.json || drop="$drop timeshift"
+have=
+for p in $drop; do [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] && have="$have $p"; done
+if [ -n "$have" ]; then
+  # Never when something else would leave with it.
+  # shellcheck disable=SC2086
+  n=$(LC_ALL=C apt-get -s -o Debug::NoLocking=1 remove $have | grep -c '^Remv')
+  # shellcheck disable=SC2086
+  [ "$n" -eq "$(echo $have | wc -w)" ] || exit 0
+  # shellcheck disable=SC2086
+  DEBIAN_FRONTEND=noninteractive apt-get -y -q -o DPkg::Lock::Timeout=900 remove $have || exit 0
+fi
+mkdir -p /var/lib/ar-os && : >$done

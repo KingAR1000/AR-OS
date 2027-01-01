@@ -193,7 +193,7 @@ def plasma_theme(out):
             (d / "metadata.json").write_text(json.dumps({
                 "KPackageStructure": "Plasma/Theme",
                 "KPlugin": {"Id": name, "Name": "AR OS" + (" Glass" if glass else "") + (" Dark" if twin else ""), "Description": "Soft, translucent surfaces that follow your colour scheme",
-                            "License": "GPL-3.0-or-later", "Version": "1.1", "Authors": [{"Name": "AR", "Website": "https://kingar1000.xyz"}]},
+                            "License": "GPL-3.0-or-later", "Version": "1.2", "Authors": [{"Name": "AR", "Website": "https://kingar1000.xyz"}]},
                 "X-Plasma-API": "5.0"}, indent=2))
 
 
