@@ -56,6 +56,16 @@ def qmp(*commands):
             pass
 
 
+def colours():
+    """How many colours are on the screen. A black screen has one, a console a few, the desktop hundreds."""
+    path = RUN / "screen.ppm"
+    qmp({"execute": "screendump", "arguments": {"filename": str(path)}})
+    data = path.read_bytes()
+    path.unlink()
+    pixels = data[len(data) % 3:]
+    return len({pixels[i:i + 3] for i in range(0, len(pixels) - 2, 3 * 41)})
+
+
 def main():
     iso, minutes = Path(sys.argv[1]).resolve(), float(sys.argv[2]) if len(sys.argv) > 2 else 12
     subprocess.run(["rm", "-rf", str(RUN)], check=True)
@@ -64,9 +74,9 @@ def main():
     unit = SERVICE % base64.b64encode(REPORT.replace("SETTLE", settle).encode()).decode()
     extra = credential("systemd.extra-unit.ar-test.service", unit) + " " + credential("systemd.unit-dropin.graphical.target", DROPIN)
     vm = subprocess.Popen([str(ROOT / "tests/vm.sh"), str(iso)], env={**os.environ, "HEADLESS": "1", "DISK": str(RUN / "disk.qcow2"), "EXTRA": extra})
-    began, log, seen = time.time(), "", False
+    began, log, seen, shades = time.time(), "", False, 0
     try:
-        while "AROS end" not in log:
+        while "AROS end" not in log or shades < 60:
             if vm.poll() is not None:
                 sys.exit("The virtual machine stopped.")
             if time.time() - began > minutes * 60:
@@ -76,7 +86,9 @@ def main():
             log = path.read_text(errors="replace") if path.exists() else ""
             if "AROS desktop" in log and not seen:
                 seen = True
-                print(f"The desktop appeared after {time.time() - began:.0f} seconds", flush=True)
+                print(f"The desktop started after {time.time() - began:.0f} seconds", flush=True)
+            if seen:
+                shades = colours()
         qmp({"execute": "screendump", "arguments": {"filename": str(RUN / "desktop.png"), "format": "png"}}, {"execute": "quit"})
         vm.wait(30)
     finally:
@@ -90,6 +102,8 @@ def main():
         sys.exit("Something is wrong:\n  " + "\n  ".join(bad))
     if not any(line.startswith("name AR OS") for line in said):
         sys.exit("The system does not call itself AR OS.")
+    if shades < 60:
+        sys.exit(f"The screen stays empty ({shades} colours). See vm-test/desktop.png.")
     print("The ISO starts and the desktop works.")
 
 
