@@ -10,6 +10,7 @@ LayoutName=thumbnail_grid
 
 [Plugins]
 blurEnabled=true
+aros_cornersEnabled=true
 contrastEnabled=false
 magiclampEnabled=true
 squashEnabled=false
@@ -43,7 +44,7 @@ Rows=1
 
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__AROSLight
+theme=kwin4_decoration_qml_aros
 ButtonsOnLeft=XIA
 ButtonsOnRight=
 BorderSize=Tiny

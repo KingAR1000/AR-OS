@@ -3,14 +3,16 @@
 """Build the AR OS icon theme: system apps, folders, documents, drives and the trash.
 
 Other apps keep their own logo; ar-icon-tiles puts it on the shared tile when the app is
-installed. Small symbolic icons come from Breeze.
+installed. Line symbols that symbols.py does not draw come from Breeze.
 """
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import settings
+import symbols
 from art import NS, SYSTEM, ci, f, lift, lin, mark, rr, s, used
+from tokens import DARK, LIGHT
 
 MIME = Path("/usr/share/mime/packages/freedesktop.org.xml")
 FOLDER_INK = "#2E7FC4"
@@ -193,10 +195,11 @@ Comment=AR OS icons
 Inherits={inherits},hicolor
 Example=folder
 FollowsColorScheme=true
-Directories=apps,places,mimetypes,devices,status,devices/22,{tiles}
+Directories=apps,places,mimetypes,devices,status,devices/22,symbols/actions,symbols/status,symbols/places,{tiles}
 
 """ + "".join(f"[{d}]\nSize=64\nMinSize={m}\nMaxSize=1024\nType=Scalable\nContext={c}\n\n" for d, m, c in (
-    ("apps", 16, "Applications"), ("places", 24, "Places"), ("mimetypes", 32, "MimeTypes"), ("devices", 32, "Devices"), ("status", 32, "Status"))) + "[devices/22]\nSize=22\nMinSize=8\nMaxSize=31\nType=Scalable\nContext=Devices\n\n"
+    ("apps", 16, "Applications"), ("places", 24, "Places"), ("mimetypes", 32, "MimeTypes"), ("devices", 32, "Devices"), ("status", 32, "Status"))) + "[devices/22]\nSize=22\nMinSize=8\nMaxSize=31\nType=Scalable\nContext=Devices\n\n" + "".join(
+    f"[symbols/{d}]\nSize=22\nMinSize=8\nMaxSize=1024\nType=Scalable\nContext={c}\n\n" for d, c in (("actions", "Actions"), ("status", "Status"))) + "[symbols/places]\nSize=16\nMinSize=8\nMaxSize=23\nType=Scalable\nContext=Places\n\n"
 TILE_SIZES = (32, 48, 64, 128, 256)                            # filled by ar-icon-tiles
 
 
@@ -211,7 +214,7 @@ def write(root, names, svg):
 
 def main(out):
     start = "ar-os-symbolic start-here start-here-kde start-here-symbolic start-here-kde-symbolic"
-    for name, title, inherits, ink in (("AR", "AR", "breeze", "#1C1D20"), ("AR-Dark", "AR Dark", "breeze-dark", "#F2F2F4")):
+    for name, title, inherits, ink, accent in (("AR", "AR", "breeze", "#1C1D20", LIGHT["accent"]), ("AR-Dark", "AR Dark", "breeze-dark", "#F2F2F4", DARK["accent"])):
         root = out / name
         for d in ("apps", "places", "mimetypes", "status", "devices/22"):
             (root / d).mkdir(parents=True, exist_ok=True)
@@ -227,6 +230,7 @@ def main(out):
         for group, icons in (("places", folders()), ("mimetypes", documents()), ("devices", drives()), ("status", dialogs()), ("devices/22", small_drives(ink))):
             for names, svg in icons.items():
                 write(root / group, names, svg)
+        symbols.write(root, ink, accent)
         link_file_types(root / "mimetypes")
         if name == "AR":
             (root / "tiles").mkdir(exist_ok=True)

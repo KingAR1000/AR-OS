@@ -1,0 +1,7 @@
+[Unit]
+Description=Switch between light and dark with the sun
+ConditionEnvironment=XDG_CURRENT_DESKTOP=KDE
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ar-look tick

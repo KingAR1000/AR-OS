@@ -22,7 +22,7 @@ DefaultDarkLookAndFeel=org.aros.dark
 SingleClick=false
 ScrollbarLeftClickNavigatesByPage=false
 ShowDeleteCommand=false
-widgetStyle=Breeze
+widgetStyle=kvantum
 
 [Icons]
 Theme=AR

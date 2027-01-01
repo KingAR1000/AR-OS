@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Authors": [{"Name": "AR"}],
+        "Category": "",
+        "Description": "The window frame of AR OS",
+        "Id": "kwin4_decoration_qml_aros",
+        "License": "GPL-3.0-or-later",
+        "Name": "AR OS",
+        "Version": "1.1"
+    }
+}

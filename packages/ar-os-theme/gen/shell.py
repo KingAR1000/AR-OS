@@ -4,6 +4,7 @@
 import base64
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -15,6 +16,8 @@ STYLE = ('<style id="current-color-scheme" type="text/css">.ColorScheme-Text{col
          '.ColorScheme-Background{color:#f3f3f4;}.ColorScheme-Highlight{color:#0b69e3;}</style>')
 PARTS = {"topleft": (0, 0), "top": (1, 0), "topright": (2, 0), "left": (0, 1), "center": (1, 1),
          "right": (2, 1), "bottomleft": (0, 2), "bottom": (1, 2), "bottomright": (2, 2)}
+
+GLASS = .80                                      # how solid the title bar is with the glass look
 
 
 def slices(prefix, r, mid, paint, k=None, border=None, ox=0, oy=0, extra=None):
@@ -131,27 +134,32 @@ def tasks():
 
 
 def plasma_theme(out):
-    d = out / "plasma/desktoptheme/aros"
-    files = {}
-    for folder, panel, popup in (("", .97, 1), ("translucent/", .70, .84), ("solid/", 1, 1), ("opaque/", 1, 1)):
-        files[f"{folder}widgets/panel-background.svg"] = surface(RADIUS_DOCK, panel, (3, 3, 6, 6), (5, 5, 8, 8), sh=(22, .17))
-        files[f"{folder}dialogs/background.svg"] = surface(RADIUS_POPUP, popup, 9, sh=(34, .28))
-        files[f"{folder}widgets/tooltip.svg"] = surface(10, min(1, popup + .06), 8, sh=(18, .22))
-    files["widgets/background.svg"] = surface(RADIUS_POPUP, .90, 12, sh=(20, .28))
-    files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .55, 12, sh=(16, .20))
-    files["widgets/tasks.svg"] = tasks()
-    for name, text in files.items():
-        p = d / name
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
-    (d / "plasmarc").write_text("[Wallpaper]\ndefaultWallpaperTheme=Shoreline\ndefaultFileSuffix=.jpg\ndefaultWidth=1920\ndefaultHeight=1080\n\n"
-                                "[ContrastEffect]\nenabled=false\n\n"
-                                "[AdaptiveTransparency]\nenabled=true\n\n[BlurBehindEffect]\nenabled=true\n")
-    (d / "metadata.json").write_text(json.dumps({
-        "KPackageStructure": "Plasma/Theme",
-        "KPlugin": {"Id": "aros", "Name": "AR OS", "Description": "Soft, translucent surfaces that follow your colour scheme",
-                    "License": "GPL-3.0-or-later", "Version": "1.0", "Authors": [{"Name": "AR", "Website": "https://kingar1000.xyz"}]},
-        "X-Plasma-API": "5.0"}, indent=2))
+    """The shell theme. Light and dark are twins: a new name is what makes the shell load every picture again."""
+    for glass in (False, True):
+        files = {}
+        panel_see, popup_see = (.42, .58) if glass else (.72, .86)
+        for folder, panel, popup in (("", .97, 1), ("translucent/", panel_see, popup_see), ("solid/", 1, 1), ("opaque/", 1, 1)):
+            files[f"{folder}widgets/panel-background.svg"] = surface(RADIUS_DOCK, panel, (3, 3, 6, 6), (5, 5, 8, 8), sh=(22, .17), line=.20 if glass else .13)
+            files[f"{folder}dialogs/background.svg"] = surface(RADIUS_POPUP, popup, 9, sh=(34, .28), line=.20 if glass else .13)
+            files[f"{folder}widgets/tooltip.svg"] = surface(10, min(1, popup + .06), 8, sh=(18, .22))
+        files["widgets/background.svg"] = surface(RADIUS_POPUP, .60 if glass else .90, 12, sh=(20, .28))
+        files["widgets/translucentbackground.svg"] = surface(RADIUS_POPUP, .40 if glass else .55, 12, sh=(16, .20))
+        files["widgets/tasks.svg"] = tasks()
+        for twin in ("", "-dark"):
+            name = "aros" + ("-glass" if glass else "") + twin
+            d = out / "plasma/desktoptheme" / name
+            for path, text in files.items():
+                p = d / path
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+            (d / "plasmarc").write_text("[Wallpaper]\ndefaultWallpaperTheme=Shoreline\ndefaultFileSuffix=.jpg\ndefaultWidth=1920\ndefaultHeight=1080\n\n"
+                                        "[ContrastEffect]\nenabled=false\n\n"
+                                        "[AdaptiveTransparency]\nenabled=true\n\n[BlurBehindEffect]\nenabled=true\n")
+            (d / "metadata.json").write_text(json.dumps({
+                "KPackageStructure": "Plasma/Theme",
+                "KPlugin": {"Id": name, "Name": "AR OS" + (" Glass" if glass else "") + (" Dark" if twin else ""), "Description": "Soft, translucent surfaces that follow your colour scheme",
+                            "License": "GPL-3.0-or-later", "Version": "1.1", "Authors": [{"Name": "AR", "Website": "https://kingar1000.xyz"}]},
+                "X-Plasma-API": "5.0"}, indent=2))
 
 
 BUTTONS = {
@@ -160,6 +168,17 @@ BUTTONS = {
     "maximize": ("#28C840", "#0B5A17", "M10 6.300v7.400M6.300 10h7.400"),
     "restore": ("#28C840", "#0B5A17", "M7 13l6-6M7.500 9.200V13h3.800"),
 }
+
+
+def art_of(name, state):
+    col, ink, glyph = BUTTONS[name]
+    fill = {"normal": col, "hover": col, "active": ink, "off": "#808080"}[state]
+    g = f'<circle cx="10" cy="10" r="6.5" fill="{fill}" fill-opacity="{.42 if state == "off" else 1}"/>'
+    if state in ("normal", "hover"):
+        g += '<circle cx="10" cy="10" r="6.1" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".8"/>'
+    if state == "hover":
+        g += f'<path d="{glyph}" fill="none" stroke="{ink}" stroke-opacity=".8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    return SVG.format(w=20, h=20, body=g)
 
 
 def button(col, ink, glyph, dark):
@@ -183,15 +202,6 @@ def client_buttons(out):
     files = out / "ar-os/gtk-3.0"
     files.mkdir(parents=True, exist_ok=True)
 
-    def art_of(name, state):
-        col, ink, glyph = BUTTONS[name]
-        fill = {"normal": col, "hover": col, "active": ink, "off": "#808080"}[state]
-        g = f'<circle cx="10" cy="10" r="6.5" fill="{fill}" fill-opacity="{.42 if state == "off" else 1}"/>'
-        if state in ("normal", "hover"):
-            g += '<circle cx="10" cy="10" r="6.1" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".8"/>'
-        if state == "hover":
-            g += f'<path d="{glyph}" fill="none" stroke="{ink}" stroke-opacity=".8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        return SVG.format(w=20, h=20, body=g)
 
     def uri(name, state):
         svg = art_of(name, state)
@@ -240,7 +250,7 @@ def client_buttons(out):
         (out / path).write_text(text)
 
 
-def window_frame(t):
+def window_frame(t, see=1):
     """Title bar, hairline and a soft shadow that falls slightly downwards."""
     r, dy = RADIUS_WINDOW, 9
     body, defs = [], []
@@ -259,8 +269,9 @@ def window_frame(t):
         W, q = far + k, r - 1
 
         def tile(name, x, y, w, h, grad, shape, line):
+            solid = see if see == 1 or name.startswith("top") else 0      # glass: below the bar only the window itself tints
             body.append(f'<g id="decoration-{state}{name}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{tag}{grad})"/>'
-                        f'<path d="{shape}" fill="{head}"/>' + (f'<path d="{line}" {bd}/>' if line else "") + "</g>")
+                        f'<path d="{shape}" fill="{head}" fill-opacity="{solid}"/>' + (f'<path d="{line}" {bd}/>' if line else "") + "</g>")
         tile("topleft", 0, y0, k, k, "tl", f"M{L} {T+r}A{r} {r} 0 0 1 {L+r} {T}H{k}V{y1}H{L}Z",
              f"M{L} {y1}V{T+r}A{r} {r} 0 0 1 {L+r} {T}H{k}V{T+1}H{L+r}A{q} {q} 0 0 0 {L+1} {T+r}V{y1}Z")
         tile("top", k, y0, mid, k, "t", f"M{k} {T}H{far}V{y1}H{k}Z", f"M{k} {T}H{far}V{T+1}H{k}Z")
@@ -271,12 +282,42 @@ def window_frame(t):
         tile("bottomleft", 0, y2, k, k, "bl", f"M{L} {y2}H{k}V{B}H{L}Z", f"M{L} {y2}V{B}H{k}V{B-1}H{L+1}V{y2}Z")
         tile("bottom", k, y2, mid, k, "b", f"M{k} {y2}H{far}V{B}H{k}Z", f"M{k} {B-1}H{far}V{B}H{k}Z")
         tile("bottomright", far, y2, k, k, "br", f"M{far} {y2}H{R}V{B}H{far}Z", f"M{R} {y2}V{B}H{far}V{B-1}H{R-1}V{y2}Z")
-        body.append(f'<rect id="decoration-{state}center" x="{k}" y="{y1}" width="{mid}" height="{mid}" fill="{head}"/>')
+        body.append(f'<rect id="decoration-{state}center" x="{k}" y="{y1}" width="{mid}" height="{mid}" fill="{head}" fill-opacity="{int(see)}"/>')
         body.append(f'<rect id="decoration-maximized-{state}center" x="{W+20}" y="{oy}" width="40" height="40" fill="{head}"/>')
     return SVG.format(w=260, h=520, body=f"<defs>{''.join(defs)}</defs>" + "".join(body)), 46, dy
 
 
+def frame(out, t):
+    """The pictures of the window frame in src/frame."""
+    d = out / "ar-os/frame" / ("dark" if t["dark"] else "light")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "frame.svg").write_text(window_frame(t)[0])
+    (d / "glass.svg").write_text(window_frame(t, GLASS)[0])
+    for n in BUTTONS:
+        for state in ("normal", "hover", "active", "off"):
+            (d / f"{n}-{state}.svg").write_text(art_of(n, state))
+
+
+def frames(out, src):
+    """One window frame for each look. KWin loads a frame again only when its name changes."""
+    for t in (LIGHT, DARK):
+        for see in (1, GLASS):
+            tail = ("_glass" if see < 1 else "") + ("_dark" if t["dark"] else "")
+            d = out / f"kwin/decorations/kwin4_decoration_qml_aros{tail}"
+            shutil.copytree(src, d, dirs_exist_ok=True)
+            meta = json.loads((src / "metadata.json").read_text())
+            meta["KPlugin"].update(Id=d.name, Name="AR OS" + (" Glass" if see < 1 else "") + (" Dark" if t["dark"] else ""))
+            (d / "metadata.json").write_text(json.dumps(meta, indent=4))
+            bar = [f"#{round(255 * see):02X}{t[k][1:]}" for k in ("header", "header_inactive")]
+            (d / "contents/ui/Tone.qml").write_text(
+                "// Written by gen/shell.py\nimport QtQuick\nQtObject {\n"
+                f"    readonly property bool dark: {str(t['dark']).lower()}\n    readonly property bool glass: {str(see < 1).lower()}\n"
+                f'    readonly property color bar: "{bar[0]}"\n    readonly property color barInactive: "{bar[1]}"\n'
+                f'    readonly property color ink: "{t["text"]}"\n    readonly property color inkInactive: "{t["text_dim"]}"\n}}\n')
+
+
 def aurorae(out, t):
+    """The frame of AR OS 1.0. It stays until every user of that version has signed in once."""
     name = "AROSDark" if t["dark"] else "AROSLight"
     d = out / "aurorae/themes" / name
     d.mkdir(parents=True, exist_ok=True)
@@ -351,6 +392,8 @@ if __name__ == "__main__":
     share = Path(sys.argv[1])
     plasma_theme(share)
     client_buttons(share)
+    frames(share, Path(__file__).resolve().parent.parent / "src/frame")
     for tone in (LIGHT, DARK):
+        frame(share, tone)
         aurorae(share, tone)
         color_scheme(share, tone)

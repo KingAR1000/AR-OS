@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{"Name": "AR"}],
+        "Category": "Appearance",
+        "Description": "Rounds the lower corners of windows, like the upper ones",
+        "EnabledByDefault": false,
+        "Id": "aros_corners",
+        "License": "GPL-3.0-or-later",
+        "Name": "Round window corners"
+    },
+    "X-KDE-Ordering": 20,
+    "X-Plasma-API": "javascript"
+}

@@ -1,32 +1,249 @@
-#!/bin/sh
+#!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Switch the desktop between light and dark, or between the AR and Classic layouts.
-set -eu
-usage() { echo "usage: ar-look light|dark | layout ar|classic | current" >&2; exit 2; }
-buttons() { # keep the window buttons where each layout's users expect them
-  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$1"
-  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$2"
-  kwriteconfig6 --file gtk-3.0/settings.ini --group Settings --key gtk-decoration-layout "$3"
-  kwriteconfig6 --file gtk-4.0/settings.ini --group Settings --key gtk-decoration-layout "$3"
-  dbus-send --session --type=signal /KWin org.kde.KWin.reloadConfig || true
-}
-layout() { kreadconfig6 --file ar-osrc --group Desktop --key Layout --default ar; }
-case "${1:-}" in
-  light|dark)
-    plasma-apply-lookandfeel --apply "org.aros.$1" >/dev/null
-    # Applying a theme resets the button order, so restore the layout's own.
-    if [ "$(layout)" = classic ]; then buttons '' IAX ':minimize,maximize,close'; else buttons XIA '' 'close,minimize,maximize:'; fi
-    # Light drawing keeps the old background of the bars until the desktop shell starts again.
-    # This comes last, because it also ends an ar-look that the shell itself started.
-    if grep -qs '^LIGHT=1' /run/ar-os/tier; then systemctl --user --no-block try-restart plasma-plasmashell.service || true; fi ;;
-  layout)
-    case "${2:-}" in ar|classic) ;; *) usage ;; esac
-    script=$(printf 'panels().forEach(function (p) { p.remove(); });\n'; cat "/usr/share/ar-os/layouts/layout-$2.js")
-    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:"$script" >/dev/null
-    kwriteconfig6 --file ar-osrc --group Desktop --key Layout "$2"
-    if [ "$2" = classic ]; then buttons '' IAX ':minimize,maximize,close'; else buttons XIA '' 'close,minimize,maximize:'; fi ;;
-  current)
-    case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in *Dark*) echo dark ;; *) echo light ;; esac
-    layout ;;
-  *) usage ;;
-esac
+"""Change the look of the desktop: light or dark, accent colour, glass, and the layout.
+
+ar-look light | dark | auto            auto follows the sun at your time zone
+ar-look style classic | glass
+ar-look accent NAME | #RRGGBB
+ar-look layout ar | classic
+ar-look current [--json]
+ar-look tick                           what the timer runs when auto is on
+"""
+import contextlib
+import datetime
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+THEMES = Path("/usr/share/Kvantum")
+ACCENTS = {"blue": "#0B69E3", "purple": "#8A4FD3", "pink": "#DB3F86", "red": "#D93A3A", "orange": "#D2620C",
+           "yellow": "#A87400", "green": "#2B8F45", "graphite": "#6A6D74"}
+BUILT_IN = {"": "#0B69E3", "Dark": "#2C7BEA"}              # the accent in the themes as they are installed
+
+
+def run(*argv, wait=True):
+    try:
+        return subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60).returncode == 0 if wait else bool(subprocess.Popen(argv))
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def get(group, key, default="", file="ar-osrc"):
+    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", default], capture_output=True, text=True)
+    return r.stdout.strip() or default
+
+
+def put(group, key, value, file="ar-osrc"):
+    run("kwriteconfig6", "--file", file, "--group", group, "--key", key, value)
+
+
+def signal(path, name, *args):
+    run("dbus-send", "--session", "--type=signal", path, name, *args)
+
+
+def light_drawing():
+    """True when the processor draws the desktop, because the graphics part cannot."""
+    try:
+        return "LIGHT=1" in Path("/run/ar-os/tier").read_text()
+    except OSError:
+        return False
+
+
+def state():
+    dark = "Dark" in get("General", "ColorScheme", file="kdeglobals")
+    return {"now": "dark" if dark else "light", "mode": get("Look", "Mode", "dark" if dark else "light"),
+            "style": "glass" if get("Look", "Style", "classic") == "glass" and not light_drawing() else "classic",
+            "accent": get("Look", "Accent", "blue"), "layout": get("Desktop", "Layout", "ar"), "canGlass": not light_drawing()}
+
+
+# --- the sun -------------------------------------------------------------------
+def place():
+    """Roughly where this computer is: the main city of its time zone. Nothing is looked up online."""
+    zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+    try:
+        rows = Path("/usr/share/zoneinfo/zone.tab").read_text()
+    except OSError:
+        return None
+    for row in rows.splitlines():
+        cols = row.split("\t")
+        if len(cols) > 2 and not row.startswith("#") and cols[2] == zone:
+            m = re.match(r"([+-])(\d{2})(\d{2})(?:\d{2})?([+-])(\d{3})(\d{2})(?:\d{2})?$", cols[1])
+            if m:
+                return ((-1 if m[1] == "-" else 1) * (int(m[2]) + int(m[3]) / 60), (-1 if m[4] == "-" else 1) * (int(m[5]) + int(m[6]) / 60))
+    return None
+
+
+def sun(day, lat, lon):
+    """Sunrise and sunset in UTC hours, or None where the sun does not rise or set that day."""
+    n = day.timetuple().tm_yday
+    g = 2 * math.pi / 365 * (n - 1 + .5)
+    eq = 229.18 * (.000075 + .001868 * math.cos(g) - .032077 * math.sin(g) - .014615 * math.cos(2 * g) - .040849 * math.sin(2 * g))
+    dec = (.006918 - .399912 * math.cos(g) + .070257 * math.sin(g) - .006758 * math.cos(2 * g) + .000907 * math.sin(2 * g)
+           - .002697 * math.cos(3 * g) + .00148 * math.sin(3 * g))
+    lat = math.radians(lat)
+    c = math.cos(math.radians(90.833)) / (math.cos(lat) * math.cos(dec)) - math.tan(lat) * math.tan(dec)
+    if not -1 <= c <= 1:
+        return None
+    h = math.degrees(math.acos(c))
+    return (720 - 4 * (lon + h) - eq) / 60, (720 - 4 * (lon - h) - eq) / 60
+
+
+def wanted(now=None):
+    """light or dark, for this moment."""
+    now = now or datetime.datetime.now().astimezone()
+    here = place()
+    times = sun(now.date(), *here) if here else None
+    hour = now.hour + now.minute / 60
+    if times:
+        rise, down = (((t * 60 + now.utcoffset().total_seconds() / 60) / 60) % 24 for t in times)
+    elif here and abs(here[0]) > 60:                       # a polar summer or winter
+        return "light" if (here[0] > 0) == (4 <= now.month <= 9) else "dark"
+    else:
+        rise, down = 7, 19
+    return "light" if (rise <= hour < down if rise < down else hour >= rise or hour < down) else "dark"
+
+
+# --- changes ---------------------------------------------------------------------
+def buttons(layout):
+    """Keep the window buttons where each layout's users expect them."""
+    side = get("Look", "Buttons", "right" if layout == "classic" else "left")
+    left, right, gtk = ("", "IAX", ":minimize,maximize,close") if side == "right" else ("XIA", "", "close,minimize,maximize:")
+    put("org.kde.kdecoration2", "ButtonsOnLeft", left, "kwinrc")
+    put("org.kde.kdecoration2", "ButtonsOnRight", right, "kwinrc")
+    for v in ("3.0", "4.0"):
+        put("Settings", "gtk-decoration-layout", gtk, f"gtk-{v}/settings.ini")
+
+
+def hexcolour(name):
+    c = ACCENTS.get(name, name)
+    return c.upper() if re.fullmatch(r"#[0-9A-Fa-f]{6}", c) else ACCENTS["blue"]
+
+
+def lighter(c, by=.12):
+    return "#" + "".join(f"{round(int(c[i:i + 2], 16) + (255 - int(c[i:i + 2], 16)) * by):02X}" for i in (1, 3, 5))
+
+
+def controls(style, accent):
+    """Choose the control style. Another accent colour gets its own copy in the home folder."""
+    base = "AROSGlass" if style == "glass" else "AROS"
+    name, mine = base, CONFIG / "Kvantum"
+    colour = hexcolour(accent)
+    if colour != ACCENTS["blue"]:
+        name = base + "User"
+        for tone, old in BUILT_IN.items():
+            src, d = THEMES / (base + tone), mine / (name + tone)
+            d.mkdir(parents=True, exist_ok=True)
+            for ext in ("svg", "kvconfig"):
+                text = (src / f"{base}{tone}.{ext}").read_text()
+                (d / f"{name}{tone}.{ext}").write_text(text.replace(old, lighter(colour) if tone else colour))
+    else:
+        for tone in BUILT_IN:
+            shutil.rmtree(mine / (base + "User" + tone), ignore_errors=True)
+    mine.mkdir(parents=True, exist_ok=True)
+    (mine / "kvantum.kvconfig").write_text(f"[General]\ntheme={name}\n")
+
+
+def dress(now, style, accent, full=True):
+    with dock_down():
+        _dress(now, style, accent, full)
+
+
+def _dress(now, style, accent, full):
+    """Everything that depends on the mode, the style and the accent colour together."""
+    controls(style, accent)
+    dark = now == "dark"
+    if full:
+        run("plasma-apply-lookandfeel", "--apply", f"org.aros.{now}")
+    colour = hexcolour(accent)
+    if colour == ACCENTS["blue"]:
+        run("kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "AccentColor", "--delete", "")
+        run("plasma-apply-colorscheme", "ARLight" if not dark else "ARDark")
+    else:
+        run("plasma-apply-colorscheme", "--accent-color", lighter(colour) if dark else colour)
+    run("plasma-apply-desktoptheme", "aros" + ("-glass" if style == "glass" else "") + ("-dark" if dark else ""))
+    put("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae", "kwinrc")
+    put("org.kde.kdecoration2", "theme", "kwin4_decoration_qml_aros" + ("_glass" if style == "glass" else "") + ("_dark" if dark else ""), "kwinrc")
+    buttons(get("Desktop", "Layout", "ar"))                # applying a theme resets their order
+    for name in ("Fusion", "kvantum-dark" if dark else "kvantum"):      # running programs load the controls again when the style changes
+        put("KDE", "widgetStyle", name, "kdeglobals")
+        signal("/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:2", "int32:0")
+    for size in range(6):
+        signal("/KIconLoader", "org.kde.KIconLoader.iconChanged", f"int32:{size}")
+    signal("/KWin", "org.kde.KWin.reloadConfig")
+
+
+def shell(script):
+    """Run a script in the desktop shell. Returns what it printed, or None when the shell does not answer."""
+    try:
+        r = subprocess.run(["dbus-send", "--session", "--print-reply=literal", "--dest=org.kde.plasmashell", "/PlasmaShell",
+                            "org.kde.PlasmaShell.evaluateScript", f"string:{script}"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+@contextlib.contextmanager
+def dock_down():
+    """Without a graphics card the floating dock draws its background only when it starts to float. Let it do so after the change."""
+    ids = []
+    if light_drawing():
+        said = shell("panels().forEach(function (p) { if (p.floating) { print(p.id + ' '); p.floating = false; } });") or ""
+        ids = [i for i in said.split() if i.isdigit()]
+        time.sleep(.5)
+    try:
+        yield
+    finally:
+        if ids:
+            time.sleep(.5)
+            shell(f"[{','.join(ids)}].forEach(function (i) {{ var p = panelById(i); if (p) {{ p.floating = true; }} }});")
+
+
+def timer(on):
+    run("systemctl", "--user", "enable" if on else "disable", "--now", "ar-look.timer")
+
+
+def main(a):
+    s = state()
+    if a[:1] in (["light"], ["dark"], ["auto"]):
+        put("Look", "Mode", a[0])
+        timer(a[0] == "auto")
+        dress(wanted() if a[0] == "auto" else a[0], s["style"], s["accent"])
+    elif a == ["tick"]:
+        if s["mode"] == "auto" and wanted() != s["now"]:
+            dress(wanted(), s["style"], s["accent"])
+    elif a[:1] == ["style"] and a[1:] in (["classic"], ["glass"]):
+        if a[1] == "glass" and not s["canGlass"]:
+            sys.exit("ar-look: this computer's graphics cannot draw glass")
+        put("Look", "Style", a[1])
+        dress(s["now"], a[1], s["accent"], full=False)
+    elif a[:1] == ["accent"] and len(a) == 2 and (a[1] in ACCENTS or re.fullmatch(r"#[0-9A-Fa-f]{6}", a[1])):
+        put("Look", "Accent", a[1])
+        dress(s["now"], s["style"], a[1], full=False)
+    elif a[:1] == ["buttons"] and a[1:] in (["left"], ["right"]):
+        put("Look", "Buttons", a[1])
+        buttons(s["layout"])
+        signal("/KWin", "org.kde.KWin.reloadConfig")
+    elif a[:1] == ["layout"] and a[1:] in (["ar"], ["classic"]):
+        script = "panels().forEach(function (p) { p.remove(); });\n" + Path(f"/usr/share/ar-os/layouts/layout-{a[1]}.js").read_text()
+        if shell(script) is None:
+            sys.exit("ar-look: the desktop did not answer")
+        put("Desktop", "Layout", a[1])
+        put("Look", "Buttons", "right" if a[1] == "classic" else "left")
+        buttons(a[1])
+        signal("/KWin", "org.kde.KWin.reloadConfig")
+    elif a[:1] == ["current"]:
+        print(json.dumps(s) if "--json" in a else f"{s['now']}\n{s['layout']}")
+    else:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

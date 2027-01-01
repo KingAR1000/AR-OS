@@ -17,18 +17,21 @@ w() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
 case "$tier" in
   light)
     w kwinrc Plugins blurEnabled false
+    w kwinrc Plugins aros_cornersEnabled false
     w kwinrc Plugins magiclampEnabled false
     w kdeglobals KDE AnimationDurationFactor 0
     w ksplashrc KSplash Engine none
     w baloofilerc 'Basic Settings' Indexing-Enabled false ;;
   eco)
     w kwinrc Plugins blurEnabled false
+    w kwinrc Plugins aros_cornersEnabled false
     w kwinrc Plugins magiclampEnabled false
     w kwinrc Plugins squashEnabled true
     w kdeglobals KDE AnimationDurationFactor 0.5
     w baloofilerc 'Basic Settings' Indexing-Enabled false ;;
   max|balanced)
     w kwinrc Plugins blurEnabled true
+    w kwinrc Plugins aros_cornersEnabled true
     w kwinrc Plugins magiclampEnabled true
     w kwinrc Plugins squashEnabled false
     w kdeglobals KDE AnimationDurationFactor 1

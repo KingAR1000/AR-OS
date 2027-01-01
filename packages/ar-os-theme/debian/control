@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: ar-os-theme
 Architecture: all
-Depends: ${misc:Depends}, bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
+Depends: ${misc:Depends}, bibata-cursor-theme, breeze, fonts-inter, fonts-jetbrains-mono, qt6-style-kvantum, librsvg2-bin, librsvg2-common, plymouth, plymouth-label, python3, python3-pil
 Description: AR OS visual design
  Icons, wallpapers, window frames, colour schemes, the Plasma shell theme, and
  the boot menu, start-up and login screens of AR OS.
