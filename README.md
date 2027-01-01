@@ -12,15 +12,15 @@ Built on Debian 13 "Trixie" and KDE Plasma. No accounts, no ads, no tracking.
 
 </div>
 
-![The AR OS desktop in light mode](docs/images/desktop-light.png)
+![The AR OS desktop in light mode](docs/images/desktop-light.webp)
 
-| Dark mode | Settings |
+| Dark mode | Search |
 | --- | --- |
-| ![Dark mode](docs/images/desktop-dark.png) | ![Settings](docs/images/settings.png) |
+| ![Dark mode](docs/images/desktop-dark.webp) | ![Search](docs/images/search.webp) |
 
 | Quick Look | Check my computer |
 | --- | --- |
-| ![Quick Look](docs/images/quicklook.png) | ![Check my computer](docs/images/check.png) |
+| ![Quick Look](docs/images/quicklook.webp) | ![Check my computer](docs/images/check.webp) |
 
 ## What you get
 

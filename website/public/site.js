@@ -159,9 +159,9 @@ if (fine.matches) {
   dock.addEventListener("pointerleave", () => tabs.forEach(a => a.style.setProperty("--grow", 0)));
 }
 {
-  const names = ["dolphin ar-look elisa ar-shield gwenview konsole ar-games kcalc okular ar-chip kdeconnect timeshift",
-    "ar-mail systemsettings ar-windows-apps haruna spectacle ar-creative plasmadiscover kate filelight ar-lock ar-launchpad skanpage",
-    "ar-tips ark ar-dev kwalletmanager utilities-system-monitor ar-access kamoso ar-install printer dolphin elisa ar-shield"];
+  const names = ["dolphin ar-look ar-tips ar-shield gwenview konsole ar-games kcalc okular ar-chip kdeconnect timeshift",
+    "ar-mail systemsettings ar-windows-apps haruna spectacle ar-creative plasmadiscover kate ar-lock ar-launchpad printer",
+    "ar-tips ark ar-dev utilities-system-monitor ar-access ar-install printer dolphin gwenview ar-shield"];
   rows.forEach((r, i) => { for (const n of names[i].split(" ")) { const im = new Image(144, 144); im.src = `/img/icons/${n}.webp`; im.alt = ""; im.loading = "lazy"; r.append(im); } });
   const all = $$(".icons img");
   if (fine.matches) {
@@ -205,6 +205,7 @@ fetch("https://api.github.com/repos/KingAR1000/AR-OS/releases?per_page=20").then
   const find = end => rel?.assets.find(a => a.name.endsWith(end)), iso = find("amd64.iso");
   if (!iso) return;
   document.getElementById("release").textContent = `${rel.name || rel.tag_name}, for 64-bit Intel and AMD computers. ${(iso.size / 1e9).toFixed(1)} GB.`;
+  document.getElementById("version").textContent = `AR OS ${rel.tag_name.replace(/^v/, "")}`;
   const get = document.getElementById("get");
   get.href = iso.browser_download_url;
   get.textContent = "Download the ISO";
