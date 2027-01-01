@@ -64,6 +64,7 @@ mtools
 lvm2
 # --- Network ----------------------------------------------------------------
 network-manager
+dnsmasq-base
 network-manager-config-connectivity-debian
 wpasupplicant
 wireless-regdb

@@ -559,5 +559,6 @@
  "a 64-bit ARM processor": "einen 64-Bit-ARM-Prozessor",
  "a 32-bit ARM processor": "einen 32-Bit-ARM-Prozessor",
  "another kind of processor": "eine andere Art von Prozessor",
- "Lightweight": "Sparsam"
+ "Lightweight": "Sparsam",
+ "Could not connect to %1. Check the password and try again.": "Keine Verbindung zu %1. Prüfen Sie das Passwort und versuchen Sie es noch einmal."
 }

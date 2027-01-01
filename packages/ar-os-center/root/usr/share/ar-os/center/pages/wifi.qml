@@ -13,6 +13,8 @@ Page {
     readonly property var net: center.data.net
     property string asking: ""          // the network whose password is being typed
     property string trouble: ""
+    property string trying: ""          // the network that just got a password, until it works or refuses
+    property bool begun: false
     PlasmaNM.EnabledConnections { id: radios }
     PlasmaNM.AvailableDevices { id: devices }
     PlasmaNM.NetworkModel { id: source }
@@ -57,12 +59,29 @@ Page {
                 readonly property bool asks: wireless && !model.Uuid && simple
                 readonly property bool open: page.asking === model.ItemUniqueName && asks
                 spacing: 0
+                // A network that refuses would stay in the list as known and fail again and again. Forget it and ask once more.
+                onBusyChanged: {
+                    if (page.trying !== model.ItemUniqueName) return
+                    if (busy) page.begun = true
+                    else if (page.begun) settle.restart()
+                }
+                onOnChanged: if (on && page.trying === model.ItemUniqueName) page.trying = ""
+                Timer {
+                    id: settle; interval: 700
+                    onTriggered: {
+                        if (one.on || one.busy || page.trying !== one.model.ItemUniqueName) return
+                        page.trouble = qsTr("Could not connect to %1. Check the password and try again.").arg(page.trying)
+                        page.asking = page.trying; page.trying = ""
+                        if (one.model.Uuid) handler.removeConnection(one.model.ConnectionPath)
+                    }
+                }
                 function join() {
                     page.trouble = ""
-                    if (on || busy) handler.deactivateConnection(model.ConnectionPath, model.DevicePath)
+                    if (on || busy) { page.trying = ""; handler.deactivateConnection(model.ConnectionPath, model.DevicePath) }
                     else if (model.Uuid) handler.activateConnection(model.ConnectionPath, model.DevicePath, model.SpecificPath)
                     else if (asks && !open) { page.asking = model.ItemUniqueName; secret.forceActiveFocus() }
-                    else if (asks) { if (secret.text.length > 4) { handler.addAndActivateConnection(model.DevicePath, model.SpecificPath, secret.text); page.asking = "" } }
+                    else if (asks) { if (secret.text.length > 4) { page.trying = model.ItemUniqueName; page.begun = false
+                        handler.addAndActivateConnection(model.DevicePath, model.SpecificPath, secret.text); page.asking = ""; secret.text = "" } }
                     else handler.addAndActivateConnection(model.DevicePath, model.SpecificPath)
                 }
                 Entry {

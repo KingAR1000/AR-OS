@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The firewall turns away everything from outside, so also the guests of your own hotspot. While a connection is
+# shared, let its guests ask for an address and a name, and reach the internet. Nothing else on this computer opens.
+net="$1"
+[ -n "$net" ] || exit 0
+case "${2:-}" in
+  up) [ "$(nmcli -g ipv4.method connection show uuid "${CONNECTION_UUID:-}" 2>/dev/null)" = shared ] || exit 0 ;;
+  down) ;;
+  *) exit 0 ;;
+esac
+rule() {
+  chain="$1"; shift
+  while iptables -w 5 -D "$chain" "$@" -m comment --comment ar-os-hotspot -j ACCEPT 2>/dev/null; do :; done
+  if [ "$state" = up ]; then iptables -w 5 -I "$chain" "$@" -m comment --comment ar-os-hotspot -j ACCEPT; fi
+}
+state="$2"
+rule INPUT -i "$net" -p udp --dport 67
+rule INPUT -i "$net" -p udp --dport 53
+rule INPUT -i "$net" -p tcp --dport 53
+rule FORWARD -i "$net" ! -o "$net"
+rule FORWARD -o "$net" -m conntrack --ctstate RELATED,ESTABLISHED
+exit 0

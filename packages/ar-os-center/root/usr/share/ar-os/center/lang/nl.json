@@ -559,5 +559,6 @@
  "a 64-bit ARM processor": "een 64-bits ARM-processor",
  "a 32-bit ARM processor": "een 32-bits ARM-processor",
  "another kind of processor": "een ander soort processor",
- "Lightweight": "Lichtgewicht"
+ "Lightweight": "Lichtgewicht",
+ "Could not connect to %1. Check the password and try again.": "Kon geen verbinding maken met %1. Controleer het wachtwoord en probeer het opnieuw."
 }
