@@ -1,7 +1,7 @@
 {
   "id": "office",
   "name": "Office",
-  "summary": "LibreOffice: write, calculate and present. Opens Word, Excel and PowerPoint files.",
+  "summary": "LibreOffice. Opens Word, Excel and PowerPoint files.",
   "icon": "ar-office",
   "free": true,
   "default": false,
