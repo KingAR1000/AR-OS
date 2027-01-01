@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Game mode may speed up the processor while the person at the screen plays.
+// Debian only allows this to members of a group that nobody is put in, so the boost would never work.
+polkit.addRule(function (action, subject) {
+    if (action.id.indexOf("com.feralinteractive.GameMode.") === 0 && subject.local && subject.active)
+        return polkit.Result.YES;
+});

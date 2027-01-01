@@ -5,7 +5,7 @@ if [ "$1" = configure ] && [ -z "$2" ]; then
   if [ -f /etc/ufw/ufw.conf ]; then
     sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
   fi
-  # Flathub, limited to free software. AR Center can switch on the full catalogue.
+  # Flathub, limited to free software. Settings can switch on the full catalogue.
   flatpak remote-add --system --if-not-exists --subset=floss flathub \
     /usr/share/ar-os/flathub.flatpakrepo || echo "ar-os-base: Flathub will be added later" >&2
   # Let store apps read the window button style, and nothing else.
@@ -13,7 +13,7 @@ if [ "$1" = configure ] && [ -z "$2" ]; then
 fi
 if [ "$1" = configure ]; then
   # The login text of terminals. Only Debian's own wording is replaced, never the owner's.
-  sed -i 's/^Debian GNU\/Linux 13/AR OS 1.0/' /etc/issue /etc/issue.net 2>/dev/null || true
+  sed -i 's/^\(Debian GNU\/Linux 13\|AR OS 1\.0\)/AR OS 1.1/' /etc/issue /etc/issue.net 2>/dev/null || true
   if [ -f /etc/motd ] && grep -q '^The programs included with the Debian GNU/Linux system' /etc/motd; then
     cat >/etc/motd <<M
 
@@ -23,5 +23,9 @@ It comes with ABSOLUTELY NO WARRANTY, to the extent permitted by applicable law.
 The terms for each program are in /usr/share/doc/*/copyright.
 M
   fi
+fi
+# GRUB calls itself "debian" in the start menu of the PC.
+if [ "$1" = triggered ] || [ "$1" = configure ]; then
+  /usr/lib/ar-os/ar-boot-name || true
 fi
 #DEBHELPER#

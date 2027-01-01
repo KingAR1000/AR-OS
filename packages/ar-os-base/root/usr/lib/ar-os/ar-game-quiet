@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Hold back notifications for as long as this runs. Game mode starts and stops it (/etc/gamemode.ini)."""
+import signal
+
+import dbus
+
+bus = dbus.SessionBus()
+server = dbus.Interface(bus.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications"), "org.freedesktop.Notifications")
+server.Inhibit("", "A game is running", dbus.Dictionary({}, signature="sv"))
+signal.pause()      # Plasma lifts it as soon as this connection closes, also after a crash.

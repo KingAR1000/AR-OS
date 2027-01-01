@@ -6,11 +6,13 @@ import io
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+import uuid
 import xml.dom.minidom
 from pathlib import Path
 from unittest import mock
@@ -448,6 +450,22 @@ class Settings(unittest.TestCase):
         group = re.search(r"^sudoersGroup: (\S+)", users, re.M)[1]
         self.assertRegex(users.split("\nsudoersGroup")[0], rf"name: {group}\b")
 
+
+
+class BootName(unittest.TestCase):
+    def test_only_our_own_entry_gets_the_name(self):
+        m = script(BASE / "usr/lib/ar-os/ar-boot-name", "ar_boot_name")
+        mine, other = uuid.uuid4(), uuid.uuid4()
+
+        def entry(name, disk, file):
+            file = (file + "\0").encode("utf-16-le")
+            path = struct.pack("<BBHIQQ", 4, 1, 42, 1, 2048, 1000) + disk.bytes_le + b"\2\2" + struct.pack("<BBH", 4, 4, 4 + len(file)) + file + b"\x7f\xff\4\0"
+            return b"\7\0\0\0" + struct.pack("<IH", 1, len(path)) + (name + "\0").encode("utf-16-le") + path
+        shim = r"\EFI\debian\shimx64.efi"
+        rename, old = m.plan({"0000": entry("Windows Boot Manager", mine, r"\EFI\Microsoft\Boot\bootmgfw.efi"), "0001": entry("debian", mine, shim),
+                              "0002": entry("AR OS", mine, shim.upper().replace("DEBIAN", "debian")), "0003": entry("debian", other, shim), "0004": b"\7\0\0\0junk"}, mine)
+        self.assertEqual(rename, {"0001": entry("AR OS", mine, shim)})
+        self.assertEqual(old, ["0002"])
 
 
 class SettingsApp(unittest.TestCase):

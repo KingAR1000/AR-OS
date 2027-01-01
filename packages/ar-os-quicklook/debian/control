@@ -1,0 +1,15 @@
+Source: ar-os-quicklook
+Section: kde
+Priority: optional
+Maintainer: AR <KingAR1000@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), libkf6kio-dev, pkgconf, qt6-base-dev, qt6-declarative-dev
+Standards-Version: 4.7.2
+Homepage: https://os.kingar1000.xyz
+Rules-Requires-Root: no
+
+Package: ar-os-quicklook
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}, dolphin, poppler-utils, qml6-module-org-kde-kirigami, qml6-module-qtmultimedia, qml6-module-qtquick-controls
+Description: Quick Look for the file manager
+ Select a file in Dolphin and press Space to see it without opening it:
+ pictures, PDF files, films, music and text.

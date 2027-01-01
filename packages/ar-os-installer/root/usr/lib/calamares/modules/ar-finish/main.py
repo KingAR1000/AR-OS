@@ -37,5 +37,6 @@ def run():
         full = root + path
         if not libcalamares.globalstorage.value("autoLoginUser") and os.path.exists(full) and "[Autologin]" in open(full).read():
             os.unlink(full)
+    subprocess.run(["chroot", root, "/usr/lib/ar-os/ar-boot-name"], check=False)
     os.sync()
     return None
