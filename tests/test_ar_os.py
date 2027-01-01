@@ -385,6 +385,9 @@ class Look(unittest.TestCase):
             env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
             subprocess.run([sys.executable, GEN / "shell.py", t], check=True, env=env)
             subprocess.run([sys.executable, GEN / "icons.py", f"{t}/icons"], check=True, env=env)
+            disc = "media-optical-data"                       # the menu bar colours by this name, whatever colour is written in the file
+            self.assertIn('class="ColorScheme-Text"', Path(t, f"icons/AR/symbols/status/{disc}-symbolic.svg").read_text())
+            self.assertIn('class="ColorScheme-Accent"', Path(t, f"icons/AR/devices/22/{disc}.svg").read_text())
             files = [p for p in Path(t).rglob("*.svg") if not p.is_symlink()]
             self.assertGreater(len(files), 60)
             self.icon_names_exist(Path(t, "icons/AR"))
