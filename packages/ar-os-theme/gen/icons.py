@@ -158,7 +158,7 @@ def drives():
         "drive-harddisk drive-harddisk-system drive-harddisk-root drive-multidisk drive-harddisk-solidstate": drive(*grey),
         "drive-removable-media drive-harddisk-usb": drive(*dark, s(usb, 5, "#fff")),
         "drive-removable-media-usb media-flash drive-removable-media-usb-pendrive": stick,
-        "media-optical media-optical-dvd media-optical-audio media-optical-video drive-optical": disc,
+        "media-optical media-optical-dvd media-optical-audio media-optical-video media-optical-data media-optical-blu-ray media-optical-dvd-video media-optical-mixed-cd media-optical-recordable drive-optical": disc,
         "smartphone phone multimedia-player": phone,
     }
 
